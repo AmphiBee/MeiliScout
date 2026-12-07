@@ -10,6 +10,7 @@ use Pollora\MeiliScout\Services\IndexNames;
 use Pollora\MeiliScout\Suggest\Definition\InvalidSuggest;
 use Pollora\MeiliScout\Suggest\Definition\SuggestDefinition;
 use Pollora\MeiliScout\Suggest\Definition\SuggestRegistry;
+use Pollora\MeiliScout\Suggest\Render\Plan;
 use Pollora\MeiliScout\Suggest\Transport\SuggestTokens;
 
 require_once dirname(__DIR__).'/Listings/wordpress.php';
@@ -89,7 +90,7 @@ test('a source reads another plugin\'s index, by its base name', function () {
         ->and($source->indexBase())->toBe('places')
         ->and($source->titleField())->toBe('label')
         ->and($source->limit)->toBe(5)
-        ->and($source->filter())->toBe('')
+        ->and($source->filter())->toBe('open = true')
         ->and($source->fields)->toBe(['city'])
         ->and($source->index?->primaryKey)->toBe('id')
         ->and($source->index?->url)->toBe('link')
@@ -134,4 +135,20 @@ test('a token opens another plugin\'s index with its sources\' filters, or whole
 test('a document field name followed by a line break is not a field name', function () {
     expect(indexSourceErrors(['type' => 'index', 'index' => 'places', 'title' => "label\n"]))
         ->toBe(['The source "places": title must be the name of a document field.']);
+});
+
+it('searches each source of one index within its own filter', function () {
+    $source = fn (?string $filter) => array_filter(['type' => 'index', 'index' => 'places', 'title' => 'label', 'filter' => $filter]);
+    $definition = SuggestDefinition::fromArray('places', ['sources' => [
+        'open' => $source('open = true'),
+        'near' => $source('zone = 1'),
+        'every' => $source(null),
+    ]]);
+    $template = ['markup' => '', 'fields' => ['id', 'label'], 'js' => null];
+
+    $searches = array_column(Plan::forDefinition($definition, ['open' => $template, 'near' => $template, 'every' => $template])['sources'], 'search');
+
+    expect($searches[0]['filter'])->toBe('open = true')
+        ->and($searches[1]['filter'])->toBe('zone = 1')
+        ->and($searches[2])->not->toHaveKey('filter');
 });

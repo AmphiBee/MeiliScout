@@ -74,13 +74,14 @@ final class SuggestSource
 
     /**
      * The Meilisearch filter of this source alone: what the client adds to its
-     * search, inside the token's wider one. Empty for an index source: its
-     * own filter is the token's.
+     * search, inside the token's wider one. For an index source, the filter it
+     * declares (empty without one): the token only holds what every source of
+     * the index may read together.
      */
     public function filter(): string
     {
         if ($this->isIndex()) {
-            return '';
+            return (string) $this->index?->filter;
         }
 
         $values = implode(', ', array_map(static fn (string $value): string => json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), $this->objects));

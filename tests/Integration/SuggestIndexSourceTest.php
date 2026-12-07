@@ -204,7 +204,7 @@ test('the plan tells the client which fields hold the id, the title and the addr
 
     expect($source['type'])->toBe('index')
         ->and($source['fields'])->toBe(['id' => 'code', 'title' => 'label', 'url' => null])
-        ->and($source['search'])->not->toHaveKey('filter')
+        ->and($source['search']['filter'])->toBe('open = true')
         ->and($source['search']['indexUid'])->toBe(IndexNames::active(ITEST_PLACES))
         ->and($source['search']['attributesToHighlight'])->toBe(['label']);
 });
@@ -261,4 +261,20 @@ test('the field shows the value of its own parameter, else WordPress\'s search, 
     expect($own)->toContain('value="13400 Aubagne"')
         ->and($fallback)->toContain('value="web"')
         ->and($given)->toContain('value="Given"');
+});
+
+test('two sources of one index each find their own documents', function () {
+    $source = fn (string $filter) => ['type' => 'index', 'index' => ITEST_PLACES, 'title' => 'label', 'filter' => $filter];
+    SuggestRegistry::remove('places-rest');
+    SuggestRegistry::declare('places-rest', [
+        'transport' => 'rest',
+        'sources' => ['open' => $source('open = true'), 'closed' => $source('open = false')],
+    ]);
+
+    $request = new WP_REST_Request('GET', '/meiliscout/v1/suggest/places-rest/search');
+    $request->set_param('q', '');
+    $results = rest_do_request($request)->get_data()['results'];
+
+    expect(array_column($results[0]['hits'], 'code'))->toEqualCanonicalizing(['13400-aubagne', '33000-bordeaux'])
+        ->and(array_column($results[1]['hits'], 'code'))->toBe(['69003-lyon']);
 });
