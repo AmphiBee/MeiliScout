@@ -55,10 +55,10 @@ final class IndexingTask
 
         try {
             $result = $this->dispatch($task);
-        } catch (\Throwable $e) {
-            ActivityLog::recordTask($task, $label, false, 0, $this->since($start), $e->getMessage());
+        } catch (\Throwable $throwable) {
+            ActivityLog::recordTask($task, $label, false, 0, $this->since($start), $throwable->getMessage());
 
-            throw $e;
+            throw $throwable;
         }
 
         $error = $this->postIndexer->lastError() ?? $this->taxonomyIndexer->lastError();
@@ -130,7 +130,7 @@ final class IndexingTask
      */
     private function documents(): ItemSync
     {
-        $client = ClientFactory::getClient() ?? throw new \RuntimeException('Meilisearch is not configured: the documents cannot be written.');
+        $client = ClientFactory::getClient() ?? throw new MeilisearchUnavailableException('Meilisearch is not configured: the documents cannot be written.');
 
         return new ItemSync(new DocumentWriter($client), null);
     }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Pollora\MeiliScout\Query\Terms;
 
 use Meilisearch\Client;
+use Meilisearch\Search\SearchResult;
 use Pollora\MeiliScout\Query\UnsupportedQuery;
 use Pollora\MeiliScout\Services\IndexSettings;
 use stdClass;
@@ -28,7 +29,7 @@ final class TermResults
     /**
      * Attributes of the light hits.
      */
-    private const LIGHT = ['term_id', 'term_taxonomy_id', 'parent', 'count', 'tree_count', 'taxonomy', 'slug'];
+    private const array LIGHT = ['term_id', 'term_taxonomy_id', 'parent', 'count', 'tree_count', 'taxonomy', 'slug'];
 
     public function __construct(
         private readonly Client $client,
@@ -89,11 +90,11 @@ final class TermResults
             throw new UnsupportedQuery('too_many_terms');
         }
 
-        $matching = array_flip(array_map(static fn (array $hit) => (int) $hit['term_id'], $hits));
+        $matching = array_flip(array_map(static fn (array $hit): int => (int) $hit['term_id'], $hits));
         $rows = 0;
 
         foreach ($objectTerms as $termIds) {
-            $rows += count(array_filter($termIds, static fn (int $id) => isset($matching[$id])));
+            $rows += count(array_filter($termIds, static fn (int $id): bool => isset($matching[$id])));
         }
 
         return $rows;
@@ -157,7 +158,7 @@ final class TermResults
     /**
      * @param  array<string, mixed>  $params
      */
-    private function search(array $params): \Meilisearch\Search\SearchResult
+    private function search(array $params): SearchResult
     {
         $q = (string) ($params['q'] ?? '');
         unset($params['q']);
@@ -227,7 +228,7 @@ final class TermResults
      */
     private function load(array $stubs, TermQueryPlan $plan): array
     {
-        $ids = array_map(static fn (object $stub) => (int) $stub->term_id, $stubs);
+        $ids = array_map(static fn (object $stub): int => (int) $stub->term_id, $stubs);
 
         if ($ids === []) {
             return [];

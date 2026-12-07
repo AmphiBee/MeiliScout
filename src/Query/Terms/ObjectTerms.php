@@ -94,13 +94,14 @@ final class ObjectTerms
     {
         global $wpdb;
 
-        $ids = array_values(array_unique(array_filter($objectIds, static fn (int $id) => $id > 0)));
+        $ids = array_values(array_unique(array_filter($objectIds, static fn (int $id): bool => $id > 0)));
 
         if ($ids === []) {
             return [];
         }
 
-        $rows = (array) $wpdb->get_results('SELECT ID, post_type, post_status FROM '.$wpdb->posts.' WHERE ID IN ('.implode(',', $ids).')');
+        $placeholders = implode(',', array_fill(0, count($ids), '%d'));
+        $rows = (array) $wpdb->get_results($wpdb->prepare("SELECT ID, post_type, post_status FROM {$wpdb->posts} WHERE ID IN ({$placeholders})", $ids));
         $types = (array) Settings::get('indexed_post_types', []);
         $statuses = PostIndexable::queryableStatuses();
         $posts = [];

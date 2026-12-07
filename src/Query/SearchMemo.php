@@ -22,7 +22,7 @@ final class SearchMemo
     /**
      * How many answers are kept: a page asks for a handful.
      */
-    private const CAPACITY = 50;
+    private const int CAPACITY = 50;
 
     /** @var array<string, SearchResult> */
     private static array $answers = [];

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Pollora\MeiliScout\Fields\FieldRegistry;
+use Pollora\MeiliScout\Listings\Definition\ListingDefinition;
 
 /*
  * Named custom fields against a real WordPress: the demo's ACF and Meta Box
@@ -120,7 +121,7 @@ test('a field already selected comes back named in the selection', function () {
 });
 
 test('a facet on a named field takes its short name as its label', function () {
-    $listing = \Pollora\MeiliScout\Listings\Definition\ListingDefinition::fromArray('named-fields-test', [
+    $listing = ListingDefinition::fromArray('named-fields-test', [
         'post_types' => ['realisation'],
         'route' => ['page' => 756],
         'facets' => [

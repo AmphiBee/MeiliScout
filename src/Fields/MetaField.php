@@ -16,7 +16,7 @@ use Pollora\MeiliScout\Services\MetaKeyCatalog;
  */
 final class MetaField
 {
-    private const TYPES = [
+    private const array TYPES = [
         MetaKeyCatalog::TYPE_NUMBER,
         MetaKeyCatalog::TYPE_DATE,
         MetaKeyCatalog::TYPE_BOOLEAN,
@@ -70,7 +70,7 @@ final class MetaField
             group: is_string($field['group'] ?? null) && $field['group'] !== '' ? $field['group'] : $group,
             source: is_string($field['source'] ?? null) && $field['source'] !== '' ? $field['source'] : $source,
             type: is_string($type) && in_array($type, self::TYPES, true) ? $type : null,
-            postTypes: is_array($postTypes) ? array_values(array_filter($postTypes, 'is_string')) : [],
+            postTypes: is_array($postTypes) ? array_values(array_filter($postTypes, is_string(...))) : [],
             companionKeys: [],
         );
     }

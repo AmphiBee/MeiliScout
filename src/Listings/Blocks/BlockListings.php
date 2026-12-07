@@ -7,8 +7,8 @@ namespace Pollora\MeiliScout\Listings\Blocks;
 use Pollora\MeiliScout\Config\Settings;
 use Pollora\MeiliScout\Fields\FieldRegistry;
 use Pollora\MeiliScout\Listings\Definition\DefinitionRegistry;
-use Pollora\MeiliScout\Listings\Definition\ListingDefinition;
 use Pollora\MeiliScout\Listings\Definition\InvalidListing;
+use Pollora\MeiliScout\Listings\Definition\ListingDefinition;
 use Pollora\MeiliScout\Listings\Language\Languages;
 use Pollora\MeiliScout\Listings\Listings;
 use Pollora\MeiliScout\Listings\ListingsServiceProvider;
@@ -37,12 +37,12 @@ use Pollora\MeiliScout\Listings\State\UrlCodec;
  */
 final class BlockListings
 {
+    public const array BLOCKS = ['listing', 'facet', 'part'];
+
     /**
      * Each saved listing block: its id, the post holding it, its definition.
      */
-    private const OPTION = 'meiliscout/block_listings';
-
-    public const BLOCKS = ['listing', 'facet', 'part'];
+    private const string OPTION = 'meiliscout/block_listings';
 
     /**
      * The listing blocks rendering, innermost last.
@@ -142,7 +142,7 @@ final class BlockListings
             ];
         }
 
-        $metaKeys = array_values(array_map('strval', (array) Settings::get('indexed_meta_keys', [])));
+        $metaKeys = array_values(array_map(strval(...), (array) Settings::get('indexed_meta_keys', [])));
 
         return new \WP_REST_Response([
             'unavailable' => ListingsServiceProvider::unavailable(),
@@ -160,7 +160,7 @@ final class BlockListings
     public static function validate(\WP_REST_Request $request): \WP_REST_Response
     {
         $facets = array_map(
-            fn ($attributes) => ['blockName' => BlockDefinitionReader::FACET, 'attrs' => (array) $attributes, 'innerBlocks' => []],
+            fn ($attributes): array => ['blockName' => BlockDefinitionReader::FACET, 'attrs' => (array) $attributes, 'innerBlocks' => []],
             array_values((array) $request->get_param('facets'))
         );
         $block = ['blockName' => BlockDefinitionReader::LISTING, 'attrs' => (array) $request->get_param('attributes'), 'innerBlocks' => $facets];
@@ -176,8 +176,8 @@ final class BlockListings
         try {
             ListingDefinition::fromArray('editor', $args);
             $errors = [];
-        } catch (InvalidListing $e) {
-            $errors = $e->errors;
+        } catch (InvalidListing $invalidListing) {
+            $errors = $invalidListing->errors;
         }
 
         return new \WP_REST_Response(['errors' => $errors]);
@@ -247,38 +247,6 @@ final class BlockListings
         if ($kept !== $saved) {
             update_option(self::OPTION, $kept, true);
         }
-    }
-
-    /**
-     * The saved listings without a post's blocks: a listing its translations
-     * hold too goes on with one of them.
-     *
-     * @param  array<string, array{post: int, args: array<string, mixed>, posts?: array<string, int>}>  $saved
-     * @return array<string, array{post: int, args: array<string, mixed>, posts?: array<string, int>}>
-     */
-    private static function withoutPost(array $saved, int $postId): array
-    {
-        foreach ($saved as $id => $entry) {
-            $others = array_filter($entry['posts'] ?? [], fn (int $post) => $post !== $postId);
-
-            if ($entry['post'] !== $postId) {
-                $saved[$id]['posts'] = $others;
-
-                continue;
-            }
-
-            if ($others === []) {
-                unset($saved[$id]);
-
-                continue;
-            }
-
-            // Its arguments stay until that post is saved
-            $saved[$id]['post'] = (int) reset($others);
-            $saved[$id]['posts'] = $others;
-        }
-
-        return $saved;
     }
 
     /**
@@ -480,6 +448,38 @@ final class BlockListings
     }
 
     /**
+     * The saved listings without a post's blocks: a listing its translations
+     * hold too goes on with one of them.
+     *
+     * @param  array<string, array{post: int, args: array<string, mixed>, posts?: array<string, int>}>  $saved
+     * @return array<string, array{post: int, args: array<string, mixed>, posts?: array<string, int>}>
+     */
+    private static function withoutPost(array $saved, int $postId): array
+    {
+        foreach ($saved as $id => $entry) {
+            $others = array_filter($entry['posts'] ?? [], fn (int $post): bool => $post !== $postId);
+
+            if ($entry['post'] !== $postId) {
+                $saved[$id]['posts'] = $others;
+
+                continue;
+            }
+
+            if ($others === []) {
+                unset($saved[$id]);
+
+                continue;
+            }
+
+            // Its arguments stay until that post is saved
+            $saved[$id]['post'] = (int) reset($others);
+            $saved[$id]['posts'] = $others;
+        }
+
+        return $saved;
+    }
+
+    /**
      * meiliscout_register_listing()'s arguments for a listing block, with the
      * route of the post holding it (none in a site editor template).
      *
@@ -490,7 +490,7 @@ final class BlockListings
     {
         $args = BlockDefinitionReader::read($block);
 
-        if ($post !== null && ! in_array($post->post_type, ['wp_template', 'wp_template_part', 'wp_block'], true)) {
+        if ($post instanceof \WP_Post && ! in_array($post->post_type, ['wp_template', 'wp_template_part', 'wp_block'], true)) {
             $args['route'] = $post->post_type === 'page' ? ['page' => $post->ID] : ['post' => $post->ID];
         }
 

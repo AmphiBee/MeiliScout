@@ -25,9 +25,9 @@ final class TermQueryIntegration
     /**
      * Fallback reasons are counted with this prefix, apart from the posts'.
      */
-    public const REASON_PREFIX = 'terms:';
+    public const string REASON_PREFIX = 'terms:';
 
-    private ?Client $client;
+    private readonly ?Client $client;
 
     public function __construct(private readonly TermQueryBuilder $builder = new TermQueryBuilder)
     {
@@ -60,7 +60,7 @@ final class TermQueryIntegration
         $index = IndexNames::active('taxonomies');
         $query->meiliscout = ['served' => false, 'reason' => null, 'params' => null, 'index' => $index, 'time' => null, 'found' => null];
 
-        if ($this->client === null) {
+        if (! $this->client instanceof Client) {
             return $this->fallBack($query, SearchFallbacks::UNREACHABLE);
         }
 
@@ -106,13 +106,13 @@ final class TermQueryIntegration
     {
         $objectIds = $query->query_vars['object_ids'] ?? [];
 
-        if (empty($objectIds) || $this->client === null) {
+        if (empty($objectIds) || ! $this->client instanceof Client) {
             return null;
         }
 
-        $taxonomies = array_values(array_map('strval', (array) ($query->query_vars['taxonomy'] ?? [])));
+        $taxonomies = array_values(array_map(strval(...), (array) ($query->query_vars['taxonomy'] ?? [])));
 
-        return (new ObjectTerms($this->client))->of(array_map('intval', (array) $objectIds), $taxonomies);
+        return (new ObjectTerms($this->client))->of(array_map(intval(...), (array) $objectIds), $taxonomies);
     }
 
     /**

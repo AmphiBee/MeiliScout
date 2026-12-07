@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Suggest\Diagnostics;
 
+use Meilisearch\Client;
 use Pollora\MeiliScout\Config\Config;
 use Pollora\MeiliScout\Config\Settings;
 use Pollora\MeiliScout\Listings\Diagnostics\ListingChecks;
@@ -31,11 +32,11 @@ use Pollora\MeiliScout\Suggest\Transport\SuggestTokens;
  */
 final class SuggestChecks
 {
-    public const ERROR = 'error';
+    public const string ERROR = 'error';
 
-    public const WARNING = 'warning';
+    public const string WARNING = 'warning';
 
-    public const INFO = 'info';
+    public const string INFO = 'info';
 
     /**
      * Every declared field's report.
@@ -48,7 +49,7 @@ final class SuggestChecks
         $documents = ListingChecks::documents() ?? false;
         $terms = self::termDocuments() ?? false;
 
-        return array_map(fn (string $id) => self::report($id, $documents, $terms), SuggestRegistry::ids());
+        return array_map(fn (string $id): array => self::report($id, $documents, $terms), SuggestRegistry::ids());
     }
 
     /**
@@ -78,7 +79,7 @@ final class SuggestChecks
             $definition = SuggestRegistry::get($id);
         } catch (InvalidSuggest $e) {
             $report['valid'] = false;
-            $report['checks'] = array_map(fn (string $error) => self::check(self::ERROR, 'definition', $error), $e->errors);
+            $report['checks'] = array_map(fn (string $error): array => self::check(self::ERROR, 'definition', $error), $e->errors);
 
             return $report;
         } catch (\OutOfBoundsException) {
@@ -121,7 +122,7 @@ final class SuggestChecks
     {
         $client = ClientFactory::getClient();
 
-        if ($client === null) {
+        if (! $client instanceof Client) {
             return null;
         }
 
@@ -131,7 +132,26 @@ final class SuggestChecks
             return null;
         }
 
-        return array_map('intval', (array) ($result->getFacetDistribution()['taxonomy'] ?? []));
+        return array_map(intval(...), (array) ($result->getFacetDistribution()['taxonomy'] ?? []));
+    }
+
+    /**
+     * How a source's suggestions are drawn, in a word.
+     */
+    public static function templateKind(SuggestSource $source): string
+    {
+        $template = $source->template;
+
+        return match (true) {
+            $template === null => 'default',
+            $template instanceof SuggestTemplate => 'class',
+            is_string($template) && str_starts_with($template, 'js:') => 'js',
+            is_string($template) && str_starts_with($template, 'blade:') => 'blade',
+            is_string($template) && str_starts_with($template, 'twig:') => 'twig',
+            is_string($template) && str_starts_with(ltrim($template), '<') => 'html',
+            is_string($template) => 'part',
+            default => 'callable',
+        };
     }
 
     /**
@@ -158,25 +178,6 @@ final class SuggestChecks
         }
 
         return $rows;
-    }
-
-    /**
-     * How a source's suggestions are drawn, in a word.
-     */
-    public static function templateKind(SuggestSource $source): string
-    {
-        $template = $source->template;
-
-        return match (true) {
-            $template === null => 'default',
-            $template instanceof SuggestTemplate => 'class',
-            is_string($template) && str_starts_with($template, 'js:') => 'js',
-            is_string($template) && str_starts_with($template, 'blade:') => 'blade',
-            is_string($template) && str_starts_with($template, 'twig:') => 'twig',
-            is_string($template) && str_starts_with(ltrim($template), '<') => 'html',
-            is_string($template) => 'part',
-            default => 'callable',
-        };
     }
 
     /**
@@ -272,11 +273,11 @@ final class SuggestChecks
             foreach (SuggestTokens::rules($definition) as $index => $rule) {
                 $client->index($index)->search('', ['limit' => 1]);
             }
-        } catch (\Throwable $e) {
+        } catch (\Throwable $throwable) {
             return self::check(self::ERROR, 'token_refused', sprintf(
                 /* translators: %s: Meilisearch's answer */
                 __('Meilisearch refused a search with the field’s token: %s', 'meiliscout'),
-                $e->getMessage()
+                $throwable->getMessage()
             ));
         }
 

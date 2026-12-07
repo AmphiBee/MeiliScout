@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Listings\Template;
 
+use Illuminate\View\Compilers\BladeCompiler;
+
 /**
  * The listings' Blade components, under the meiliscout namespace:
  *
@@ -19,7 +21,7 @@ namespace Pollora\MeiliScout\Listings\Template;
  */
 final class Blade
 {
-    public const NAMESPACE = 'meiliscout';
+    public const string NAMESPACE = 'meiliscout';
 
     public static function boot(): void
     {
@@ -40,12 +42,12 @@ final class Blade
             if (is_object($app) && method_exists($app, 'bound') && $app->bound('blade.compiler')) {
                 self::register($app->make('blade.compiler'));
             }
-        } catch (\Throwable $e) {
-            error_log('MeiliScout: could not register the Blade components: '.$e->getMessage());
+        } catch (\Throwable $throwable) {
+            error_log('MeiliScout: could not register the Blade components: '.$throwable->getMessage());
         }
     }
 
-    public static function register(\Illuminate\View\Compilers\BladeCompiler $compiler): void
+    public static function register(BladeCompiler $compiler): void
     {
         $compiler->anonymousComponentPath(self::path(), self::NAMESPACE);
     }

@@ -10,24 +10,12 @@ namespace Pollora\MeiliScout\Config;
 class Settings
 {
     /**
-     * Formats the configuration key by adding the plugin prefix and removing 'MEILI_' if present.
-     *
-     * @param  string  $key  The configuration key to format
-     * @return string The formatted configuration key
-     */
-    private static function formatKey(string $key): string
-    {
-        return 'meiliscout/'.$key;
-    }
-
-    /**
      * Saves a configuration value to the WordPress database.
      *
      * @param  string  $key  The configuration key to save
      * @param  mixed  $value  The value to save
-     * @return void
      */
-    public static function save(string $key, $value)
+    public static function save(string $key, $value): void
     {
         update_option(self::formatKey($key), $value);
     }
@@ -42,5 +30,16 @@ class Settings
     public static function get(string $key, mixed $default = null): mixed
     {
         return get_option(self::formatKey($key), $default);
+    }
+
+    /**
+     * Formats the configuration key by adding the plugin prefix and removing 'MEILI_' if present.
+     *
+     * @param  string  $key  The configuration key to format
+     * @return string The formatted configuration key
+     */
+    private static function formatKey(string $key): string
+    {
+        return 'meiliscout/'.$key;
     }
 }

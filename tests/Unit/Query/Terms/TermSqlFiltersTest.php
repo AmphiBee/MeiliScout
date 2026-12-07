@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace {
     if (! function_exists('current_filter')) {
-        function current_filter() { return $GLOBALS['current_filter'] ?? ''; }
+        function current_filter()
+        {
+            return $GLOBALS['current_filter'] ?? '';
+        }
     }
     if (! class_exists('WP_Term_Query', false)) {
         class WP_Term_Query

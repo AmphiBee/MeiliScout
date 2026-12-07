@@ -19,17 +19,17 @@ use Pollora\MeiliScout\Services\MetaKeyCatalog;
  */
 final class AcfProvider implements FieldProvider
 {
-    public const SOURCE = 'acf';
+    public const string SOURCE = 'acf';
 
     /**
      * Field types that store no value of their own, or one a flat key cannot name.
      */
-    private const SKIPPED = ['tab', 'accordion', 'message', 'clone', 'repeater', 'flexible_content', 'link'];
+    private const array SKIPPED = ['tab', 'accordion', 'message', 'clone', 'repeater', 'flexible_content', 'link'];
 
     /**
      * Location parameters that put a group somewhere other than on a post.
      */
-    private const NOT_POSTS = ['options_page', 'taxonomy', 'user_form', 'user_role', 'current_user', 'current_user_role', 'nav_menu', 'nav_menu_item', 'widget', 'comment', 'attachment', 'block'];
+    private const array NOT_POSTS = ['options_page', 'taxonomy', 'user_form', 'user_role', 'current_user', 'current_user_role', 'nav_menu', 'nav_menu_item', 'widget', 'comment', 'attachment', 'block'];
 
     public function available(): bool
     {
@@ -55,45 +55,6 @@ final class AcfProvider implements FieldProvider
         }
 
         return $fields;
-    }
-
-    /**
-     * @param  list<array<string, mixed>>  $fields  The fields of a group, or of a group field
-     * @param  list<string>  $parents  Labels of the group fields above
-     * @param  list<string>  $postTypes
-     * @param  list<MetaField>  $into
-     */
-    private function walk(array $fields, string $title, string $prefix, array $parents, array $postTypes, array &$into): void
-    {
-        foreach ($fields as $field) {
-            $type = (string) ($field['type'] ?? '');
-            $name = (string) ($field['name'] ?? '');
-
-            if ($name === '' || in_array($type, self::SKIPPED, true)) {
-                continue;
-            }
-
-            $label = (string) ($field['label'] ?? $name);
-
-            if ($type === 'group') {
-                $this->walk((array) ($field['sub_fields'] ?? []), $title, $prefix.$name.'_', [...$parents, $label], $postTypes, $into);
-
-                continue;
-            }
-
-            $key = $prefix.$name;
-
-            $into[] = new MetaField(
-                key: $key,
-                label: implode(' › ', array_filter([$title, ...$parents, $label])),
-                group: 'Advanced Custom Fields',
-                source: self::SOURCE,
-                type: self::typeOf($type, $field),
-                postTypes: $postTypes,
-                // ACF stores a reference to the field under "_<key>"
-                companionKeys: ['_'.$key],
-            );
-        }
     }
 
     /**
@@ -160,5 +121,44 @@ final class AcfProvider implements FieldProvider
         }
 
         return $onPosts ? array_values(array_unique($types)) : null;
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $fields  The fields of a group, or of a group field
+     * @param  list<string>  $parents  Labels of the group fields above
+     * @param  list<string>  $postTypes
+     * @param  list<MetaField>  $into
+     */
+    private function walk(array $fields, string $title, string $prefix, array $parents, array $postTypes, array &$into): void
+    {
+        foreach ($fields as $field) {
+            $type = (string) ($field['type'] ?? '');
+            $name = (string) ($field['name'] ?? '');
+
+            if ($name === '' || in_array($type, self::SKIPPED, true)) {
+                continue;
+            }
+
+            $label = (string) ($field['label'] ?? $name);
+
+            if ($type === 'group') {
+                $this->walk((array) ($field['sub_fields'] ?? []), $title, $prefix.$name.'_', [...$parents, $label], $postTypes, $into);
+
+                continue;
+            }
+
+            $key = $prefix.$name;
+
+            $into[] = new MetaField(
+                key: $key,
+                label: implode(' › ', array_filter([$title, ...$parents, $label])),
+                group: 'Advanced Custom Fields',
+                source: self::SOURCE,
+                type: self::typeOf($type, $field),
+                postTypes: $postTypes,
+                // ACF stores a reference to the field under "_<key>"
+                companionKeys: ['_'.$key],
+            );
+        }
     }
 }

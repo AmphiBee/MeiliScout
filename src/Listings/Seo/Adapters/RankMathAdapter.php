@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Listings\Seo\Adapters;
 
+use Pollora\MeiliScout\Listings\Seo\SeoView;
+
 /**
  * Rank Math (checked on 1.0.280). It reads the canonical on `wp`, when the
  * view is known. On a page, its adjacent links only follow <!--nextpage-->,
@@ -27,11 +29,11 @@ final class RankMathAdapter extends Adapter
         add_filter('rank_math/frontend/canonical', [$this, 'canonical'], 20);
         add_filter('rank_math/frontend/disable_adjacent_rel_links', '__return_true', 20);
         add_action('rank_math/head', [$this, 'printRelLinks'], 30);
-        add_filter('rank_math/frontend/title', fn ($title) => $this->ruleOr($title, 'title'), 20);
-        add_filter('rank_math/frontend/description', fn ($description) => $this->ruleOr($description, 'description'), 20);
+        add_filter('rank_math/frontend/title', fn ($title): mixed => $this->ruleOr($title, 'title'), 20);
+        add_filter('rank_math/frontend/description', fn ($description): mixed => $this->ruleOr($description, 'description'), 20);
         add_filter('rank_math/opengraph/facebook/og_url', [$this, 'url'], 20);
-        add_filter('rank_math/opengraph/facebook/og_title', fn ($title) => $this->ruleOr($title, 'title'), 20);
-        add_filter('rank_math/opengraph/facebook/og_description', fn ($description) => $this->ruleOr($description, 'description'), 20);
+        add_filter('rank_math/opengraph/facebook/og_title', fn ($title): mixed => $this->ruleOr($title, 'title'), 20);
+        add_filter('rank_math/opengraph/facebook/og_description', fn ($description): mixed => $this->ruleOr($description, 'description'), 20);
         add_filter('rank_math/json_ld', [$this, 'jsonLd'], 100);
         add_filter('rank_math/frontend/breadcrumb/items', [$this, 'breadcrumb'], 20);
     }
@@ -57,7 +59,7 @@ final class RankMathAdapter extends Adapter
     {
         $view = $this->view();
 
-        return $view === null ? $canonical : ($view->canonical ?? false);
+        return $view instanceof SeoView ? $view->canonical ?? false : ($canonical);
     }
 
     /**
@@ -70,7 +72,7 @@ final class RankMathAdapter extends Adapter
     {
         $view = $this->view();
 
-        if (! is_array($crumbs) || $view === null || $view->crumbs === [] || $crumbs === []) {
+        if (! is_array($crumbs) || ! $view instanceof SeoView || $view->crumbs === [] || $crumbs === []) {
             return $crumbs;
         }
 

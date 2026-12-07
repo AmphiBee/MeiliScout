@@ -29,7 +29,7 @@ use Pollora\MeiliScout\Listings\Definition\ListingDefinition;
  */
 final class UrlCodec
 {
-    private const MAX_SEARCH = 200;
+    private const int MAX_SEARCH = 200;
 
     public static function fromQueryString(ListingDefinition $definition, string $query, int $page = 1): ListingState
     {
@@ -201,7 +201,7 @@ final class UrlCodec
             return null;
         }
 
-        $segments = array_values(array_filter(explode('/', substr($path, strlen($basePath))), fn ($segment) => $segment !== ''));
+        $segments = array_values(array_filter(explode('/', substr($path, strlen($basePath))), fn ($segment): bool => $segment !== ''));
         $page = 1;
         $fromPath = [];
 
@@ -268,7 +268,7 @@ final class UrlCodec
             $values = array_values(array_filter(array_map(
                 static fn (string $value) => sanitize_title($value),
                 explode(',', substr($segment, strlen($prefix)))
-            ), static fn (string $value) => $value !== ''));
+            ), static fn (string $value): bool => $value !== ''));
 
             return $values === [] ? null : [$facet->key, $values];
         }
@@ -285,7 +285,7 @@ final class UrlCodec
     {
         $state = self::fromRequest($definition, $path, $query, $base);
 
-        if ($state === null) {
+        if (! $state instanceof ListingState) {
             return null;
         }
 
@@ -314,6 +314,51 @@ final class UrlCodec
         }
 
         return implode('&', array_filter([$canonical, implode('&', $others)]));
+    }
+
+    /**
+     * A day (Y-m-d) as the timestamp of its start, the date read as UTC (the
+     * index's *_ts fields are the site's wall clock read as UTC); null for a
+     * date that does not exist.
+     */
+    public static function day(string $date): ?float
+    {
+        $parts = array_map(intval(...), explode('-', $date));
+
+        return count($parts) === 3 && checkdate($parts[1], $parts[2], $parts[0]) ? (float) gmmktime(0, 0, 0, $parts[1], $parts[2], $parts[0]) : null;
+    }
+
+    /**
+     * The number a range's bound template takes ({n}): the bound, a day's end for the
+     * upper bound of a date range (the whole day is in).
+     */
+    public static function clauseNumber(FacetDefinition $facet, string $bound, float $value): string
+    {
+        return $facet->isDateRange() ? (string) (int) ($value + ($bound === 'max' ? 86399 : 0)) : self::number($facet, $value);
+    }
+
+    /**
+     * A bound as JavaScript prints Number(n.toFixed(decimals)): 1500, 1500.5;
+     * a date range's, as the day: 2025-03-01.
+     */
+    public static function number(FacetDefinition $facet, ?float $value): string
+    {
+        if ($value === null) {
+            return '';
+        }
+
+        if ($facet->isDateRange()) {
+            return gmdate('Y-m-d', (int) $value);
+        }
+
+        $formatted = number_format($value, $facet->decimals, '.', '');
+
+        // Trailing zeros of the decimals only: 1500.50 is 1500.5, 1500 stays 1500
+        if ($facet->decimals > 0) {
+            $formatted = rtrim(rtrim($formatted, '0'), '.');
+        }
+
+        return $formatted === '-0' ? '0' : $formatted;
     }
 
     /**
@@ -350,7 +395,7 @@ final class UrlCodec
      */
     private static function encodedValues(FacetDefinition $facet, array $values): string
     {
-        return implode(',', array_map(static fn (string $value) => rawurlencode($facet->isTaxonomy() ? rawurldecode($value) : $value), $values));
+        return implode(',', array_map(static fn (string $value): string => rawurlencode($facet->isTaxonomy() ? rawurldecode($value) : $value), $values));
     }
 
     /**
@@ -436,50 +481,5 @@ final class UrlCodec
         }
 
         return $range;
-    }
-
-    /**
-     * A day (Y-m-d) as the timestamp of its start, the date read as UTC (the
-     * index's *_ts fields are the site's wall clock read as UTC); null for a
-     * date that does not exist.
-     */
-    public static function day(string $date): ?float
-    {
-        $parts = array_map('intval', explode('-', $date));
-
-        return count($parts) === 3 && checkdate($parts[1], $parts[2], $parts[0]) ? (float) gmmktime(0, 0, 0, $parts[1], $parts[2], $parts[0]) : null;
-    }
-
-    /**
-     * The number a range's bound template takes ({n}): the bound, a day's end for the
-     * upper bound of a date range (the whole day is in).
-     */
-    public static function clauseNumber(FacetDefinition $facet, string $bound, float $value): string
-    {
-        return $facet->isDateRange() ? (string) (int) ($value + ($bound === 'max' ? 86399 : 0)) : self::number($facet, $value);
-    }
-
-    /**
-     * A bound as JavaScript prints Number(n.toFixed(decimals)): 1500, 1500.5;
-     * a date range's, as the day: 2025-03-01.
-     */
-    public static function number(FacetDefinition $facet, ?float $value): string
-    {
-        if ($value === null) {
-            return '';
-        }
-
-        if ($facet->isDateRange()) {
-            return gmdate('Y-m-d', (int) $value);
-        }
-
-        $formatted = number_format($value, $facet->decimals, '.', '');
-
-        // Trailing zeros of the decimals only: 1500.50 is 1500.5, 1500 stays 1500
-        if ($facet->decimals > 0) {
-            $formatted = rtrim(rtrim($formatted, '0'), '.');
-        }
-
-        return $formatted === '-0' ? '0' : $formatted;
     }
 }

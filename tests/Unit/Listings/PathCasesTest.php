@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Tests\Unit\Listings;
 
+use Pollora\MeiliScout\Listings\Definition\InvalidListing;
 use Pollora\MeiliScout\Listings\Definition\ListingDefinition;
+use Pollora\MeiliScout\Listings\Language\LanguageAdapter;
+use Pollora\MeiliScout\Listings\Language\Languages;
 use Pollora\MeiliScout\Listings\Seo\SeoPolicy;
 use Pollora\MeiliScout\Listings\State\ListingState;
 use Pollora\MeiliScout\Listings\State\UrlCodec;
@@ -81,7 +84,7 @@ test('only taxonomy lists go in the path, with prefixes that can be told apart, 
     casesDefinition();
     $args = array_replace_recursive(listingCases('definition.json'), ['route' => ['page' => 1]], $changes);
 
-    expect(fn () => ListingDefinition::fromArray('paths', $args))->toThrow(\Pollora\MeiliScout\Listings\Definition\InvalidListing::class, $error);
+    expect(fn () => ListingDefinition::fromArray('paths', $args))->toThrow(InvalidListing::class, $error);
 })->with([
     'a meta facet' => [['facets' => ['color' => ['path' => 'c']]], 'only a taxonomy list'],
     'a prefix with a slash' => [['facets' => ['category' => ['path' => 'a/b']]], 'lowercase letters'],
@@ -93,7 +96,7 @@ test('facets in the path need a route', function () {
     $args = listingCases('definition.json');
     $args['facets']['category']['path'] = 'rubrique';
 
-    expect(fn () => ListingDefinition::fromArray('paths', $args))->toThrow(\Pollora\MeiliScout\Listings\Definition\InvalidListing::class, 'need a route');
+    expect(fn () => ListingDefinition::fromArray('paths', $args))->toThrow(InvalidListing::class, 'need a route');
 });
 
 test('a view of the path is indexable with one value per facet, two facets at most, three results at least', function (array $values, int $total, ?string $reason) {
@@ -123,33 +126,66 @@ test('the depth a listing indexes is its own', function () {
 /**
  * A stand-in multilingual plugin, in a language.
  */
-function inLanguage(string $language): \Pollora\MeiliScout\Listings\Language\LanguageAdapter
+function inLanguage(string $language): LanguageAdapter
 {
-    return new class($language) implements \Pollora\MeiliScout\Listings\Language\LanguageAdapter
+    return new class($language) implements LanguageAdapter
     {
         public function __construct(private string $language) {}
 
-        public function current(): string { return $this->language; }
+        public function current(): string
+        {
+            return $this->language;
+        }
 
-        public function default(): string { return 'fr'; }
+        public function default(): string
+        {
+            return 'fr';
+        }
 
-        public function languages(): array { return ['fr', 'en']; }
+        public function languages(): array
+        {
+            return ['fr', 'en'];
+        }
 
-        public function locale(string $language): string { return $language === 'fr' ? 'fr_FR' : 'en_US'; }
+        public function locale(string $language): string
+        {
+            return $language === 'fr' ? 'fr_FR' : 'en_US';
+        }
 
-        public function post(int $postId, string $language): ?int { return $postId; }
+        public function post(int $postId, string $language): ?int
+        {
+            return $postId;
+        }
 
-        public function postLanguage(int $postId): string { return $this->language; }
+        public function postLanguage(int $postId): string
+        {
+            return $this->language;
+        }
 
-        public function termLanguage(\WP_Term $term): string { return $this->language; }
+        public function termLanguage(\WP_Term $term): string
+        {
+            return $this->language;
+        }
 
-        public function translateTerm(\WP_Term $term, string $language): ?\WP_Term { return $term; }
+        public function translateTerm(\WP_Term $term, string $language): ?\WP_Term
+        {
+            return $term;
+        }
 
-        public function findTerm(string $slug, string $taxonomy): ?\WP_Term { return null; }
+        public function findTerm(string $slug, string $taxonomy): ?\WP_Term
+        {
+            return null;
+        }
 
-        public function in(string $language, callable $callback): mixed { return $callback(); }
+        public function in(string $language, callable $callback): mixed
+        {
+            return $callback();
+        }
 
-        public function baseArgs(array $args): array { return $args; }
+        public function baseArgs(array $args): array
+        {
+            return $args;
+        }
 
         public function boot(): void {}
     };
@@ -164,7 +200,7 @@ test('a facet has a prefix per language: every one is read, the language\'s is w
     $base = 'https://example.test/blog/';
 
     try {
-        \Pollora\MeiliScout\Listings\Language\Languages::use(inLanguage('en'));
+        Languages::use(inLanguage('en'));
         $state = UrlCodec::fromRequest($definition, '/blog/rubrique-news/', '', $base);
 
         expect($state?->values)->toBe(['category' => ['news']])
@@ -172,10 +208,10 @@ test('a facet has a prefix per language: every one is read, the language\'s is w
             ->and(UrlCodec::canonicalUrl($definition, '/blog/rubrique-news/', '', $base))->toBe($base.'section-news/')
             ->and(UrlCodec::canonicalUrl($definition, '/blog/section-news/', '', $base))->toBeNull();
 
-        \Pollora\MeiliScout\Listings\Language\Languages::use(inLanguage('fr'));
+        Languages::use(inLanguage('fr'));
         expect(UrlCodec::url($definition, $state, $base))->toBe($base.'rubrique-news/');
     } finally {
-        \Pollora\MeiliScout\Listings\Language\Languages::use(null);
+        Languages::use(null);
     }
 });
 
@@ -186,5 +222,5 @@ test('the prefixes of every language are told apart from the other facets\'', fu
     $args['facets']['tag']['path'] = ['fr' => 'topic', 'en' => 'tag'];
     $args['route'] = ['page' => 1];
 
-    expect(fn () => ListingDefinition::fromArray('languages', $args))->toThrow(\Pollora\MeiliScout\Listings\Definition\InvalidListing::class, 'cannot be told apart');
+    expect(fn () => ListingDefinition::fromArray('languages', $args))->toThrow(InvalidListing::class, 'cannot be told apart');
 });

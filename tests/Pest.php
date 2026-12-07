@@ -1,5 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
+use Pollora\MeiliScout\Embedders\Embedders;
+use Pollora\MeiliScout\Query\HybridFallback;
+use Pollora\MeiliScout\Query\SearchMemo;
+
 // The integration suite runs against a real WordPress, which must load before
 // the stand-ins below are declared. Pest loads this file before PHPUnit reads
 // its configuration: the configuration file is looked for in the arguments.
@@ -84,21 +90,27 @@ if (! function_exists('apply_filters')) {
 uses()->beforeEach(function () {
     $GLOBALS['filters'] = [];
     // Meilisearch's answers are kept for the request: each test is one
-    \Pollora\MeiliScout\Query\SearchMemo::reset();
+    SearchMemo::reset();
     // So are the embedders that failed, and the embedders declared
-    \Pollora\MeiliScout\Query\HybridFallback::reset();
-    \Pollora\MeiliScout\Embedders\Embedders::reset();
+    HybridFallback::reset();
+    Embedders::reset();
 })->in('Unit');
 
 if (! class_exists('WP_Term', false)) {
     class WP_Term
     {
         public int $term_id = 0;
+
         public string $name = '';
+
         public string $slug = '';
+
         public int $parent = 0;
+
         public string $description = '';
+
         public string $taxonomy = '';
+
         public int $term_taxonomy_id = 0;
     }
 }
@@ -112,7 +124,7 @@ if (! function_exists('get_option')) {
         if (isset($GLOBALS['wp_options'][$option])) {
             return $GLOBALS['wp_options'][$option];
         }
-        
+
         return match ($option) {
             'posts_per_page' => 10,
             default => $default
@@ -124,6 +136,7 @@ if (! function_exists('update_option')) {
     function update_option($option, $value, $autoload = null)
     {
         $GLOBALS['wp_options'][$option] = $value;
+
         return true;
     }
 }
@@ -132,37 +145,61 @@ if (! function_exists('delete_option')) {
     function delete_option($option)
     {
         unset($GLOBALS['wp_options'][$option]);
+
         return true;
     }
 }
 
 // Index names derive from the site's address
 if (! function_exists('home_url')) {
-    function home_url($path = '') { return 'https://example.test'.$path; }
+    function home_url($path = '')
+    {
+        return 'https://example.test'.$path;
+    }
 }
 
 if (! function_exists('is_multisite')) {
-    function is_multisite() { return false; }
+    function is_multisite()
+    {
+        return false;
+    }
 }
 
 if (! function_exists('wp_strip_all_tags')) {
-    function wp_strip_all_tags($text) { return trim(strip_tags((string) preg_replace('@<(script|style)[^>]*?>.*?</\\1>@si', '', (string) $text))); }
+    function wp_strip_all_tags($text)
+    {
+        return trim(strip_tags((string) preg_replace('@<(script|style)[^>]*?>.*?</\\1>@si', '', (string) $text)));
+    }
 }
 
 if (! function_exists('strip_shortcodes')) {
-    function strip_shortcodes($content) { return (string) preg_replace('/\[[^\]]+\]/', '', (string) $content); }
+    function strip_shortcodes($content)
+    {
+        return (string) preg_replace('/\[[^\]]+\]/', '', (string) $content);
+    }
 }
 
 // Same as the files that declared it first: hooks are recorded, never run
 if (! function_exists('add_action')) {
-    function add_action($hook, $callback, $priority = 10, $args = 1) { $GLOBALS['actions'][$hook][] = ['callback' => $callback, 'priority' => $priority]; return true; }
+    function add_action($hook, $callback, $priority = 10, $args = 1)
+    {
+        $GLOBALS['actions'][$hook][] = ['callback' => $callback, 'priority' => $priority];
+
+        return true;
+    }
 }
 
 // The hook WordPress is running, as a test sets it
 if (! function_exists('doing_action')) {
-    function doing_action($hook = null) { return ($GLOBALS['doing_action'] ?? null) === $hook; }
+    function doing_action($hook = null)
+    {
+        return ($GLOBALS['doing_action'] ?? null) === $hook;
+    }
 }
 
 if (! function_exists('current_time')) {
-    function current_time($type, $gmt = 0) { return $type === 'mysql' ? gmdate('Y-m-d H:i:s') : time(); }
+    function current_time($type, $gmt = 0)
+    {
+        return $type === 'mysql' ? gmdate('Y-m-d H:i:s') : time();
+    }
 }

@@ -4,15 +4,24 @@ declare(strict_types=1);
 
 namespace {
     if (! function_exists('get_transient')) {
-        function get_transient($key) { return $GLOBALS['transients'][$key] ?? false; }
+        function get_transient($key)
+        {
+            return $GLOBALS['transients'][$key] ?? false;
+        }
     }
     if (! function_exists('set_transient')) {
-        function set_transient($key, $value, $ttl = 0) { $GLOBALS['transients'][$key] = $value; return true; }
+        function set_transient($key, $value, $ttl = 0)
+        {
+            $GLOBALS['transients'][$key] = $value;
+
+            return true;
+        }
     }
 }
 
 namespace Pollora\MeiliScout\Tests\Unit\Services {
 
+    use Http\Discovery\Psr18ClientDiscovery;
     use Pollora\MeiliScout\Services\ClientFactory;
 
     beforeEach(function () {
@@ -32,7 +41,7 @@ namespace Pollora\MeiliScout\Tests\Unit\Services {
     function skipWithoutHttpClient(): void
     {
         try {
-            \Http\Discovery\Psr18ClientDiscovery::find();
+            Psr18ClientDiscovery::find();
         } catch (\Throwable) {
             test()->markTestSkipped('No PSR-18 HTTP client installed.');
         }

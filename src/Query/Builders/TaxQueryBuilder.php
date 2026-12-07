@@ -14,12 +14,12 @@ use Pollora\MeiliScout\Services\IndexNames;
 
 /**
  * Builder for taxonomy query filters.
- * 
+ *
  * Handles the conversion of WordPress tax_query parameters to MeiliSearch filter syntax.
  */
 class TaxQueryBuilder extends AbstractFilterBuilder
 {
-    private const OPERATORS = ['IN', 'NOT IN', 'AND', 'EXISTS', 'NOT EXISTS'];
+    private const array OPERATORS = ['IN', 'NOT IN', 'AND', 'EXISTS', 'NOT EXISTS'];
 
     /**
      * The clauses WordPress parsed, cat, tag and taxonomy query vars included.
@@ -49,7 +49,7 @@ class TaxQueryBuilder extends AbstractFilterBuilder
      * outcomes of WP_Tax_Query::get_sql_for_clause(): no term to look for
      * is no post for IN, and no restriction for NOT IN and AND.
      *
-     * @param array $query The taxonomy query clause
+     * @param  array  $query  The taxonomy query clause
      * @return string The MeiliSearch filter expression
      */
     protected function buildSingleFilter(array $query): string
@@ -137,7 +137,7 @@ class TaxQueryBuilder extends AbstractFilterBuilder
             'IN' => "{$key} IN [{$this->formatArrayValues($values)}]",
             'NOT IN' => "{$key} NOT IN [{$this->formatArrayValues($values)}]",
             // AND: the post carries every one of the terms
-            'AND' => '('.implode(' AND ', array_map(fn ($value) => "{$key} = {$this->formatValue($value)}", $values)).')',
+            'AND' => '('.implode(' AND ', array_map(fn ($value): string => "{$key} = {$this->formatValue($value)}", $values)).')',
         };
     }
 
@@ -151,14 +151,14 @@ class TaxQueryBuilder extends AbstractFilterBuilder
         $terms = is_array($terms) ? $terms : [$terms];
 
         if (in_array($field, ['slug', 'name'], true)) {
-            $terms = array_filter($terms, static fn ($term) => is_scalar($term) && (string) $term !== '');
+            $terms = array_filter($terms, static fn ($term): bool => is_scalar($term) && (string) $term !== '');
 
             // WP_Term_Query sanitizes the slugs it looks for
             if ($field === 'slug' && function_exists('sanitize_title')) {
-                $terms = array_map(static fn ($term) => sanitize_title((string) $term), $terms);
+                $terms = array_map(static fn (int|float|string|bool $term) => sanitize_title((string) $term), $terms);
             }
 
-            return array_values(array_unique(array_map('strval', $terms)));
+            return array_values(array_unique(array_map(strval(...), $terms)));
         }
 
         // Ids, as wp_parse_id_list() reads them
@@ -189,7 +189,7 @@ class TaxQueryBuilder extends AbstractFilterBuilder
     private function termIds(string $taxonomy, string $field, array $values): array
     {
         if ($field === 'term_id') {
-            return array_map('intval', $values);
+            return array_map(intval(...), $values);
         }
 
         $ids = [];
@@ -237,7 +237,7 @@ class TaxQueryBuilder extends AbstractFilterBuilder
             $children = get_term_children((int) $term->term_id, $taxonomy);
 
             if (is_array($children)) {
-                array_push($ids, ...array_map('intval', $children));
+                array_push($ids, ...array_map(intval(...), $children));
             }
         }
 
@@ -271,12 +271,12 @@ class TaxQueryBuilder extends AbstractFilterBuilder
             ComparisonOperator::getTaxonomyDefault()
         );
 
-        if (!in_array($operator, ComparisonOperator::getTaxonomyOperators(), true)) {
+        if (! in_array($operator, ComparisonOperator::getTaxonomyOperators(), true)) {
             return '';
         }
 
         $fieldKey = "terms.{$field}";
-        $taxonomyKey = "terms.taxonomy";
+        $taxonomyKey = 'terms.taxonomy';
 
         $taxonomyValue = $this->formatValue($taxonomy);
 
@@ -290,7 +290,7 @@ class TaxQueryBuilder extends AbstractFilterBuilder
         }
 
         // Handle cases requiring values
-        if (!array_key_exists('terms', $query)) {
+        if (! array_key_exists('terms', $query)) {
             return '';
         }
 
@@ -310,7 +310,7 @@ class TaxQueryBuilder extends AbstractFilterBuilder
         // AND: the post carries every one of the terms
         if ($operator === ComparisonOperator::AND) {
             $values = is_array($query['terms']) ? $query['terms'] : [$query['terms']];
-            $each = array_map(fn ($value) => "{$fieldKey} = {$this->formatValue($value)}", $values);
+            $each = array_map(fn ($value): string => "{$fieldKey} = {$this->formatValue($value)}", $values);
 
             return "({$taxonomyKey} = {$taxonomyValue} AND ".implode(' AND ', $each).')';
         }

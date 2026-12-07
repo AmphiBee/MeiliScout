@@ -22,9 +22,11 @@ final class SiteData
     {
         global $wpdb;
 
-        $ids = static fn (string $sql): array => array_map('intval', $wpdb->get_col($sql));
+        // nosemgrep: pollora.sec-03.wpdb-unprepared-query -- the closure only runs the constant SQL written below
+        $ids = static fn (string $sql): array => array_map(intval(...), $wpdb->get_col($sql));
         $posts = $ids("SELECT ID FROM {$wpdb->posts} WHERE post_type = 'post' AND post_status = 'publish' ORDER BY ID");
 
+        // nosemgrep: pollora.sec-03.wpdb-unprepared-query -- constant SQL, only $wpdb table names are interpolated
         $childPage = (int) $wpdb->get_var("SELECT ID FROM {$wpdb->posts} WHERE post_type = 'page' AND post_status = 'publish' AND post_parent > 0 ORDER BY ID LIMIT 1");
         $parentPage = $childPage > 0 ? (int) get_post_field('post_parent', $childPage) : 0;
         $otherParent = (int) $wpdb->get_var($wpdb->prepare(
@@ -32,6 +34,7 @@ final class SiteData
             $parentPage
         ));
 
+        // nosemgrep: pollora.sec-03.wpdb-unprepared-query -- constant SQL, only $wpdb table names are interpolated
         $authors = $wpdb->get_results("SELECT post_author AS id, COUNT(*) AS n FROM {$wpdb->posts} WHERE post_type = 'post' AND post_status = 'publish' GROUP BY post_author ORDER BY n ASC");
         $author = isset($authors[0]) ? (int) $authors[0]->id : 0;
         $author2 = isset($authors[1]) ? (int) $authors[1]->id : 0;
@@ -44,7 +47,7 @@ final class SiteData
         $parentCategory = self::parentCategory();
 
         $title = $posts !== [] ? (string) get_post_field('post_title', $posts[0]) : '';
-        $words = array_values(array_filter(preg_split('/[\s,.;:!?\'’"«»()]+/u', $title) ?: [], static fn (string $word) => mb_strlen($word) >= 5));
+        $words = array_values(array_filter(preg_split('/[\s,.;:!?\'’"«»()]+/u', $title) ?: [], static fn (string $word): bool => mb_strlen($word) >= 5));
 
         return [
             'posts' => $posts,
@@ -56,6 +59,7 @@ final class SiteData
             'page_path' => $childPage > 0 ? get_page_uri($childPage) : null,
             'admin' => (int) ($admins[0] ?? 0),
             'writer' => (int) ($writers[0] ?? 0),
+            // nosemgrep: pollora.sec-03.wpdb-unprepared-query -- constant SQL, only $wpdb table names are interpolated
             'private_post' => (int) $wpdb->get_var("SELECT ID FROM {$wpdb->posts} WHERE post_type = 'post' AND post_status = 'private' ORDER BY ID LIMIT 1"),
             'author' => $author,
             'author2' => $author2,
@@ -110,6 +114,7 @@ final class SiteData
     {
         global $wpdb;
 
+        // nosemgrep: pollora.sec-03.wpdb-unprepared-query -- constant SQL, only $wpdb table names are interpolated
         return (int) $wpdb->get_var("SELECT parent FROM {$wpdb->term_taxonomy} WHERE taxonomy = 'category' AND parent > 0 AND count > 0 ORDER BY count DESC LIMIT 1");
     }
 
@@ -198,10 +203,10 @@ final class SiteData
             }
 
             if ($kind === 'text') {
-                $counts = array_count_values(array_map('strval', $values));
+                $counts = array_count_values(array_map(strval(...), $values));
                 arsort($counts);
                 /** @var list<string> $common */
-                $common = array_map('strval', array_slice(array_keys($counts), 0, 2));
+                $common = array_map(strval(...), array_slice(array_keys($counts), 0, 2));
 
                 if (! isset($common[1]) || mb_strlen($common[0]) < 3) {
                     continue;
@@ -226,16 +231,16 @@ final class SiteData
      */
     private static function kind(array $values): string
     {
-        if (array_filter($values, static fn ($value) => ! is_numeric($value)) === []) {
+        if (array_filter($values, static fn (string $value): bool => ! is_numeric($value)) === []) {
             return 'number';
         }
 
-        if (array_filter($values, static fn ($value) => ! preg_match('/^\d{4}-\d{2}-\d{2}/', (string) $value)) === []) {
+        if (array_filter($values, static fn (string $value): bool => ! preg_match('/^\d{4}-\d{2}-\d{2}/', (string) $value)) === []) {
             return 'date';
         }
 
         // Serialized arrays are no plain text
-        if (array_filter($values, static fn ($value) => is_serialized((string) $value)) !== []) {
+        if (array_filter($values, static fn (string $value) => is_serialized((string) $value)) !== []) {
             return 'list';
         }
 
@@ -262,7 +267,7 @@ final class SiteData
                 continue;
             }
 
-            $values = array_map('strval', (array) get_post_meta((int) $row->post_id, (string) $key, false));
+            $values = array_map(strval(...), (array) get_post_meta((int) $row->post_id, (string) $key, false));
             $hasEmpty = (int) $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM {$wpdb->postmeta} WHERE meta_key = %s AND meta_value = ''", $key)) > 0;
 
             return ['key' => (string) $key, 'type' => (string) $row->post_type, 'value' => $values[1] ?? '', 'other' => $values[0] ?? '', 'has_empty' => $hasEmpty];
@@ -308,6 +313,7 @@ final class SiteData
     {
         global $wpdb;
 
+        // nosemgrep: pollora.sec-03.wpdb-unprepared-query -- constant SQL, only $wpdb table names are interpolated
         $row = $wpdb->get_row("SELECT a.ID, a.post_name, a.post_parent FROM {$wpdb->posts} a JOIN {$wpdb->posts} p ON p.ID = a.post_parent
             WHERE a.post_type = 'attachment' AND a.post_status = 'inherit' AND p.post_status = 'publish' ORDER BY a.ID LIMIT 1");
 
@@ -315,6 +321,7 @@ final class SiteData
             return null;
         }
 
+        // nosemgrep: pollora.sec-03.wpdb-unprepared-query -- constant SQL, only $wpdb table names are interpolated
         $term = $wpdb->get_row("SELECT tt.taxonomy, t.slug FROM {$wpdb->term_relationships} tr
             JOIN {$wpdb->term_taxonomy} tt USING (term_taxonomy_id) JOIN {$wpdb->terms} t USING (term_id)
             JOIN {$wpdb->posts} a ON a.ID = tr.object_id
@@ -362,6 +369,7 @@ final class SiteData
     {
         global $wpdb;
 
+        // nosemgrep: pollora.sec-03.wpdb-unprepared-query -- constant SQL, only $wpdb table names are interpolated
         $rows = $wpdb->get_results(
             "SELECT pm.meta_key AS meta_key, p.post_type AS post_type FROM {$wpdb->postmeta} pm JOIN {$wpdb->posts} p ON p.ID = pm.post_id
              WHERE p.post_status = 'publish' AND pm.meta_key NOT LIKE '\_%' GROUP BY pm.meta_key, p.post_type ORDER BY COUNT(*) DESC LIMIT 50"

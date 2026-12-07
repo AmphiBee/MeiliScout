@@ -4,13 +4,6 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Indexables;
 
-use Pollora\MeiliScout\Config\Settings;
-use Pollora\MeiliScout\Contracts\Indexable;
-use Pollora\MeiliScout\Services\IndexNames;
-use Pollora\MeiliScout\Services\IndexSettings;
-use Pollora\MeiliScout\Services\MetaValueFlags;
-use WP_Term;
-
 use function apply_filters;
 use function get_term;
 use function get_term_children;
@@ -19,10 +12,18 @@ use function get_term_meta;
 use function get_terms;
 use function is_taxonomy_hierarchical;
 use function is_wp_error;
-use function maybe_unserialize;
+
+use Pollora\MeiliScout\Config\Settings;
+use Pollora\MeiliScout\Contracts\Indexable;
+use Pollora\MeiliScout\Services\IndexNames;
+use Pollora\MeiliScout\Services\IndexSettings;
+use Pollora\MeiliScout\Services\MetaValueFlags;
+
 use function taxonomy_exists;
 use function update_termmeta_cache;
 use function wp_cache_get;
+
+use WP_Term;
 
 /**
  * The terms of the indexed taxonomies, for get_terms() (WP_Term_Query) and term searches.
@@ -44,6 +45,7 @@ class TaxonomyIndexable implements Indexable
 
     /**
      * Preloaded meta cache indexed by term ID.
+     *
      * @var array<int, array<string, mixed>>
      */
     private array $preloadedMeta = [];
@@ -72,7 +74,7 @@ class TaxonomyIndexable implements Indexable
 
     public function getIndexSettings(): array
     {
-        $metaAttributes = array_map(static fn (string $key) => "metas.{$key}", self::selectedMetaKeys());
+        $metaAttributes = array_map(static fn (string $key): string => "metas.{$key}", self::selectedMetaKeys());
 
         return [
             'filterableAttributes' => [
@@ -164,7 +166,7 @@ class TaxonomyIndexable implements Indexable
      */
     public static function selectedMetaKeys(): array
     {
-        return array_values(array_filter((array) Settings::get(self::META_KEYS_SETTING, []), 'is_string'));
+        return array_values(array_filter((array) Settings::get(self::META_KEYS_SETTING, []), is_string(...)));
     }
 
     /**
@@ -178,30 +180,6 @@ class TaxonomyIndexable implements Indexable
         $configured = self::selectedMetaKeys();
 
         return $configured !== [] ? $configured : self::gatherMetaKeysFromTaxonomies($taxonomies);
-    }
-
-    /**
-     * Every meta key of the terms of these taxonomies.
-     *
-     * @param  list<string>  $taxonomies
-     * @return list<string>
-     */
-    private static function gatherMetaKeysFromTaxonomies(array $taxonomies): array
-    {
-        global $wpdb;
-
-        if ($taxonomies === []) {
-            return [];
-        }
-
-        $placeholders = implode(',', array_fill(0, count($taxonomies), '%s'));
-
-        return array_values(array_map('strval', (array) $wpdb->get_col($wpdb->prepare(
-            "SELECT DISTINCT tm.meta_key FROM {$wpdb->termmeta} tm
-             JOIN {$wpdb->term_taxonomy} tt ON tt.term_id = tm.term_id
-             WHERE tt.taxonomy IN ({$placeholders})",
-            ...$taxonomies
-        ))));
     }
 
     public function formatForIndexing(mixed $item): array
@@ -265,12 +243,108 @@ class TaxonomyIndexable implements Indexable
 
         global $wpdb;
 
-        $ids = implode(',', array_map('intval', $children));
+        $ids = implode(',', array_map(intval(...), $children));
 
         return $count + (int) $wpdb->get_var($wpdb->prepare(
             "SELECT SUM(count) FROM {$wpdb->term_taxonomy} WHERE taxonomy = %s AND term_id IN ({$ids})",
             $term->taxonomy
         ));
+    }
+
+    /**
+     * Preloads batch data for multiple terms to avoid N+1 queries.
+     *
+     * This method should be called before formatting a batch of terms.
+     * It preloads all meta in bulk queries, and the hierarchy tree counts are worked out from.
+     *
+     * @param  WP_Term[]  $terms  Array of terms to preload data for
+     */
+    public function preloadBatchData(array $terms): void
+    {
+        if ($terms === []) {
+            return;
+        }
+
+        $termIds = array_map(fn ($term) => $term->term_id, $terms);
+        $taxonomies = array_values(array_unique(array_map(fn ($term) => $term->taxonomy, $terms)));
+
+        // Ensure meta keys are set from settings or gathered from DB
+        if ($this->metaKeys === []) {
+            $this->metaKeys = self::resolveMetaKeys($taxonomies);
+        }
+
+        foreach ($taxonomies as $taxonomy) {
+            if (! isset($this->hierarchies[$taxonomy]) && is_taxonomy_hierarchical($taxonomy)) {
+                $this->hierarchies[$taxonomy] = $this->loadHierarchy($taxonomy);
+            }
+        }
+
+        // Preload meta cache using WordPress core function
+        update_termmeta_cache($termIds);
+
+        $this->preloadedMeta = [];
+
+        foreach ($terms as $term) {
+            $this->preloadedMeta[$term->term_id] = $this->buildMetaFromCache($term->term_id);
+        }
+
+        $this->batchPreloaded = true;
+    }
+
+    /**
+     * Clears the preloaded batch data.
+     *
+     * Call this after processing a batch to free memory.
+     */
+    public function clearBatchData(): void
+    {
+        $this->preloadedMeta = [];
+        $this->hierarchies = [];
+        $this->batchPreloaded = false;
+    }
+
+    /**
+     * Sets the meta keys to use for indexing.
+     *
+     * @param  array  $metaKeys  Array of meta key names
+     */
+    public function setMetaKeys(array $metaKeys): void
+    {
+        $this->metaKeys = $metaKeys;
+    }
+
+    /**
+     * Gets the current meta keys.
+     *
+     * @return array Array of meta key names
+     */
+    public function getMetaKeys(): array
+    {
+        return $this->metaKeys;
+    }
+
+    /**
+     * Every meta key of the terms of these taxonomies.
+     *
+     * @param  list<string>  $taxonomies
+     * @return list<string>
+     */
+    private static function gatherMetaKeysFromTaxonomies(array $taxonomies): array
+    {
+        global $wpdb;
+
+        if ($taxonomies === []) {
+            return [];
+        }
+
+        $placeholders = implode(',', array_fill(0, count($taxonomies), '%s'));
+
+        return array_values(array_map(strval(...), (array) $wpdb->get_col($wpdb->prepare(
+            "SELECT DISTINCT tm.meta_key FROM {$wpdb->termmeta} tm
+             JOIN {$wpdb->term_taxonomy} tt ON tt.term_id = tm.term_id
+             WHERE tt.taxonomy IN ({$placeholders})",
+            ...$taxonomies
+        ))));
     }
 
     /**
@@ -346,49 +420,9 @@ class TaxonomyIndexable implements Indexable
     }
 
     /**
-     * Preloads batch data for multiple terms to avoid N+1 queries.
-     *
-     * This method should be called before formatting a batch of terms.
-     * It preloads all meta in bulk queries, and the hierarchy tree counts are worked out from.
-     *
-     * @param WP_Term[] $terms Array of terms to preload data for
-     */
-    public function preloadBatchData(array $terms): void
-    {
-        if (empty($terms)) {
-            return;
-        }
-
-        $termIds = array_map(fn ($term) => $term->term_id, $terms);
-        $taxonomies = array_values(array_unique(array_map(fn ($term) => $term->taxonomy, $terms)));
-
-        // Ensure meta keys are set from settings or gathered from DB
-        if (empty($this->metaKeys)) {
-            $this->metaKeys = self::resolveMetaKeys($taxonomies);
-        }
-
-        foreach ($taxonomies as $taxonomy) {
-            if (! isset($this->hierarchies[$taxonomy]) && is_taxonomy_hierarchical($taxonomy)) {
-                $this->hierarchies[$taxonomy] = $this->loadHierarchy($taxonomy);
-            }
-        }
-
-        // Preload meta cache using WordPress core function
-        update_termmeta_cache($termIds);
-
-        $this->preloadedMeta = [];
-
-        foreach ($terms as $term) {
-            $this->preloadedMeta[$term->term_id] = $this->buildMetaFromCache($term->term_id);
-        }
-
-        $this->batchPreloaded = true;
-    }
-
-    /**
      * Builds meta array from WordPress cache.
      *
-     * @param int $termId The term ID
+     * @param  int  $termId  The term ID
      * @return array<string, mixed> Meta data array
      */
     private function buildMetaFromCache(int $termId): array
@@ -408,41 +442,10 @@ class TaxonomyIndexable implements Indexable
                 continue;
             }
 
-            $meta[$key] = PostIndexable::documentValue($key, array_map('maybe_unserialize', array_values($cachedMeta[$key])), 'term');
+            // nosemgrep: pollora.sec-05.unsafe-functions -- values read from the meta cache, unserialized as get_post_meta() and get_term_meta() do
+            $meta[$key] = PostIndexable::documentValue($key, array_map(maybe_unserialize(...), array_values($cachedMeta[$key])), 'term');
         }
 
         return $meta;
-    }
-
-    /**
-     * Clears the preloaded batch data.
-     *
-     * Call this after processing a batch to free memory.
-     */
-    public function clearBatchData(): void
-    {
-        $this->preloadedMeta = [];
-        $this->hierarchies = [];
-        $this->batchPreloaded = false;
-    }
-
-    /**
-     * Sets the meta keys to use for indexing.
-     *
-     * @param array $metaKeys Array of meta key names
-     */
-    public function setMetaKeys(array $metaKeys): void
-    {
-        $this->metaKeys = $metaKeys;
-    }
-
-    /**
-     * Gets the current meta keys.
-     *
-     * @return array Array of meta key names
-     */
-    public function getMetaKeys(): array
-    {
-        return $this->metaKeys;
     }
 }

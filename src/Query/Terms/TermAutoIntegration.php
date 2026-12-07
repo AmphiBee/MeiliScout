@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Query\Terms;
 
+use function apply_filters;
+
 use Pollora\MeiliScout\Config\Settings;
 use WP_Term_Query;
-
-use function apply_filters;
 
 /**
  * Which term queries Meilisearch serves without asking: the editor's term searches, REST searches, admin term lists.
@@ -17,12 +17,12 @@ use function apply_filters;
  */
 final class TermAutoIntegration
 {
-    public const SETTING = 'term_query_integration';
+    public const string SETTING = 'term_query_integration';
 
     /**
      * What can be turned on, all off by default.
      */
-    public const DEFAULTS = ['search' => false, 'rest_search' => false, 'admin' => false];
+    public const array DEFAULTS = ['search' => false, 'rest_search' => false, 'admin' => false];
 
     /**
      * @return array{search: bool, rest_search: bool, admin: bool}

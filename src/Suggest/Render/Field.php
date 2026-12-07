@@ -22,7 +22,7 @@ final class Field
     /**
      * Suggestions a group keeps in the phone's sheet: little room, a keyboard.
      */
-    public const MOBILE_LIMIT = 3;
+    public const int MOBILE_LIMIT = 3;
 
     /**
      * Fields printed on this page, to give each its own ids.
@@ -42,7 +42,7 @@ final class Field
         $value = array_key_exists('value', $args) ? (string) $args['value'] : (string) get_search_query(false);
         $label = (string) ($args['label'] ?? __('Search', 'meiliscout'));
         $placeholder = (string) ($args['placeholder'] ?? __('Search…', 'meiliscout'));
-        $class = trim('meiliscout-suggest '.(string) ($args['class'] ?? ''));
+        $class = trim('meiliscout-suggest '.($args['class'] ?? ''));
 
         $context = [
             'id' => $dom,
@@ -115,7 +115,7 @@ final class Field
             ? sprintf('<button class="meiliscout-suggest__forget" type="button" data-wp-bind--hidden="!context.recent.length" hidden data-wp-on--click="actions.forget">%s</button>', esc_html__('Clear recent searches', 'meiliscout'))
             : '';
 
-        $html = sprintf(
+        return sprintf(
             '<div class="%1$s" id="%2$s" data-wp-interactive="meiliscout/suggest" %3$s data-wp-init="callbacks.init" data-wp-on--focusout="actions.focusOut" data-wp-on-document--click="actions.clickOutside">'
             .'<div class="meiliscout-suggest__layer" data-wp-class--is-sheet="context.sheet">'
             .'<form class="meiliscout-suggest__form" role="search" method="get" action="%4$s" data-wp-on--submit="actions.submit">'
@@ -154,7 +154,5 @@ final class Field
             $recent,
             $forget
         );
-
-        return $html;
     }
 }

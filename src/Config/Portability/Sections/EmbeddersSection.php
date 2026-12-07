@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Config\Portability\Sections;
 
+use function __;
+use function _n;
+
 use Pollora\MeiliScout\Config\Portability\Section;
 use Pollora\MeiliScout\Config\Portability\SectionPlan;
 use Pollora\MeiliScout\Embedders\Embedders;
 
-use function __;
-use function _n;
 use function sprintf;
 
 /**
@@ -33,7 +34,7 @@ final class EmbeddersSection implements Section
 
     public function summary(): string
     {
-        $count = array_sum(array_map('count', Embedders::all()));
+        $count = array_sum(array_map(count(...), Embedders::all()));
 
         return sprintf(
             /* translators: %d: a number of embedders */
@@ -69,7 +70,7 @@ final class EmbeddersSection implements Section
             $plan->row((string) $base, (string) $base, array_keys($before), array_keys($after), null, $before == $after ? SectionPlan::UNCHANGED : SectionPlan::WARNING);
         }
 
-        if (array_filter($plan->rows, static fn (array $row) => $row['status'] === SectionPlan::WARNING) !== []) {
+        if (array_filter($plan->rows, static fn (array $row): bool => $row['status'] === SectionPlan::WARNING) !== []) {
             $plan->warn(__('Embedders are declared in code (meiliscout_register_embedder()): the import does not change them.', 'meiliscout'));
         }
 

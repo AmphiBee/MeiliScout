@@ -30,7 +30,49 @@ final class Listings
     /**
      * The client's script module (build/listings/view.js).
      */
-    public const MODULE = '@meiliscout/listing';
+    public const string MODULE = '@meiliscout/listing';
+
+    /**
+     * The default look's stylesheet (build/listings/style.css).
+     */
+    public const string STYLE = 'meiliscout-listings';
+
+    /**
+     * The elements the UI kit declares its tokens on (resources/listings/ui/tokens.css).
+     */
+    public const string KIT_SCOPE = '.meiliscout-listing,.meiliscout-part,.meiliscout-listing__filters,.meiliscout-panel,.meiliscout-kit,.meiliscout-suggest';
+
+    /**
+     * The tokens a palette slug sets, when the theme's palette has it, by order of preference.
+     */
+    private const array PALETTE = [
+        'accent' => ['primary', 'accent', 'brand'],
+        'accent-contrast' => ['base', 'background', 'white'],
+        'text' => ['contrast', 'foreground', 'dark', 'black'],
+        'background' => ['base', 'background', 'light', 'white'],
+    ];
+
+    /**
+     * Each listing's result on this page, run once whatever the parts printed.
+     *
+     * @var array<string, array{0: ListingResult, 1: string}>
+     */
+    private static array $results = [];
+
+    /**
+     * The state and first page a listing is rendered for, instead of the
+     * request's (the fragment endpoint).
+     *
+     * @var array<string, array{0: ListingState, 1: string}>
+     */
+    private static array $requests = [];
+
+    /**
+     * The listings being rendered, by id.
+     *
+     * @var array<string, true>
+     */
+    private static array $rendering = [];
 
     public static function boot(): void
     {
@@ -45,26 +87,6 @@ final class Listings
         Sitemaps::boot();
         UiKit::boot();
     }
-
-    /**
-     * The default look's stylesheet (build/listings/style.css).
-     */
-    public const STYLE = 'meiliscout-listings';
-
-    /**
-     * The elements the UI kit declares its tokens on (resources/listings/ui/tokens.css).
-     */
-    public const KIT_SCOPE = '.meiliscout-listing,.meiliscout-part,.meiliscout-listing__filters,.meiliscout-panel,.meiliscout-kit,.meiliscout-suggest';
-
-    /**
-     * The tokens a palette slug sets, when the theme's palette has it, by order of preference.
-     */
-    private const PALETTE = [
-        'accent' => ['primary', 'accent', 'brand'],
-        'accent-contrast' => ['base', 'background', 'white'],
-        'text' => ['contrast', 'foreground', 'dark', 'black'],
-        'background' => ['base', 'background', 'light', 'white'],
-    ];
 
     public static function registerModule(): void
     {
@@ -85,20 +107,13 @@ final class Listings
     }
 
     /**
-     * Each listing's result on this page, run once whatever the parts printed.
-     *
-     * @var array<string, array{0: ListingResult, 1: string}>
-     */
-    private static array $results = [];
-
-    /**
      * A listing's HTML in the state the current URL asks for.
      *
      * @param  array<string, mixed>  $args  search: false leaves the search field out
      */
     public static function render(string $id, array $args = []): string
     {
-        return self::withResult($id, fn (ListingResult $result, string $base) => Renderer::listing($result, $base, $args));
+        return self::withResult($id, fn (ListingResult $result, string $base): string => Renderer::listing($result, $base, $args));
     }
 
     /**
@@ -111,19 +126,11 @@ final class Listings
         return self::withResult($id, function (ListingResult $result, string $base) use ($part, $args): string {
             try {
                 return Renderer::part($result, $base, $part, $args);
-            } catch (\InvalidArgumentException $e) {
-                return self::error($e->getMessage());
+            } catch (\InvalidArgumentException $invalidArgumentException) {
+                return self::error($invalidArgumentException->getMessage());
             }
         });
     }
-
-    /**
-     * The state and first page a listing is rendered for, instead of the
-     * request's (the fragment endpoint).
-     *
-     * @var array<string, array{0: ListingState, 1: string}>
-     */
-    private static array $requests = [];
 
     /**
      * Renders a listing for a state and a first page rather than the current request's.
@@ -292,44 +299,6 @@ final class Listings
     }
 
     /**
-     * @param  callable(ListingResult, string): string  $render
-     */
-    private static function withResult(string $id, callable $render): string
-    {
-        $result = self::result($id);
-
-        if ($result === null) {
-            try {
-                DefinitionRegistry::get($id);
-            } catch (InvalidListing|\OutOfBoundsException $e) {
-                return self::error($e->getMessage());
-            }
-
-            return '';
-        }
-
-        // A card's excerpt runs the_content, where a theme may print this listing again
-        if (isset(self::$rendering[$id])) {
-            return '';
-        }
-
-        self::$rendering[$id] = true;
-
-        try {
-            return wp_interactivity_process_directives($render($result[0], $result[1]));
-        } finally {
-            unset(self::$rendering[$id]);
-        }
-    }
-
-    /**
-     * The listings being rendered, by id.
-     *
-     * @var array<string, true>
-     */
-    private static array $rendering = [];
-
-    /**
      * Debug: a page printed listings without calling wp_footer().
      */
     public static function checkFooter(): void
@@ -337,16 +306,6 @@ final class Listings
         if (! did_action('wp_footer') && PHP_SAPI !== 'cli' && ! wp_doing_ajax() && ! (defined('REST_REQUEST') && REST_REQUEST)) {
             _doing_it_wrong('meiliscout_listing', 'A listing was printed on a page that does not call wp_footer(): its state is never printed, and it does not react.', '2.1.0');
         }
-    }
-
-    /**
-     * Only the people who can fix it see why a listing does not show.
-     */
-    private static function error(string $message): string
-    {
-        return current_user_can('manage_options')
-            ? sprintf('<div class="meiliscout-listing-error" role="alert">%s</div>', esc_html($message))
-            : '';
     }
 
     /**
@@ -378,7 +337,7 @@ final class Listings
         if ($definition->pathFacets() !== []) {
             $path = (string) strtok((string) ($_SERVER['REQUEST_URI'] ?? '/'), '?');
             $state = UrlCodec::fromRequest($definition, $path, $query, self::baseUrl($definition));
-            if ($state !== null) {
+            if ($state instanceof ListingState) {
                 return $state->page > 1 || $page < 2 ? $state : $state->onPage($page);
             }
         }
@@ -458,7 +417,7 @@ final class Listings
                 self::baseUrl($definition)
             );
 
-            if ($state === null) {
+            if (! $state instanceof ListingState) {
                 return;
             }
 
@@ -472,7 +431,7 @@ final class Listings
             // Decision D: the terms of another language, under this one's URL: that language's view
             if ($language !== '' && $language !== Languages::current()) {
                 $adapter = Languages::adapter();
-                $url = $adapter->in($language, fn () => self::baseUrl($definition) === '' ? '' : UrlCodec::url($definition, $state, self::baseUrl($definition)));
+                $url = $adapter->in($language, fn (): string => self::baseUrl($definition) === '' ? '' : UrlCodec::url($definition, $state, self::baseUrl($definition)));
 
                 if ($url === '') {
                     self::notFound();
@@ -486,34 +445,6 @@ final class Listings
 
             return;
         }
-    }
-
-    /**
-     * The language of the terms in the path: the request's when they have
-     * none; null when one is no term, or they are not all of one language.
-     */
-    private static function termsLanguage(ListingDefinition $definition, ListingState $state): ?string
-    {
-        $adapter = Languages::adapter();
-        $languages = [];
-
-        foreach ($definition->pathFacets() as $facet) {
-            foreach ($state->valuesOf($facet->key) as $slug) {
-                $term = $adapter->findTerm($slug, $facet->name);
-                if ($term === null) {
-                    return null;
-                }
-                $languages[$adapter->termLanguage($term)] = true;
-            }
-        }
-
-        unset($languages['']);
-
-        return match (count($languages)) {
-            0 => Languages::current(),
-            1 => (string) array_key_first($languages),
-            default => null,
-        };
     }
 
     /**
@@ -553,14 +484,6 @@ final class Listings
         return $routed;
     }
 
-    private static function isOnRoute(ListingDefinition $definition): bool
-    {
-        $post = self::routePost($definition);
-
-        return ($post !== null && $post !== 0 && is_singular() && get_queried_object_id() === $post)
-            || (isset($definition->route['archive']) && is_post_type_archive($definition->route['archive']));
-    }
-
     /**
      * The page or post of a listing's route in the request's language (its
      * translation); 0 when it has none there, null for an archive route.
@@ -577,5 +500,82 @@ final class Listings
         $language = $adapter->current();
 
         return $language === '' ? (int) $post : (int) ($adapter->post((int) $post, $language) ?? 0);
+    }
+
+    /**
+     * @param  callable(ListingResult, string): string  $render
+     */
+    private static function withResult(string $id, callable $render): string
+    {
+        $result = self::result($id);
+
+        if ($result === null) {
+            try {
+                DefinitionRegistry::get($id);
+            } catch (InvalidListing|\OutOfBoundsException $e) {
+                return self::error($e->getMessage());
+            }
+
+            return '';
+        }
+
+        // A card's excerpt runs the_content, where a theme may print this listing again
+        if (isset(self::$rendering[$id])) {
+            return '';
+        }
+
+        self::$rendering[$id] = true;
+
+        try {
+            return wp_interactivity_process_directives($render($result[0], $result[1]));
+        } finally {
+            unset(self::$rendering[$id]);
+        }
+    }
+
+    /**
+     * Only the people who can fix it see why a listing does not show.
+     */
+    private static function error(string $message): string
+    {
+        return current_user_can('manage_options')
+            ? sprintf('<div class="meiliscout-listing-error" role="alert">%s</div>', esc_html($message))
+            : '';
+    }
+
+    /**
+     * The language of the terms in the path: the request's when they have
+     * none; null when one is no term, or they are not all of one language.
+     */
+    private static function termsLanguage(ListingDefinition $definition, ListingState $state): ?string
+    {
+        $adapter = Languages::adapter();
+        $languages = [];
+
+        foreach ($definition->pathFacets() as $facet) {
+            foreach ($state->valuesOf($facet->key) as $slug) {
+                $term = $adapter->findTerm($slug, $facet->name);
+                if (! $term instanceof \WP_Term) {
+                    return null;
+                }
+                $languages[$adapter->termLanguage($term)] = true;
+            }
+        }
+
+        unset($languages['']);
+
+        return match (count($languages)) {
+            0 => Languages::current(),
+            1 => (string) array_key_first($languages),
+            default => null,
+        };
+    }
+
+    private static function isOnRoute(ListingDefinition $definition): bool
+    {
+        $post = self::routePost($definition);
+
+        return ($post !== null && $post !== 0 && is_singular() && get_queried_object_id() === $post)
+            || (isset($definition->route['archive']) && is_post_type_archive($definition->route['archive']));
     }
 }

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Services;
 
-use Pollora\MeiliScout\Config\Settings;
-
 use function add_action;
+
+use Pollora\MeiliScout\Config\Settings;
 
 /**
  * Remembers the meta keys queries filtered on that are not indexed, for the admin to offer them.
@@ -16,12 +16,12 @@ use function add_action;
  */
 final class MissedMetaKeys
 {
-    public const SETTING = 'non_indexable_meta_keys';
+    public const string SETTING = 'non_indexable_meta_keys';
 
     /**
      * The term meta keys term queries missed.
      */
-    public const TERM_SETTING = 'non_indexable_term_meta_keys';
+    public const string TERM_SETTING = 'non_indexable_term_meta_keys';
 
     /**
      * Keys missed during this request, by setting.

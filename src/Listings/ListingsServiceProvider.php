@@ -9,6 +9,7 @@ use Pollora\MeiliScout\Foundation\ServiceProvider;
 use Pollora\MeiliScout\Listings\Blocks\BlockListings;
 use Pollora\MeiliScout\Listings\Template\Blade;
 use Pollora\MeiliScout\Listings\Template\TwigExtension;
+use Twig\Extension\AbstractExtension;
 
 /**
  * The front listings module: filterable listings of posts, counted by
@@ -23,7 +24,7 @@ final class ListingsServiceProvider extends ServiceProvider
     /**
      * The interactivity router's client navigation as listings use it.
      */
-    public const MIN_WORDPRESS = '6.9';
+    public const string MIN_WORDPRESS = '6.9';
 
     public function register(): void
     {
@@ -37,7 +38,7 @@ final class ListingsServiceProvider extends ServiceProvider
         // Also when off: the templates calling them print nothing rather than break
         Blade::boot();
         BlockListings::boot();
-        if (class_exists(\Twig\Extension\AbstractExtension::class)) {
+        if (class_exists(AbstractExtension::class)) {
             TwigExtension::boot();
         }
 

@@ -201,8 +201,8 @@ class SeoRulesCommand
     {
         try {
             $view = SeoRulesService::preview($args[0]);
-        } catch (\InvalidArgumentException $e) {
-            WP_CLI::error($e->getMessage());
+        } catch (\InvalidArgumentException $invalidArgumentException) {
+            WP_CLI::error($invalidArgumentException->getMessage());
 
             return;
         }

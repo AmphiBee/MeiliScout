@@ -35,27 +35,27 @@ use function update_option;
  */
 final class MetaValueFlags
 {
-    public const MULTIPLE = 'multiple';
+    public const string MULTIPLE = 'multiple';
 
-    public const STRUCTURED = 'structured';
+    public const string STRUCTURED = 'structured';
 
-    public const NON_NUMERIC = 'non_numeric';
+    public const string NON_NUMERIC = 'non_numeric';
 
-    public const NUMERIC = 'numeric';
+    public const string NUMERIC = 'numeric';
 
-    public const EMPTY = 'empty';
+    public const string EMPTY = 'empty';
 
-    public const ALTERED = 'altered';
+    public const string ALTERED = 'altered';
 
     /**
      * Options holding the flags, by object type.
      */
-    private const OPTIONS = ['post' => 'meiliscout/meta_value_flags', 'term' => 'meiliscout/term_meta_value_flags'];
+    private const array OPTIONS = ['post' => 'meiliscout/meta_value_flags', 'term' => 'meiliscout/term_meta_value_flags'];
 
     /**
      * Suffix of the options a full indexation fills.
      */
-    private const RUN_SUFFIX = '_run';
+    private const string RUN_SUFFIX = '_run';
 
     /**
      * Flags noted during this request, not written yet, by object type and key.
@@ -99,18 +99,6 @@ final class MetaValueFlags
                 self::flag((string) $key, self::ALTERED, $objectType);
             }
         }
-    }
-
-    /**
-     * @param  'post'|'term'  $objectType
-     */
-    private static function flag(string $key, string $flag, string $objectType): void
-    {
-        if (self::$pending === [] && function_exists('add_action')) {
-            add_action('shutdown', [self::class, 'flush']);
-        }
-
-        self::$pending[$objectType][$key][$flag] = true;
     }
 
     /**
@@ -215,6 +203,26 @@ final class MetaValueFlags
         }
     }
 
+    /**
+     * Forgets the flags noted and not written. For tests.
+     */
+    public static function reset(): void
+    {
+        self::$pending = [];
+    }
+
+    /**
+     * @param  'post'|'term'  $objectType
+     */
+    private static function flag(string $key, string $flag, string $objectType): void
+    {
+        if (self::$pending === [] && function_exists('add_action')) {
+            add_action('shutdown', [self::class, 'flush']);
+        }
+
+        self::$pending[$objectType][$key][$flag] = true;
+    }
+
     private static function option(string $objectType): string
     {
         return self::OPTIONS[$objectType] ?? self::OPTIONS['post'];
@@ -227,6 +235,7 @@ final class MetaValueFlags
     {
         $saved = get_option($option, []);
         $saved = is_array($saved) ? $saved : [];
+
         $merged = $saved;
 
         foreach ($flags as $key => $keyFlags) {
@@ -236,13 +245,5 @@ final class MetaValueFlags
         if ($merged !== $saved) {
             update_option($option, $merged, $autoload);
         }
-    }
-
-    /**
-     * Forgets the flags noted and not written. For tests.
-     */
-    public static function reset(): void
-    {
-        self::$pending = [];
     }
 }

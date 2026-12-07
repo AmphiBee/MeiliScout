@@ -10,13 +10,13 @@ namespace Pollora\MeiliScout\Config\Portability;
  */
 final class SectionPlan
 {
-    public const CHANGED = 'changed';
+    public const string CHANGED = 'changed';
 
-    public const UNCHANGED = 'unchanged';
+    public const string UNCHANGED = 'unchanged';
 
-    public const WARNING = 'warning';
+    public const string WARNING = 'warning';
 
-    public const ERROR = 'error';
+    public const string ERROR = 'error';
 
     /**
      * @param  list<array{field: string, label: string, before: mixed, after: mixed, status: string, note: string|null}>  $rows

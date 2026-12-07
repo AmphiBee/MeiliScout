@@ -13,9 +13,9 @@ use Pollora\MeiliScout\Listings\State\ReservedParameters;
  */
 final class BlockDefinitionReader
 {
-    public const LISTING = 'meiliscout/listing';
+    public const string LISTING = 'meiliscout/listing';
 
-    public const FACET = 'meiliscout/facet';
+    public const string FACET = 'meiliscout/facet';
 
     /**
      * The id a listing block's definition is registered under.
@@ -44,7 +44,7 @@ final class BlockDefinitionReader
                 'orderby' => (string) ($sort['orderby'] ?? 'date'),
                 'order' => (string) ($sort['order'] ?? 'DESC'),
                 'meta_key' => isset($sort['metaKey']) && $sort['metaKey'] !== '' ? (string) $sort['metaKey'] : null,
-            ], fn ($value) => $value !== null);
+            ], fn (?string $value): bool => $value !== null);
         }
 
         $facets = [];
@@ -70,21 +70,21 @@ final class BlockDefinitionReader
                 'path' => isset($facetAttributes['path']) && $facetAttributes['path'] !== '' ? (string) $facetAttributes['path'] : null,
                 'search' => ! empty($facetAttributes['search']) ? true : null,
                 'display' => ($facetAttributes['display'] ?? 'list') === 'chips' && ($facetAttributes['type'] ?? 'list') !== 'range' ? 'chips' : null,
-            ], fn ($value) => $value !== null);
+            ], fn ($value): bool => $value !== null);
         }
 
         // A block's cards come from its Post Template, rendered by PHP: no client transport
         $transport = (string) ($attributes['transport'] ?? 'fragment');
 
         return array_filter([
-            'post_types' => array_values(array_map('strval', (array) ($attributes['postTypes'] ?? ['post']))),
+            'post_types' => array_values(array_map(strval(...), (array) ($attributes['postTypes'] ?? ['post']))),
             'per_page' => (int) ($attributes['perPage'] ?? 12),
             'sorts' => $sorts === [] ? null : $sorts,
             'default_sort' => isset($attributes['defaultSort']) && $attributes['defaultSort'] !== '' ? (string) $attributes['defaultSort'] : null,
             'transport' => $transport === 'page' ? 'page' : 'fragment',
             'apply' => (string) ($attributes['apply'] ?? 'instant'),
             'facets' => $facets,
-        ], fn ($value) => $value !== null);
+        ], fn (int|string|array|null $value): bool => $value !== null);
     }
 
     /**

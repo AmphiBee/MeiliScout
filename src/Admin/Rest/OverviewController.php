@@ -12,11 +12,11 @@ use Pollora\MeiliScout\Config\Settings;
 use Pollora\MeiliScout\Contracts\Indexable;
 use Pollora\MeiliScout\Documents\ItemSync;
 use Pollora\MeiliScout\Embedders\Embedders;
+use Pollora\MeiliScout\Query\AutoIntegration;
 use Pollora\MeiliScout\Services\ActivityLog;
 use Pollora\MeiliScout\Services\ClientFactory;
 use Pollora\MeiliScout\Services\Indexer;
 use Pollora\MeiliScout\Services\IndexNames;
-use Pollora\MeiliScout\Query\AutoIntegration;
 use Pollora\MeiliScout\Services\SearchFallbacks;
 use WP_REST_Response;
 
@@ -25,7 +25,7 @@ use WP_REST_Response;
  */
 final class OverviewController extends Controller
 {
-    private const RECENT_ACTIVITY = 5;
+    private const int RECENT_ACTIVITY = 5;
 
     public function registerRoutes(): void
     {
@@ -40,9 +40,9 @@ final class OverviewController extends Controller
         return $this->respond([
             'connection' => [
                 'configured' => ClientFactory::isConfigured(),
-                'reachable' => $client !== null,
+                'reachable' => $client instanceof Client,
                 'host' => (string) Config::get('meili_host', ''),
-                'version' => $client !== null ? $this->version($client) : null,
+                'version' => $client instanceof Client ? $this->version($client) : null,
             ],
             'migration' => [
                 'pending' => IndexNames::migrationPending(),
@@ -50,7 +50,7 @@ final class OverviewController extends Controller
                 'target' => array_map([IndexNames::class, 'name'], IndexNames::BASES),
                 'legacy' => IndexNames::legacyIndexes(),
             ],
-            'indexes' => $client !== null ? $this->indexes($client) : [],
+            'indexes' => $client instanceof Client ? $this->indexes($client) : [],
             'realtime' => ['mode' => RealtimeIndexing::mode(), 'locked' => RealtimeIndexing::isLocked()],
             'selection' => [
                 'post_types' => count((array) Settings::get('indexed_post_types', [])),
@@ -153,7 +153,7 @@ final class OverviewController extends Controller
 
         return [
             'embedded' => (int) ($stats['numberOfEmbeddedDocuments'] ?? 0),
-            'embedders' => array_map('strval', array_keys($embedders)),
+            'embedders' => array_map(strval(...), array_keys($embedders)),
         ];
     }
 }

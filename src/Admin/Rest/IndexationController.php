@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Admin\Rest;
 
+use function _get_cron_array;
+
 use Pollora\MeiliScout\Providers\Admin\IndexationServiceProvider;
 use Pollora\MeiliScout\Services\ActivityLog;
 use Pollora\MeiliScout\Services\Indexer;
@@ -13,12 +15,13 @@ use Pollora\MeiliScout\Services\IndexNames;
 use Pollora\MeiliScout\Services\MeilisearchBacklog;
 use Pollora\MeiliScout\Services\PostSingleIndexer;
 use Pollora\MeiliScout\Services\TaxonomySingleIndexer;
+
+use function spawn_cron;
+
 use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
 
-use function _get_cron_array;
-use function spawn_cron;
 use function wp_schedule_single_event;
 
 /**
@@ -26,17 +29,17 @@ use function wp_schedule_single_event;
  */
 final class IndexationController extends Controller
 {
-    public const MODES = ['update', 'rebuild'];
+    public const array MODES = ['update', 'rebuild'];
 
     /**
      * A run whose log was not written for this long is taken as dead.
      */
-    private const STALLED_AFTER = 300;
+    private const int STALLED_AFTER = 300;
 
     /**
      * Log lines the app shows under the progress bar.
      */
-    private const LOG_TAIL = 8;
+    private const int LOG_TAIL = 8;
 
     public function registerRoutes(): void
     {
@@ -71,8 +74,8 @@ final class IndexationController extends Controller
 
         try {
             return $this->respond((new MeilisearchBacklog($client))->read());
-        } catch (\Throwable $e) {
-            return new WP_Error('meiliscout_backlog_unknown', $e->getMessage(), ['status' => 502]);
+        } catch (\Throwable $throwable) {
+            return new WP_Error('meiliscout_backlog_unknown', $throwable->getMessage(), ['status' => 502]);
         }
     }
 
@@ -115,7 +118,7 @@ final class IndexationController extends Controller
 
         $entries = array_filter(
             ActivityLog::all(),
-            static fn (array $entry) => (! is_string($kind) || $kind === '' || $entry['kind'] === $kind)
+            static fn (array $entry): bool => (! is_string($kind) || $kind === '' || $entry['kind'] === $kind)
                 && (! is_string($status) || $status === '' || $entry['status'] === $status)
         );
 
@@ -158,8 +161,8 @@ final class IndexationController extends Controller
 
         try {
             $deleted = (new Indexer)->deleteLegacyIndexes();
-        } catch (\Throwable $e) {
-            return new WP_Error('meiliscout_delete_failed', $e->getMessage(), ['status' => 502]);
+        } catch (\Throwable $throwable) {
+            return new WP_Error('meiliscout_delete_failed', $throwable->getMessage(), ['status' => 502]);
         }
 
         return $this->respond(['deleted' => $deleted]);
@@ -193,13 +196,13 @@ final class IndexationController extends Controller
                 : ($started ? 'running' : 'waiting'),
         };
 
-        $errors = array_values(array_filter($entries, static fn ($entry) => ($entry['type'] ?? '') === 'error'));
+        $errors = array_values(array_filter($entries, static fn (array $entry): bool => ($entry['type'] ?? '') === 'error'));
 
         return [
             'status' => $status,
             'mode' => $progress['mode'] ?? null,
             'indexes' => array_map(
-                static fn (string $name, array $index) => ['name' => $name, ...$index],
+                static fn (string $name, array $index): array => ['name' => $name, ...$index],
                 array_keys($progress['indexes'] ?? []),
                 $progress['indexes'] ?? []
             ),

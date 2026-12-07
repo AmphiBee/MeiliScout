@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Pollora\MeiliScout\Providers;
 
 use Pollora\MeiliScout\Config\Config;
@@ -16,23 +18,21 @@ class MeiliScoutServiceProvider extends ServiceProvider
      *
      * @param  Container|null  $container  The dependency injection container
      */
-    public function __construct(?Container $container = null) 
+    public function __construct(?Container $container = null)
     {
         parent::__construct($container);
     }
 
     /**
      * Registers the service provider's bindings and loads configuration.
-     *
-     * @return void
      */
-    public function register()
+    public function register(): void
     {
         // Load plugin configuration
         $this->loadConfig();
 
         // Register bindings
-        if ($this->container !== null) {
+        if ($this->container instanceof Container) {
             // $this->container->bind(SomeService::class, fn() => new SomeService());
         }
     }

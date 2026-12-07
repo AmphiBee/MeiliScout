@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Suggest\Template;
 
+use Illuminate\Contracts\Support\Htmlable;
+
 /**
  * What a suggestion's template binds: the attributes and elements that bind a
  * suggestion's data in the browser. A template is rendered once, when the
@@ -27,7 +29,7 @@ namespace Pollora\MeiliScout\Suggest\Template;
 final class Hit
 {
     /** @var list<string> */
-    public const FIELDS = ['title', 'url', 'type', 'meta', 'image', 'imageAlt', 'count', 'excerpt', 'date'];
+    public const array FIELDS = ['title', 'url', 'type', 'meta', 'image', 'imageAlt', 'count', 'excerpt', 'date'];
 
     /**
      * @param  \Closure(string): mixed|null  $wrap  How printed HTML is handed out (Twig's Markup); Attributes by default
@@ -127,10 +129,10 @@ final class Hit
 
     private function out(string $html): mixed
     {
-        if ($this->wrap !== null) {
+        if ($this->wrap instanceof \Closure) {
             return ($this->wrap)($html);
         }
 
-        return interface_exists(\Illuminate\Contracts\Support\Htmlable::class) ? new HtmlableAttributes($html) : new Attributes($html);
+        return interface_exists(Htmlable::class) ? new HtmlableAttributes($html) : new Attributes($html);
     }
 }

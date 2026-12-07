@@ -31,7 +31,7 @@ class OrderBuilder implements QueryBuilderInterface
      *
      * @var array<string, string>
      */
-    private const FIELDS = [
+    private const array FIELDS = [
         'date' => 'post_date',
         'post_date' => 'post_date',
         'title' => 'post_title_sort',
@@ -54,7 +54,7 @@ class OrderBuilder implements QueryBuilderInterface
     /**
      * Orders applied in PHP (PhpOrder) when they are the only one.
      */
-    private const PHP_ORDERS = ['rand', 'post__in', 'post_parent__in', 'post_name__in'];
+    private const array PHP_ORDERS = ['rand', 'post__in', 'post_parent__in', 'post_name__in'];
 
     /**
      * Builds the sort parameter.
@@ -74,7 +74,7 @@ class OrderBuilder implements QueryBuilderInterface
         }
 
         // Random, or the order of a list: put in order in PHP
-        if (PhpOrder::of($query) !== null) {
+        if (PhpOrder::of($query) instanceof PhpOrder) {
             return;
         }
 

@@ -18,7 +18,7 @@ use Pollora\MeiliScout\Query\Builders\TypeStatusBuilder;
 
 /**
  * MeiliSearch query builder.
- * 
+ *
  * Builds search parameters for MeiliSearch from a WordPress query.
  */
 class MeiliQueryBuilder
@@ -28,11 +28,11 @@ class MeiliQueryBuilder
      *
      * @var list<Builders\QueryBuilderInterface>
      */
-    private array $builders;
+    private readonly array $builders;
 
     /**
      * Constructor.
-     * 
+     *
      * Initializes all the query builders needed to construct a MeiliSearch query.
      */
     public function __construct()
@@ -56,7 +56,7 @@ class MeiliQueryBuilder
      *
      * The query is only read: building it twice gives the same parameters.
      *
-     * @param QueryInterface $query The query to build parameters from
+     * @param  QueryInterface  $query  The query to build parameters from
      * @return array<string, mixed> The constructed search parameters for MeiliSearch
      *
      * @throws UnsupportedQuery When Meilisearch cannot answer it as MySQL would

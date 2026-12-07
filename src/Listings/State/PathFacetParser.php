@@ -45,7 +45,7 @@ final class PathFacetParser
             $base = self::baseMatching($definition, $path);
             $state = $base === null ? null : UrlCodec::fromRequest($definition, $path, (string) $query, $base);
 
-            if ($base === null || $state === null || ! self::hasSegment($definition, $path, $base) || self::isPost($path, $definition)) {
+            if ($base === null || ! $state instanceof ListingState || ! self::hasSegment($definition, $path, $base) || self::isPost($path, $definition)) {
                 continue;
             }
 
@@ -122,8 +122,8 @@ final class PathFacetParser
         $adapter = Languages::adapter();
 
         foreach ($adapter->languages() ?: [''] as $language) {
-            $base = $language === '' ? Listings::baseUrl($definition) : $adapter->in($language, fn () => Listings::baseUrl($definition));
-            if ($base !== '' && UrlCodec::fromRequest($definition, $path, '', $base) !== null) {
+            $base = $language === '' ? Listings::baseUrl($definition) : $adapter->in($language, fn (): string => Listings::baseUrl($definition));
+            if ($base !== '' && UrlCodec::fromRequest($definition, $path, '', $base) instanceof ListingState) {
                 return $base;
             }
         }

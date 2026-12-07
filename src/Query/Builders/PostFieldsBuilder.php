@@ -39,7 +39,7 @@ class PostFieldsBuilder implements QueryBuilderInterface
     /**
      * The arguments that need the posts index in schema 4, where their fields are filterable.
      */
-    private const V4_VARS = ['title', 'comment_status', 'ping_status', 'post_mime_type', 'attachment', 'attachment_id', 'subpost', 'subpost_id'];
+    private const array V4_VARS = ['title', 'comment_status', 'ping_status', 'post_mime_type', 'attachment', 'attachment_id', 'subpost', 'subpost_id'];
 
     /**
      * @param  array<string, mixed>  $searchParams
@@ -92,7 +92,7 @@ class PostFieldsBuilder implements QueryBuilderInterface
             return null;
         }
 
-        $mimeTypes = is_string($mimeTypes) ? array_map('trim', explode(',', $mimeTypes)) : (array) $mimeTypes;
+        $mimeTypes = is_string($mimeTypes) ? array_map(trim(...), explode(',', $mimeTypes)) : (array) $mimeTypes;
         $clauses = [];
 
         foreach ($mimeTypes as $mimeType) {
@@ -164,7 +164,7 @@ class PostFieldsBuilder implements QueryBuilderInterface
         $name = $this->string($query->get('name'));
 
         // WordPress turned attachment (and subpost) into name
-        if ($name === '' && QueryVars::wp($query) === null) {
+        if ($name === '' && ! QueryVars::wp($query) instanceof \WP_Query) {
             $name = $this->string($query->get('attachment')) ?: $this->string($query->get('subpost'));
         }
         $pagename = $this->string($query->get('pagename'));
@@ -181,7 +181,7 @@ class PostFieldsBuilder implements QueryBuilderInterface
         $names = $query->get('post_name__in');
 
         if (is_array($names) && $names !== []) {
-            return 'post_name IN ['.implode(', ', array_map(fn ($name) => $this->quote($this->sanitizeSlug((string) $name)), array_values(array_unique($names)))).']';
+            return 'post_name IN ['.implode(', ', array_map(fn ($name): string => $this->quote($this->sanitizeSlug((string) $name)), array_values(array_unique($names)))).']';
         }
 
         return null;
@@ -198,10 +198,10 @@ class PostFieldsBuilder implements QueryBuilderInterface
 
         $wp = QueryVars::wp($query);
 
-        if ($wp !== null && isset($wp->queried_object_id)) {
+        if ($wp instanceof \WP_Query && isset($wp->queried_object_id)) {
             $pageId = (int) $wp->queried_object_id;
         } else {
-            $pageId = $this->pageByPath($query, $wp !== null ? $this->originalPath($wp) : $pagename);
+            $pageId = $this->pageByPath($query, $wp instanceof \WP_Query ? $this->originalPath($wp) : $pagename);
         }
 
         // The page of the posts is the blog's home: no restriction
@@ -238,7 +238,7 @@ class PostFieldsBuilder implements QueryBuilderInterface
     {
         $postType = $query->get('post_type');
 
-        if ($postType === 'page' || $postType === '' || $postType === null) {
+        if (in_array($postType, ['page', '', null], true)) {
             $page = get_page_by_path($path);
 
             return $page instanceof \WP_Post ? (int) $page->ID : 0;
@@ -264,7 +264,7 @@ class PostFieldsBuilder implements QueryBuilderInterface
         $p = abs((int) $query->get('p'));
 
         // WordPress copies page_id, and attachment_id (or subpost_id), into p
-        if (QueryVars::wp($query) === null) {
+        if (! QueryVars::wp($query) instanceof \WP_Query) {
             $attachment = abs((int) ($query->get('attachment_id') ?: $query->get('subpost_id')));
             $p = $attachment ?: ($p ?: abs((int) $query->get('page_id')));
         }
@@ -321,8 +321,8 @@ class PostFieldsBuilder implements QueryBuilderInterface
 
         // WordPress spreads author over author__in and author__not_in
         $author = $query->get('author');
-        if (QueryVars::wp($query) === null && ! empty($author)) {
-            foreach (array_unique(array_map('intval', preg_split('/[,\s]+/', urldecode((string) $author)) ?: [])) as $id) {
+        if (! QueryVars::wp($query) instanceof \WP_Query && ! empty($author)) {
+            foreach (array_unique(array_map(intval(...), preg_split('/[,\s]+/', urldecode((string) $author)) ?: [])) as $id) {
                 $id > 0 ? $in[] = $id : $notIn[] = abs($id);
             }
         }
@@ -407,7 +407,7 @@ class PostFieldsBuilder implements QueryBuilderInterface
     {
         $ids = is_array($ids) ? $ids : (preg_split('/[,\s]+/', (string) $ids) ?: []);
 
-        return array_values(array_unique(array_map(static fn ($id) => abs((int) $id), $ids)));
+        return array_values(array_unique(array_map(static fn ($id): int => abs((int) $id), $ids)));
     }
 
     private function string(mixed $value): string

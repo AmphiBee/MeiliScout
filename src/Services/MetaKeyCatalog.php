@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Services;
 
+use function get_transient;
+
 use Pollora\MeiliScout\Indexables\PostIndexable;
 use Pollora\MeiliScout\Providers\SingleIndexingServiceProvider;
 
-use function get_transient;
 use function set_transient;
 
 /**
@@ -17,28 +18,28 @@ use function set_transient;
  */
 final class MetaKeyCatalog
 {
-    public const TYPE_NUMBER = 'number';
+    public const string TYPE_NUMBER = 'number';
 
-    public const TYPE_DATE = 'date';
+    public const string TYPE_DATE = 'date';
 
-    public const TYPE_BOOLEAN = 'boolean';
+    public const string TYPE_BOOLEAN = 'boolean';
 
-    public const TYPE_LIST = 'list';
+    public const string TYPE_LIST = 'list';
 
-    public const TYPE_TEXT = 'text';
+    public const string TYPE_TEXT = 'text';
 
-    public const TYPE_EMPTY = 'empty';
+    public const string TYPE_EMPTY = 'empty';
 
-    private const CACHE_KEY = 'meiliscout_meta_keys_';
+    private const string CACHE_KEY = 'meiliscout_meta_keys_';
 
-    private const TERM_CACHE_KEY = 'meiliscout_term_meta_keys_';
+    private const string TERM_CACHE_KEY = 'meiliscout_term_meta_keys_';
 
-    private const CACHE_TTL = 3600;
+    private const int CACHE_TTL = 3600;
 
     /**
      * Values read to guess a key's type.
      */
-    private const SAMPLE_SIZE = 50;
+    private const int SAMPLE_SIZE = 50;
 
     /**
      * The meta keys of the published posts of these types, most used first.
@@ -91,7 +92,7 @@ final class MetaKeyCatalog
             $keys[$key]['post_types'][(string) $row['post_type']] = (int) $row['posts'];
         }
 
-        usort($keys, static fn (array $a, array $b) => [$b['posts'], $a['key']] <=> [$a['posts'], $b['key']]);
+        usort($keys, static fn (array $a, array $b): int => [$b['posts'], $a['key']] <=> [$a['posts'], $b['key']]);
 
         set_transient($cacheKey, $keys, self::CACHE_TTL);
 
@@ -142,7 +143,7 @@ final class MetaKeyCatalog
         }
 
         $keys = array_values($keys);
-        usort($keys, static fn (array $a, array $b) => [$b['terms'], $a['key']] <=> [$a['terms'], $b['key']]);
+        usort($keys, static fn (array $a, array $b): int => [$b['terms'], $a['key']] <=> [$a['terms'], $b['key']]);
 
         set_transient($cacheKey, $keys, self::CACHE_TTL);
 
@@ -170,7 +171,7 @@ final class MetaKeyCatalog
                 self::SAMPLE_SIZE
             ));
 
-            $types[$key] = self::detect(array_map('strval', (array) $values));
+            $types[$key] = self::detect(array_map(strval(...), (array) $values));
         }
 
         return $types;
@@ -187,16 +188,17 @@ final class MetaKeyCatalog
             return self::TYPE_EMPTY;
         }
 
-        $all = static fn (callable $test) => array_reduce($values, static fn (bool $carry, string $value) => $carry && $test($value), true);
+        $all = static fn (callable $test): bool => array_reduce($values, static fn (bool $carry, string $value): bool => $carry && $test($value), true);
 
         return match (true) {
             // A serialized array, read without building any object
-            $all(static fn (string $value) => (bool) preg_match('/^a:\d+:\{.*\}$/s', $value)
+            $all(static fn (string $value): bool => (bool) preg_match('/^a:\d+:\{.*\}$/s', $value)
+                // nosemgrep: pollora.sec-05.unsafe-functions -- allowed_classes is false: no object is built, only the type is read
                 && is_array(@unserialize($value, ['allowed_classes' => false]))) => self::TYPE_LIST,
-            $all(static fn (string $value) => in_array(strtolower($value), ['0', '1', 'true', 'false', 'yes', 'no', 'on', 'off'], true))
-                && ! $all(static fn (string $value) => in_array($value, ['0', '1'], true)) => self::TYPE_BOOLEAN,
+            $all(static fn (string $value): bool => in_array(strtolower($value), ['0', '1', 'true', 'false', 'yes', 'no', 'on', 'off'], true))
+                && ! $all(static fn (string $value): bool => in_array($value, ['0', '1'], true)) => self::TYPE_BOOLEAN,
             $all(self::isDate(...)) => self::TYPE_DATE,
-            $all(static fn (string $value) => is_numeric($value)) => self::TYPE_NUMBER,
+            $all(static fn (string $value): bool => is_numeric($value)) => self::TYPE_NUMBER,
             default => self::TYPE_TEXT,
         };
     }
@@ -212,7 +214,7 @@ final class MetaKeyCatalog
 
         // Ymd without dashes only when it can be a date at all: 12345678 is a number
         $hasDashes = str_contains($value, '-');
-        [, $year, $month, $day] = array_map('intval', $parts);
+        [, $year, $month, $day] = array_map(intval(...), $parts);
 
         return checkdate($month, $day, $year) && ($hasDashes || ($year >= 1900 && $year <= 2100));
     }

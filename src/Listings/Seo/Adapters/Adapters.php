@@ -13,7 +13,7 @@ final class Adapters
     /**
      * @var list<class-string<Adapter>>
      */
-    public const ADAPTERS = [YoastAdapter::class, RankMathAdapter::class, SeoPressAdapter::class, AioseoAdapter::class, CoreAdapter::class];
+    public const array ADAPTERS = [YoastAdapter::class, RankMathAdapter::class, SeoPressAdapter::class, AioseoAdapter::class, CoreAdapter::class];
 
     private static ?Adapter $hooked = null;
 
@@ -44,7 +44,7 @@ final class Adapters
      */
     public static function hook(): void
     {
-        if (self::$hooked === null) {
+        if (! self::$hooked instanceof Adapter) {
             self::$hooked = self::current();
             self::$hooked->hook();
         }

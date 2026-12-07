@@ -4,18 +4,20 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Admin\Rest;
 
-use Pollora\MeiliScout\Config\Portability\ImportException;
-use Pollora\MeiliScout\Config\Portability\ImportSession;
-use Pollora\MeiliScout\Config\Portability\Transfer;
-use WP_Error;
-use WP_REST_Request;
-use WP_REST_Response;
-
 use function __;
 use function gmdate;
 use function home_url;
 use function parse_url;
+
+use Pollora\MeiliScout\Config\Portability\ImportException;
+use Pollora\MeiliScout\Config\Portability\ImportSession;
+use Pollora\MeiliScout\Config\Portability\Transfer;
+
 use function sanitize_file_name;
+
+use WP_Error;
+use WP_REST_Request;
+use WP_REST_Response;
 
 /**
  * Settings › Export / Import: what the configuration carries, the file of an
@@ -74,8 +76,8 @@ final class ConfigController extends Controller
 
         try {
             $document = Transfer::parse($file);
-        } catch (ImportException $e) {
-            return new WP_Error('meiliscout_'.$e->reason, $e->getMessage(), ['status' => $e->reason === 'too_large' ? 413 : 400]);
+        } catch (ImportException $importException) {
+            return new WP_Error('meiliscout_'.$importException->reason, $importException->getMessage(), ['status' => $importException->reason === 'too_large' ? 413 : 400]);
         }
 
         $only = $this->names($request, 'sections');
@@ -126,6 +128,6 @@ final class ConfigController extends Controller
     {
         $value = $request->get_param($param);
 
-        return is_array($value) ? array_values(array_filter($value, 'is_string')) : [];
+        return is_array($value) ? array_values(array_filter($value, is_string(...))) : [];
     }
 }

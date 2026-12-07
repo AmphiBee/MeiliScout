@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Meilisearch\Exceptions\ApiException;
 use Pollora\MeiliScout\Contracts\Indexable;
 use Pollora\MeiliScout\Documents\ItemSync;
 
@@ -15,8 +16,8 @@ if (! function_exists('meiliscout_sync_items')) {
      * @param  iterable<mixed>  $items  What the indexable's formatForIndexing() takes
      * @return int The number of documents sent or queued
      *
-     * @throws \RuntimeException When Meilisearch is not configured and the documents are to be written at once
-     * @throws \Meilisearch\Exceptions\ApiException When Meilisearch refuses the write
+     * @throws RuntimeException When Meilisearch is not configured and the documents are to be written at once
+     * @throws ApiException When Meilisearch refuses the write
      */
     function meiliscout_sync_items(Indexable $indexable, iterable $items): int
     {
@@ -30,8 +31,8 @@ if (! function_exists('meiliscout_delete_items')) {
      *
      * The attributes the filter reads must be filterable in the indexable's settings.
      *
-     * @throws \RuntimeException When Meilisearch is not configured and the deletion is to run at once
-     * @throws \Meilisearch\Exceptions\ApiException When Meilisearch refuses the deletion
+     * @throws RuntimeException When Meilisearch is not configured and the deletion is to run at once
+     * @throws ApiException When Meilisearch refuses the deletion
      */
     function meiliscout_delete_items(Indexable $indexable, string $filter): void
     {

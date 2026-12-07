@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Config;
 
+use Pollora\MeiliScout\Search\SearchWeights;
+
 /**
  * The fields of the posts index a search looks into, most important first.
  *
@@ -16,14 +18,14 @@ final class SearchableAttributes
     /**
      * The order the admin suggests.
      */
-    public const SUGGESTED = ['post_title', 'terms.name', 'post_excerpt', 'content_text'];
+    public const array SUGGESTED = ['post_title', 'terms.name', 'post_excerpt', 'content_text'];
 
     /**
      * Fields of every post document that are worth searching.
      */
-    private const DOCUMENT_FIELDS = ['post_title', 'terms.name', 'post_excerpt', 'content_text', 'post_content', 'post_name'];
+    private const array DOCUMENT_FIELDS = ['post_title', 'terms.name', 'post_excerpt', 'content_text', 'post_content', 'post_name'];
 
-    private const SETTING = 'searchable_attributes';
+    private const string SETTING = 'searchable_attributes';
 
     /**
      * The fields set in the admin, or null when none were.
@@ -33,17 +35,17 @@ final class SearchableAttributes
     public static function configured(): ?array
     {
         // Weights decide the fields and their order once they are set
-        if (\Pollora\MeiliScout\Search\SearchWeights::isActive()) {
-            return \Pollora\MeiliScout\Search\SearchWeights::enabledFields() ?: null;
+        if (SearchWeights::isActive()) {
+            return SearchWeights::enabledFields() ?: null;
         }
 
-        $attributes = Settings::get(self::SETTING, null);
+        $attributes = Settings::get(self::SETTING);
 
         if (! is_array($attributes) || $attributes === []) {
             return null;
         }
 
-        return array_values(array_filter($attributes, 'is_string'));
+        return array_values(array_filter($attributes, is_string(...)));
     }
 
     /**
@@ -75,8 +77,8 @@ final class SearchableAttributes
     public static function availableFor(array $indexedMetaKeys): array
     {
         $metaKeys = array_map(
-            static fn (string $key) => "metas.{$key}",
-            array_filter($indexedMetaKeys, 'is_string')
+            static fn (string $key): string => "metas.{$key}",
+            array_filter($indexedMetaKeys, is_string(...))
         );
 
         return array_values(array_unique([...self::DOCUMENT_FIELDS, ...$metaKeys]));
@@ -94,7 +96,7 @@ final class SearchableAttributes
         $allowed = self::available();
         $attributes = array_values(array_unique(array_filter(
             $attributes,
-            static fn ($attribute) => is_string($attribute) && in_array($attribute, $allowed, true)
+            static fn ($attribute): bool => is_string($attribute) && in_array($attribute, $allowed, true)
         )));
 
         Settings::save(self::SETTING, $attributes);

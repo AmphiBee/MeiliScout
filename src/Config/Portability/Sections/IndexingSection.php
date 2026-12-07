@@ -4,19 +4,20 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Config\Portability\Sections;
 
+use function __;
+use function _n;
+
 use Pollora\MeiliScout\Config\Portability\Normalize;
 use Pollora\MeiliScout\Config\Portability\Section;
 use Pollora\MeiliScout\Config\Portability\SectionPlan;
 use Pollora\MeiliScout\Config\RealtimeIndexing;
 use Pollora\MeiliScout\Config\SearchableAttributes;
-use Pollora\MeiliScout\Search\SearchWeights;
 use Pollora\MeiliScout\Config\Settings;
 use Pollora\MeiliScout\Indexables\PostIndexable;
 use Pollora\MeiliScout\Indexables\TaxonomyIndexable;
+use Pollora\MeiliScout\Search\SearchWeights;
 use Pollora\MeiliScout\Services\MissedMetaKeys;
 
-use function __;
-use function _n;
 use function sprintf;
 
 /**
@@ -28,7 +29,7 @@ final class IndexingSection implements Section
     /**
      * Fields whose change makes the index out of date.
      */
-    private const STRUCTURE = ['post_types', 'taxonomies', 'meta_keys', 'term_meta_keys', 'index_private', 'searchable_attributes'];
+    private const array STRUCTURE = ['post_types', 'taxonomies', 'meta_keys', 'term_meta_keys', 'index_private', 'searchable_attributes'];
 
     public function key(): string
     {
@@ -113,6 +114,7 @@ final class IndexingSection implements Section
                     __('“%s” must be a list of names.', 'meiliscout'),
                     $label
                 ));
+
                 continue;
             }
 
@@ -145,7 +147,7 @@ final class IndexingSection implements Section
                 $attributes ??= [];
                 // What the admin would accept once the meta keys are saved
                 $allowed = SearchableAttributes::availableFor($incoming['meta_keys'] ?? $current['meta_keys']);
-                $kept = array_values(array_filter($attributes, static fn (string $a) => in_array($a, $allowed, true)));
+                $kept = array_values(array_filter($attributes, static fn (string $a): bool => in_array($a, $allowed, true)));
 
                 foreach (array_diff($attributes, $kept) as $dropped) {
                     $plan->warn(sprintf(
@@ -189,6 +191,7 @@ final class IndexingSection implements Section
                     __('“%s” must be a positive whole number.', 'meiliscout'),
                     $label
                 ));
+
                 continue;
             }
 
@@ -299,6 +302,6 @@ final class IndexingSection implements Section
      */
     private function strings(mixed $value): array
     {
-        return array_values(array_filter((array) $value, 'is_string'));
+        return array_values(array_filter((array) $value, is_string(...)));
     }
 }

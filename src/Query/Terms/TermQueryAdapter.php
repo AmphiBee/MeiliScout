@@ -18,7 +18,7 @@ use WP_Term_Query;
  */
 final class TermQueryAdapter implements QueryInterface
 {
-    private const META_SHORTCUTS = ['meta_key', 'meta_value', 'meta_compare', 'meta_type', 'meta_compare_key', 'meta_type_key'];
+    private const array META_SHORTCUTS = ['meta_key', 'meta_value', 'meta_compare', 'meta_type', 'meta_compare_key', 'meta_type_key'];
 
     public function __construct(private readonly WP_Term_Query $query) {}
 

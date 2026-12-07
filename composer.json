@@ -12,12 +12,19 @@
         }
     ],
     "require": {
-        "php": ">=8.2",
+        "php": "^8.3",
         "ext-json": "*",
         "meilisearch/meilisearch-php": "^v1.12.0",
         "symfony/polyfill-mbstring": "^1.31",
         "symfony/http-client": "^6.4 || ^7.3 || ^8.0",
-        "nyholm/psr7": "^1.8"
+        "nyholm/psr7": "^1.8",
+        "psr/container": "^1.1 || ^2.0"
+    },
+    "suggest": {
+        "ext-curl": "Needed by the wp meiliscout bench-listings command",
+        "ext-zlib": "Needed by the wp meiliscout bench-listings command",
+        "illuminate/view": "Blade templates for listings and suggestion fields",
+        "twig/twig": "Twig templates for listings and suggestion fields"
     },
     "replace": {
         "amphibee/meiliscout": "self.version"
@@ -43,7 +50,9 @@
         "test": [
             "@test:types",
             "@test:unit"
-        ]
+        ],
+        "qa": "@php vendor/bin/pollora-qa check",
+        "qa:fast": "@php vendor/bin/pollora-qa check --fast"
     },
     "minimum-stability": "stable",
     "prefer-stable": true,
@@ -53,15 +62,16 @@
             "pestphp/pest-plugin": true
         },
         "platform": {
-            "php": "8.2.0"
+            "php": "8.3.0"
         }
     },
     "require-dev": {
-        "roave/security-advisories": "dev-latest",
-        "pestphp/pest": "^3.7",
+        "pestphp/pest": "^4.0",
         "szepeviktor/phpstan-wordpress": "^2.0",
         "phpstan/phpstan": "^2.1",
         "twig/twig": "^3.14",
-        "illuminate/view": "^11.0 || ^12.0"
+        "illuminate/contracts": "^11.0 || ^12.0",
+        "illuminate/view": "^11.0 || ^12.0",
+        "pollora/harness": "^0.1.45"
     }
 }

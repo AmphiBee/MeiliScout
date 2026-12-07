@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Container\Container;
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Events\Dispatcher;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\View\Compilers\BladeCompiler;
@@ -11,15 +12,18 @@ use Illuminate\View\Engines\EngineResolver;
 use Illuminate\View\Factory;
 use Illuminate\View\FileViewFinder;
 use Pollora\MeiliScout\Listings\Definition\DefinitionRegistry;
+use Pollora\MeiliScout\Listings\Definition\InvalidListing;
+use Pollora\MeiliScout\Listings\Definition\ListingDefinition;
 use Pollora\MeiliScout\Listings\Listings;
 use Pollora\MeiliScout\Listings\ListingsServiceProvider;
+use Pollora\MeiliScout\Listings\Query\ListingQuery;
 use Pollora\MeiliScout\Listings\Render\CardRenderer;
 use Pollora\MeiliScout\Listings\Render\Renderer;
-use Pollora\MeiliScout\Listings\Definition\ListingDefinition;
-use Pollora\MeiliScout\Listings\Query\ListingQuery;
 use Pollora\MeiliScout\Listings\State\ListingState;
 use Pollora\MeiliScout\Listings\Template\Blade;
 use Pollora\MeiliScout\Listings\Template\TwigExtension;
+use Twig\Environment;
+use Twig\Loader\ArrayLoader;
 
 /*
  * The developer mode on the demo site: parts printed one by one, the cards a
@@ -68,10 +72,10 @@ function templatesBlade(string $views): Factory
     $resolver->register('blade', fn () => new CompilerEngine($compiler, $files));
     $factory = new Factory($resolver, new FileViewFinder($files, [$views]), new Dispatcher(new Container));
     $container = new Container;
-    $container->instance(\Illuminate\Contracts\View\Factory::class, $factory);
+    $container->instance(Illuminate\Contracts\View\Factory::class, $factory);
     $container->instance('view', $factory);
     // Blade looks for a component class in the application's namespace first: a Laravel application has one
-    $container->instance(\Illuminate\Contracts\Foundation\Application::class, new class
+    $container->instance(Application::class, new class
     {
         public function getNamespace(): string
         {
@@ -171,7 +175,7 @@ test('a Blade card, and the Blade components', function () {
 });
 
 test('a Twig card, and the Twig functions', function () {
-    $twig = new \Twig\Environment(new \Twig\Loader\ArrayLoader([
+    $twig = new Environment(new ArrayLoader([
         'card.twig' => '<p class="twig-card">{{ post.post_name }} · {{ listing.id }}</p>',
         'page.twig' => "{{ meiliscout_facet('templates-twig', 'type') }}{{ meiliscout_listing_results('templates-twig') }}{{ meiliscout_pagination('templates-twig') }}",
     ]));
@@ -197,5 +201,5 @@ test('a card that names an engine the site does not have falls back to the defau
 test('a definition refuses a card it cannot render', function () {
     templatesListing('templates-bad-card', ['card' => 42, 'client_card' => '']);
 
-    expect(fn () => DefinitionRegistry::get('templates-bad-card'))->toThrow(\Pollora\MeiliScout\Listings\Definition\InvalidListing::class);
+    expect(fn () => DefinitionRegistry::get('templates-bad-card'))->toThrow(InvalidListing::class);
 });

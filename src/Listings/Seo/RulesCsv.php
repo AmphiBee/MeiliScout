@@ -15,7 +15,7 @@ use Pollora\MeiliScout\Listings\Definition\InvalidListing;
  */
 final class RulesCsv
 {
-    public const COLUMNS = ['listing', 'locale', 'key', 'title', 'description', 'h1', 'intro', 'faq', 'key_label'];
+    public const array COLUMNS = ['listing', 'locale', 'key', 'title', 'description', 'h1', 'intro', 'faq', 'key_label'];
 
     /**
      * @param  list<SeoRule>  $rules
@@ -76,7 +76,7 @@ final class RulesCsv
         rewind($handle);
 
         $header = fgetcsv($handle, null, ',', '"', '');
-        $columns = is_array($header) ? array_map(fn ($name) => strtolower(trim((string) $name)), $header) : [];
+        $columns = is_array($header) ? array_map(fn ($name): string => strtolower(trim((string) $name)), $header) : [];
 
         if (! in_array('listing', $columns, true)) {
             fclose($handle);
@@ -88,7 +88,7 @@ final class RulesCsv
         $line = 1;
         while (($row = fgetcsv($handle, null, ',', '"', '')) !== false) {
             $line++;
-            if ($row === [null] || array_filter($row, fn ($cell) => trim((string) $cell) !== '') === []) {
+            if ($row === [null] || array_filter($row, fn ($cell): bool => trim((string) $cell) !== '') === []) {
                 continue;
             }
 

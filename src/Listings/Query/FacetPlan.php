@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Listings\Query;
 
-use Pollora\MeiliScout\Listings\Language\Languages;
 use Pollora\MeiliScout\Listings\Definition\FacetDefinition;
 use Pollora\MeiliScout\Listings\Definition\ListingDefinition;
+use Pollora\MeiliScout\Listings\Language\Languages;
 use Pollora\MeiliScout\Listings\Render\Hits;
 use Pollora\MeiliScout\Listings\State\ListingState;
 use Pollora\MeiliScout\Query\Builders\OrderBuilder;
@@ -150,7 +150,7 @@ final class FacetPlan
         return [
             'indexUid' => IndexNames::active('posts'),
             'filter' => $base,
-            'facets' => array_map(fn (FacetDefinition $facet) => $facet->countField(), $definition->facets),
+            'facets' => array_map(fn (FacetDefinition $facet): string => $facet->countField(), $definition->facets),
             'limit' => 0,
         ];
     }

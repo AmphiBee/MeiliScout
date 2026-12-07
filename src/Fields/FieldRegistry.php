@@ -38,7 +38,7 @@ final class FieldRegistry
     {
         $field = MetaField::from([...$args, 'key' => $key]);
 
-        if ($field !== null) {
+        if ($field instanceof MetaField) {
             self::$declared[$field->key] = $field;
             self::$all = null;
         }
@@ -87,7 +87,7 @@ final class FieldRegistry
         foreach ((array) $filtered as $field) {
             $field = is_array($field) || $field instanceof MetaField ? MetaField::from($field) : null;
 
-            if ($field !== null) {
+            if ($field instanceof MetaField) {
                 self::$all[$field->key] = $field;
             }
         }
@@ -108,7 +108,7 @@ final class FieldRegistry
          */
         $providers = apply_filters('meiliscout/meta_field_providers', $defaults);
 
-        return array_values(array_filter((array) $providers, static fn ($provider) => $provider instanceof FieldProvider));
+        return array_values(array_filter((array) $providers, static fn ($provider): bool => $provider instanceof FieldProvider));
     }
 
     public static function get(string $key): ?MetaField

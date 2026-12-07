@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Listings\Render;
 
+use Illuminate\Contracts\View\Factory;
 use Pollora\MeiliScout\Listings\Definition\ListingDefinition;
 use Pollora\MeiliScout\Listings\Template\Engines;
 
@@ -54,7 +55,7 @@ final class Cards
     {
         $factory = Engines::blade();
 
-        if ($factory === null) {
+        if (! $factory instanceof Factory) {
             self::missing('Blade', $definition);
 
             return null;

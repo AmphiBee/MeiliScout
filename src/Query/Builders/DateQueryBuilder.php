@@ -29,14 +29,14 @@ class DateQueryBuilder implements QueryBuilderInterface
      */
     public const VARS = ['m', 'year', 'monthnum', 'w', 'day', 'hour', 'minute', 'second', 'date_query'];
 
-    private const COMPARES = ['=', '!=', '>', '>=', '<', '<=', 'IN', 'NOT IN', 'BETWEEN', 'NOT BETWEEN'];
+    private const array COMPARES = ['=', '!=', '>', '>=', '<', '<=', 'IN', 'NOT IN', 'BETWEEN', 'NOT BETWEEN'];
 
-    private const TIME_KEYS = ['after', 'before', 'year', 'month', 'monthnum', 'week', 'w', 'dayofyear', 'day', 'dayofweek', 'dayofweek_iso', 'hour', 'minute', 'second'];
+    private const array TIME_KEYS = ['after', 'before', 'year', 'month', 'monthnum', 'week', 'w', 'dayofyear', 'day', 'dayofweek', 'dayofweek_iso', 'hour', 'minute', 'second'];
 
     /**
      * Date parts, each with the clause keys that stand for it: the first one set is used.
      */
-    private const UNITS = [
+    private const array UNITS = [
         'year' => ['year'],
         'month' => ['month', 'monthnum'],
         'week' => ['week', 'w'],
@@ -49,7 +49,7 @@ class DateQueryBuilder implements QueryBuilderInterface
     /**
      * Date columns WP_Date_Query knows, outside the posts table.
      */
-    private const OTHER_COLUMNS = ['comment_date', 'comment_date_gmt', 'user_registered', 'registered', 'last_updated'];
+    private const array OTHER_COLUMNS = ['comment_date', 'comment_date_gmt', 'user_registered', 'registered', 'last_updated'];
 
     /**
      * The compare of the date query being built, for clauses with an invalid one.
@@ -163,9 +163,7 @@ class DateQueryBuilder implements QueryBuilderInterface
         }
 
         foreach (['column' => 'post_date', 'compare' => '=', 'relation' => 'AND'] as $key => $default) {
-            if (! isset($queries[$key])) {
-                $queries[$key] = $parent[$key] ?? $default;
-            }
+            $queries[$key] ??= $parent[$key] ?? $default;
         }
 
         $queries['relation'] = strtoupper((string) $queries['relation']) === 'OR' ? 'OR' : 'AND';
@@ -287,7 +285,7 @@ class DateQueryBuilder implements QueryBuilderInterface
             return $parts === [] ? null : implode(' AND ', $parts);
         }
 
-        $set = array_keys(array_filter(['hour' => $hour, 'minute' => $minute, 'second' => $second], static fn ($value) => $value !== null));
+        $set = array_keys(array_filter(['hour' => $hour, 'minute' => $minute, 'second' => $second], static fn ($value): bool => $value !== null));
 
         if (count($set) === 1) {
             $unit = $set[0];
@@ -334,7 +332,7 @@ class DateQueryBuilder implements QueryBuilderInterface
         switch ($compare) {
             case 'IN':
             case 'NOT IN':
-                $values = array_map('intval', array_filter((array) $value, 'is_numeric'));
+                $values = array_map(intval(...), array_filter((array) $value, is_numeric(...)));
 
                 return $values === [] ? null : "{$attribute} {$compare} [".implode(', ', $values).']';
 
@@ -348,7 +346,7 @@ class DateQueryBuilder implements QueryBuilderInterface
                     }
                 }
 
-                [$low, $high] = array_map('intval', $values);
+                [$low, $high] = array_map(intval(...), $values);
 
                 return $compare === 'BETWEEN'
                     ? "({$attribute} >= {$low} AND {$attribute} <= {$high})"
@@ -443,7 +441,7 @@ class DateQueryBuilder implements QueryBuilderInterface
             $datetime = $matched;
         }
 
-        $datetime = array_map(static fn ($value) => abs((int) $value), $datetime);
+        $datetime = array_map(static fn ($value): int => abs((int) $value), $datetime);
         $year = $datetime['year'] ?? (int) (function_exists('current_time') ? current_time('Y') : gmdate('Y'));
         $month = $datetime['month'] ?? ($defaultToMax ? 12 : 1);
         $day = $datetime['day'] ?? ($defaultToMax ? (int) gmdate('t', (int) gmmktime(0, 0, 0, $month, 1, $year)) : 1);

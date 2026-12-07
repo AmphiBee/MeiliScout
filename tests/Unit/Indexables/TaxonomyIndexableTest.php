@@ -12,7 +12,10 @@ namespace {
     }
 
     if (! function_exists('is_wp_error')) {
-        function is_wp_error($thing) { return $thing instanceof WP_Error; }
+        function is_wp_error($thing)
+        {
+            return $thing instanceof WP_Error;
+        }
     }
 
     if (! function_exists('get_terms')) {

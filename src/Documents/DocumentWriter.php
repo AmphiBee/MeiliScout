@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Documents;
 
+use function apply_filters;
+
 use Meilisearch\Client;
 use Meilisearch\Exceptions\ApiException;
 use Pollora\MeiliScout\Contracts\Indexable;
-use Pollora\MeiliScout\Services\IndexSettings;
 use Pollora\MeiliScout\Services\Indexer;
-
-use function apply_filters;
+use Pollora\MeiliScout\Services\IndexSettings;
 
 /**
  * Writes and deletes some documents of an indexable's index, outside a full indexation.
@@ -22,7 +22,7 @@ use function apply_filters;
  */
 final class DocumentWriter
 {
-    private const NOT_FOUND = 404;
+    private const int NOT_FOUND = 404;
 
     public function __construct(private readonly Client $client) {}
 
@@ -97,9 +97,9 @@ final class DocumentWriter
             $this->client->getIndex($indexName);
 
             return true;
-        } catch (ApiException $e) {
-            if ($e->httpStatus !== self::NOT_FOUND) {
-                throw $e;
+        } catch (ApiException $apiException) {
+            if ($apiException->httpStatus !== self::NOT_FOUND) {
+                throw $apiException;
             }
 
             return false;

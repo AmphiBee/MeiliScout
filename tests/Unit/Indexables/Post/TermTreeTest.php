@@ -4,10 +4,16 @@ declare(strict_types=1);
 
 namespace {
     if (! function_exists('is_taxonomy_hierarchical')) {
-        function is_taxonomy_hierarchical($taxonomy) { return in_array($taxonomy, $GLOBALS['hierarchical'] ?? [], true); }
+        function is_taxonomy_hierarchical($taxonomy)
+        {
+            return in_array($taxonomy, $GLOBALS['hierarchical'] ?? [], true);
+        }
     }
     if (! function_exists('get_ancestors')) {
-        function get_ancestors($id, $type = '', $resourceType = '') { return $GLOBALS['ancestors'][$id] ?? []; }
+        function get_ancestors($id, $type = '', $resourceType = '')
+        {
+            return $GLOBALS['ancestors'][$id] ?? [];
+        }
     }
 }
 

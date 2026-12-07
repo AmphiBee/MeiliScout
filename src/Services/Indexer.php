@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Services;
 
+use function apply_filters;
+use function current_time;
+use function do_action;
+use function get_posts;
+
 use Meilisearch\Client;
 use Meilisearch\Exceptions\ApiException;
 use Pollora\MeiliScout\Config\SearchableAttributes;
@@ -11,13 +16,7 @@ use Pollora\MeiliScout\Config\Settings;
 use Pollora\MeiliScout\Contracts\Indexable;
 use Pollora\MeiliScout\Indexables\PostIndexable;
 use Pollora\MeiliScout\Indexables\TaxonomyIndexable;
-use Pollora\MeiliScout\Services\PostSingleIndexer;
-use Pollora\MeiliScout\Services\TaxonomySingleIndexer;
 
-use function apply_filters;
-use function current_time;
-use function do_action;
-use function get_posts;
 use function update_option;
 
 /**
@@ -26,17 +25,17 @@ use function update_option;
 class Indexer
 {
     /**
-     * Meilisearch client instance.
-     */
-    private ?Client $client;
-
-    private array $indexables;
-
-    /**
      * Default batch size for bulk indexing operations.
      * Set in the admin, and overridden by the 'meiliscout/bulk_batch_size' filter.
      */
     public const DEFAULT_BATCH_SIZE = 500;
+
+    /**
+     * Meilisearch client instance.
+     */
+    private readonly ?Client $client;
+
+    private readonly array $indexables;
 
     /**
      * Where the current run is, as IndexingLogger::progress() records it.
@@ -53,17 +52,17 @@ class Indexer
     /**
      * Post single indexer instance for individual post operations.
      */
-    private PostSingleIndexer $postSingleIndexer;
+    private readonly PostSingleIndexer $postSingleIndexer;
 
     /**
      * Taxonomy single indexer instance for individual taxonomy operations.
      */
-    private TaxonomySingleIndexer $taxonomySingleIndexer;
+    private readonly TaxonomySingleIndexer $taxonomySingleIndexer;
 
     /**
      * Logger instance for secure file-based logging.
      */
-    private IndexingLogger $logger;
+    private readonly IndexingLogger $logger;
 
     /**
      * Creates a new Indexer instance.
@@ -75,8 +74,8 @@ class Indexer
             new PostIndexable,
             new TaxonomyIndexable,
         ]);
-        $this->postSingleIndexer = apply_filters('meiliscout/post_single_indexer', new PostSingleIndexer());
-        $this->taxonomySingleIndexer = new TaxonomySingleIndexer();
+        $this->postSingleIndexer = apply_filters('meiliscout/post_single_indexer', new PostSingleIndexer);
+        $this->taxonomySingleIndexer = new TaxonomySingleIndexer;
         $this->logger = IndexingLogger::getInstance();
     }
 
@@ -89,6 +88,326 @@ class Indexer
     {
         // Keep the bulk read off the persistent object cache (see ObjectCacheIsolation).
         ObjectCacheIsolation::run(fn () => $this->runIndex($clearIndices));
+    }
+
+    /**
+     * Moves searches to the indexes just built, in the current format.
+     *
+     * Called once every indexable was indexed. Only the indexes of the
+     * indexables that ran move: the indexables filter may leave one out. The
+     * indexes searches leave are listed for deletion in the admin.
+     */
+    public function activate(): void
+    {
+        $bases = $this->builtBases();
+        $migrating = array_intersect(IndexNames::pendingBases(), $bases);
+
+        IndexNames::activate($bases);
+
+        /**
+         * Fires once searches moved to the indexes a full indexation built.
+         *
+         * @param  list<string>  $bases  posts, terms
+         */
+        do_action('meiliscout/indexes_activated', $bases);
+        MetaValueFlags::finishRun(array_map(static fn (string $base): string => $base === 'posts' ? 'post' : 'term', $bases));
+
+        if ($migrating !== []) {
+            $this->log('success', sprintf('Searches now use %s', implode(', ', array_map([IndexNames::class, 'name'], $migrating))));
+        }
+    }
+
+    /**
+     * Deletes the indexes searches no longer read since the last migration.
+     *
+     * @return list<string> The deleted indexes
+     */
+    public function deleteLegacyIndexes(): array
+    {
+        $this->ensureClient();
+
+        $legacy = IndexNames::legacyIndexes();
+
+        foreach ($legacy as $indexName) {
+            $this->client->deleteIndex($indexName);
+        }
+
+        IndexNames::forgetLegacyIndexes();
+
+        return $legacy;
+    }
+
+    /**
+     * Deletes the orphan documents of every index, once a chunked run is over:
+     * a chunk only sees its own share of the content.
+     */
+    public function deleteAllOrphans(): void
+    {
+        $this->ensureClient();
+
+        foreach ($this->indexables as $indexable) {
+            $this->deleteOrphans($indexable, $indexable->getIndexName());
+        }
+    }
+
+    /**
+     * Items sent per request by full indexations: the admin's setting, else the default.
+     */
+    public static function batchSize(): int
+    {
+        $size = (int) Settings::get('bulk_batch_size', self::DEFAULT_BATCH_SIZE);
+
+        return $size > 0 ? $size : self::DEFAULT_BATCH_SIZE;
+    }
+
+    /**
+     * Gets the total count of items to be indexed.
+     *
+     * @return int Total number of items
+     */
+    public function getTotalCount(): int
+    {
+        return $this->countPosts() + $this->countTerms();
+    }
+
+    /**
+     * The number of posts a full indexation sends.
+     */
+    public function countPosts(): int
+    {
+        global $wpdb;
+
+        $postTypes = Settings::get('indexed_post_types', []);
+        if (empty($postTypes)) {
+            return 0;
+        }
+
+        $statuses = PostIndexable::indexableStatuses();
+        $placeholders = implode(',', array_fill(0, count($postTypes), '%s'));
+        $statusPlaceholders = implode(',', array_fill(0, count($statuses), '%s'));
+
+        return (int) $wpdb->get_var($wpdb->prepare(
+            "SELECT COUNT(*) FROM {$wpdb->posts}
+             WHERE post_type IN ($placeholders)
+             AND post_status IN ($statusPlaceholders)",
+            ...$postTypes,
+            ...$statuses
+        ));
+    }
+
+    /**
+     * The number of terms a full indexation sends.
+     */
+    public function countTerms(): int
+    {
+        global $wpdb;
+
+        $taxonomies = TaxonomyIndexable::indexableTaxonomies();
+        if ($taxonomies === []) {
+            return 0;
+        }
+
+        $placeholders = implode(',', array_fill(0, count($taxonomies), '%s'));
+
+        return (int) $wpdb->get_var($wpdb->prepare(
+            "SELECT COUNT(DISTINCT t.term_id)
+             FROM {$wpdb->terms} t
+             INNER JOIN {$wpdb->term_taxonomy} tt ON t.term_id = tt.term_id
+             WHERE tt.taxonomy IN ($placeholders)",
+            ...$taxonomies
+        ));
+    }
+
+    /**
+     * Indexes a specific chunk of content.
+     *
+     * @param  int  $offset  Starting offset
+     * @param  int  $limit  Number of items to index
+     * @param  bool  $clearIndices  Whether to clear existing indices before indexing
+     */
+    public function indexChunk(int $offset, int $limit, bool $clearIndices = false): void
+    {
+        // Keep the bulk read off the persistent object cache (see ObjectCacheIsolation).
+        ObjectCacheIsolation::run(fn () => $this->runIndexChunk($offset, $limit, $clearIndices));
+    }
+
+    /**
+     * Checks if the indexing structure has changed.
+     *
+     * @return array{has_changed: bool, changes: array<string, array{added: list<string>, removed: list<string>}>, last_indexed: string|null}
+     */
+    public function checkStructureChanges(): array
+    {
+        $currentStructure = [
+            'post_types' => Settings::get('indexed_post_types', []),
+            'taxonomies' => TaxonomyIndexable::indexableTaxonomies(),
+            'meta_keys' => Settings::get('indexed_meta_keys', []),
+        ];
+
+        $lastStructure = get_option('meiliscout/last_indexing_structure', [
+            'post_types' => [],
+            'taxonomies' => [],
+            'meta_keys' => [],
+            'last_indexed' => null,
+        ]);
+
+        $changes = [];
+        $hasChanged = false;
+
+        // Check for changes in post types
+        $addedPostTypes = array_diff($currentStructure['post_types'], $lastStructure['post_types']);
+        $removedPostTypes = array_diff($lastStructure['post_types'], $currentStructure['post_types']);
+        if ($addedPostTypes !== [] || $removedPostTypes !== []) {
+            $hasChanged = true;
+            $changes['post_types'] = [
+                'added' => array_values($addedPostTypes),
+                'removed' => array_values($removedPostTypes),
+            ];
+        }
+
+        // Check for changes in taxonomies
+        $addedTaxonomies = array_diff($currentStructure['taxonomies'], $lastStructure['taxonomies']);
+        $removedTaxonomies = array_diff($lastStructure['taxonomies'], $currentStructure['taxonomies']);
+        if ($addedTaxonomies !== [] || $removedTaxonomies !== []) {
+            $hasChanged = true;
+            $changes['taxonomies'] = [
+                'added' => array_values($addedTaxonomies),
+                'removed' => array_values($removedTaxonomies),
+            ];
+        }
+
+        // Check for changes in meta keys
+        $addedMetaKeys = array_diff($currentStructure['meta_keys'], $lastStructure['meta_keys']);
+        $removedMetaKeys = array_diff($lastStructure['meta_keys'], $currentStructure['meta_keys']);
+        if ($addedMetaKeys !== [] || $removedMetaKeys !== []) {
+            $hasChanged = true;
+            $changes['meta_keys'] = [
+                'added' => array_values($addedMetaKeys),
+                'removed' => array_values($removedMetaKeys),
+            ];
+        }
+
+        // Sites indexed before term meta keys were chosen apart had none
+        $termMetaKeys = (array) Settings::get(TaxonomyIndexable::META_KEYS_SETTING, []);
+        $lastTermMetaKeys = (array) ($lastStructure['term_meta_keys'] ?? []);
+        if (array_diff($termMetaKeys, $lastTermMetaKeys) !== [] || array_diff($lastTermMetaKeys, $termMetaKeys) !== []) {
+            $hasChanged = true;
+            $changes['term_meta_keys'] = [
+                'added' => array_values(array_diff($termMetaKeys, $lastTermMetaKeys)),
+                'removed' => array_values(array_diff($lastTermMetaKeys, $termMetaKeys)),
+            ];
+        }
+
+        // In order: it ranks the fields. Sites indexed before it existed have none, as an unset order
+        if (($lastStructure['searchable'] ?? null) !== SearchableAttributes::configured()) {
+            $hasChanged = true;
+            $changes['searchable'] = [
+                'added' => array_values(array_diff(SearchableAttributes::configured() ?? [], $lastStructure['searchable'] ?? [])),
+                'removed' => array_values(array_diff($lastStructure['searchable'] ?? [], SearchableAttributes::configured() ?? [])),
+            ];
+        }
+
+        // Private posts added or removed: sites indexed before it was recorded had published posts only
+        $statuses = PostIndexable::indexableStatuses();
+        $lastStatuses = (array) ($lastStructure['statuses'] ?? ['publish']);
+        if (array_diff($statuses, $lastStatuses) !== [] || array_diff($lastStatuses, $statuses) !== []) {
+            $hasChanged = true;
+            $changes['statuses'] = [
+                'added' => array_values(array_diff($statuses, $lastStatuses)),
+                'removed' => array_values(array_diff($lastStatuses, $statuses)),
+            ];
+        }
+
+        return [
+            'has_changed' => $hasChanged,
+            'changes' => $changes,
+            'last_indexed' => $lastStructure['last_indexed'] ?? null,
+        ];
+    }
+
+    public function purge(): void
+    {
+        $this->ensureClient();
+
+        $this->initializeLog();
+
+        try {
+            $this->log('info', 'Starting indices purge');
+
+            foreach ($this->indexables as $indexable) {
+                $indexName = $indexable->getIndexName();
+                $this->client->deleteIndex($indexName);
+                $this->log('success', sprintf('Index "%s" deleted', $indexName));
+            }
+
+            $this->log('success', 'Purge completed successfully');
+        } catch (\Exception $exception) {
+            $this->log('error', 'Error during purge: '.$exception->getMessage());
+            throw $exception;
+        }
+    }
+
+    /**
+     * Initializes a new logging session.
+     *
+     * @return string The session token for accessing logs
+     */
+    public function initializeLog(): string
+    {
+        return $this->logger->initializeSession();
+    }
+
+    /**
+     * Logs an indexing operation.
+     *
+     * @param  string  $type  The log entry type
+     * @param  string  $message  The log message
+     * @param  bool  $forceFlush  Force immediate write to file
+     */
+    public function log(string $type, string $message, bool $forceFlush = false): void
+    {
+        $this->logger->log($type, $message, $forceFlush);
+    }
+
+    /**
+     * Gets the current session token.
+     *
+     * @return string|null The current token or null if no session
+     */
+    public function getToken(): ?string
+    {
+        return $this->logger->getToken();
+    }
+
+    /**
+     * Gets the current log data.
+     *
+     * @return array<string, mixed>|null Log data or null if no active session
+     */
+    public function getCurrentLog(): ?array
+    {
+        return $this->logger->getCurrentLog();
+    }
+
+    /**
+     * Gets log data by token.
+     *
+     * @param  string  $token  The session token
+     * @return array<string, mixed>|null Log data or null if invalid/not found
+     */
+    public function getLogByToken(string $token): ?array
+    {
+        return $this->logger->getLogByToken($token);
+    }
+
+    /**
+     * Clears the index existence cache.
+     *
+     * Call this when clearing/deleting indexes.
+     */
+    public function clearIndexCache(): void
+    {
+        $this->indexExistsCache = [];
     }
 
     /**
@@ -169,7 +488,7 @@ class Indexer
                     }
                 }
 
-                if (! empty($items)) {
+                if ($items !== []) {
                     $batchStats = $this->indexItemsBatch($indexable, $items);
                     $indexed += $batchStats['indexed'];
                     $processed += count($items);
@@ -201,11 +520,11 @@ class Indexer
             $this->log('success', 'Indexing completed successfully', true);
             $this->logger->complete('completed');
             ActivityLog::recordFullIndexation($mode, true, $totalIndexed, (microtime(true) - $start) * 1000, $this->indexNames());
-        } catch (\Exception $e) {
-            $this->log('error', 'Error during indexing: ' . $e->getMessage(), true);
+        } catch (\Exception $exception) {
+            $this->log('error', 'Error during indexing: '.$exception->getMessage(), true);
             $this->logger->complete('error');
-            ActivityLog::recordFullIndexation($mode, false, $totalIndexed, (microtime(true) - $start) * 1000, $this->indexNames(), $e->getMessage());
-            throw $e;
+            ActivityLog::recordFullIndexation($mode, false, $totalIndexed, (microtime(true) - $start) * 1000, $this->indexNames(), $exception->getMessage());
+            throw $exception;
         }
     }
 
@@ -216,7 +535,7 @@ class Indexer
      */
     private function indexNames(): array
     {
-        return array_values(array_map(fn (Indexable $indexable) => $indexable->getIndexName(), $this->indexables));
+        return array_values(array_map(fn (Indexable $indexable): string => $indexable->getIndexName(), $this->indexables));
     }
 
     /**
@@ -275,33 +594,6 @@ class Indexer
     }
 
     /**
-     * Moves searches to the indexes just built, in the current format.
-     *
-     * Called once every indexable was indexed. Only the indexes of the
-     * indexables that ran move: the indexables filter may leave one out. The
-     * indexes searches leave are listed for deletion in the admin.
-     */
-    public function activate(): void
-    {
-        $bases = $this->builtBases();
-        $migrating = array_intersect(IndexNames::pendingBases(), $bases);
-
-        IndexNames::activate($bases);
-
-        /**
-         * Fires once searches moved to the indexes a full indexation built.
-         *
-         * @param  list<string>  $bases  posts, terms
-         */
-        do_action('meiliscout/indexes_activated', $bases);
-        MetaValueFlags::finishRun(array_map(static fn (string $base) => $base === 'posts' ? 'post' : 'term', $bases));
-
-        if ($migrating !== []) {
-            $this->log('success', sprintf('Searches now use %s', implode(', ', array_map([IndexNames::class, 'name'], $migrating))));
-        }
-    }
-
-    /**
      * The plugin's indexes the indexables write, by base name.
      *
      * @return list<string>
@@ -323,26 +615,6 @@ class Indexer
         }
 
         return array_values(array_unique($bases));
-    }
-
-    /**
-     * Deletes the indexes searches no longer read since the last migration.
-     *
-     * @return list<string> The deleted indexes
-     */
-    public function deleteLegacyIndexes(): array
-    {
-        $this->ensureClient();
-
-        $legacy = IndexNames::legacyIndexes();
-
-        foreach ($legacy as $indexName) {
-            $this->client->deleteIndex($indexName);
-        }
-
-        IndexNames::forgetLegacyIndexes();
-
-        return $legacy;
     }
 
     /**
@@ -428,8 +700,8 @@ class Indexer
      */
     private function ensureClient(): void
     {
-        if ($this->client === null) {
-            throw new \RuntimeException('Meilisearch is not reachable: check the host and the API key.');
+        if (! $this->client instanceof Client) {
+            throw new MeilisearchUnavailableException('Meilisearch is not reachable: check the host and the API key.');
         }
     }
 
@@ -440,7 +712,7 @@ class Indexer
      * draft or trash (or before only public statuses were indexed) would stay
      * searchable. Deleting by filter cleans the index without emptying it.
      *
-     * @param Indexable $indexable The indexable being indexed
+     * @param  Indexable  $indexable  The indexable being indexed
      */
     private function deleteNonIndexableStatuses(Indexable $indexable): void
     {
@@ -449,7 +721,7 @@ class Indexer
         }
 
         $statuses = array_map(
-            fn (string $status) => sprintf("'%s'", addslashes($status)),
+            fn (string $status): string => sprintf("'%s'", addslashes($status)),
             PostIndexable::indexableStatuses()
         );
 
@@ -458,8 +730,8 @@ class Indexer
                 'filter' => sprintf('post_status NOT IN [%s]', implode(', ', $statuses)),
             ]);
             $this->log('info', 'Documents with a non-indexable status scheduled for deletion');
-        } catch (\Exception $e) {
-            $this->log('error', 'Failed to delete documents with a non-indexable status: ' . $e->getMessage());
+        } catch (\Exception $exception) {
+            $this->log('error', 'Failed to delete documents with a non-indexable status: '.$exception->getMessage());
         }
     }
 
@@ -474,21 +746,8 @@ class Indexer
             if ($deleted !== null) {
                 $this->log('info', sprintf('%d documents of deleted content removed from %s', $deleted, $indexName));
             }
-        } catch (\Exception $e) {
-            $this->log('error', 'Failed to remove the documents of deleted content: '.$e->getMessage());
-        }
-    }
-
-    /**
-     * Deletes the orphan documents of every index, once a chunked run is over:
-     * a chunk only sees its own share of the content.
-     */
-    public function deleteAllOrphans(): void
-    {
-        $this->ensureClient();
-
-        foreach ($this->indexables as $indexable) {
-            $this->deleteOrphans($indexable, $indexable->getIndexName());
+        } catch (\Exception $exception) {
+            $this->log('error', 'Failed to remove the documents of deleted content: '.$exception->getMessage());
         }
     }
 
@@ -500,87 +759,6 @@ class Indexer
     private function getBulkBatchSize(): int
     {
         return (int) apply_filters('meiliscout/bulk_batch_size', self::batchSize());
-    }
-
-    /**
-     * Items sent per request by full indexations: the admin's setting, else the default.
-     */
-    public static function batchSize(): int
-    {
-        $size = (int) Settings::get('bulk_batch_size', self::DEFAULT_BATCH_SIZE);
-
-        return $size > 0 ? $size : self::DEFAULT_BATCH_SIZE;
-    }
-
-    /**
-     * Gets the total count of items to be indexed.
-     *
-     * @return int Total number of items
-     */
-    public function getTotalCount(): int
-    {
-        return $this->countPosts() + $this->countTerms();
-    }
-
-    /**
-     * The number of posts a full indexation sends.
-     */
-    public function countPosts(): int
-    {
-        global $wpdb;
-
-        $postTypes = Settings::get('indexed_post_types', []);
-        if (empty($postTypes)) {
-            return 0;
-        }
-
-        $statuses = PostIndexable::indexableStatuses();
-        $placeholders = implode(',', array_fill(0, count($postTypes), '%s'));
-        $statusPlaceholders = implode(',', array_fill(0, count($statuses), '%s'));
-
-        return (int) $wpdb->get_var($wpdb->prepare(
-            "SELECT COUNT(*) FROM {$wpdb->posts}
-             WHERE post_type IN ($placeholders)
-             AND post_status IN ($statusPlaceholders)",
-            ...$postTypes,
-            ...$statuses
-        ));
-    }
-
-    /**
-     * The number of terms a full indexation sends.
-     */
-    public function countTerms(): int
-    {
-        global $wpdb;
-
-        $taxonomies = TaxonomyIndexable::indexableTaxonomies();
-        if ($taxonomies === []) {
-            return 0;
-        }
-
-        $placeholders = implode(',', array_fill(0, count($taxonomies), '%s'));
-
-        return (int) $wpdb->get_var($wpdb->prepare(
-            "SELECT COUNT(DISTINCT t.term_id)
-             FROM {$wpdb->terms} t
-             INNER JOIN {$wpdb->term_taxonomy} tt ON t.term_id = tt.term_id
-             WHERE tt.taxonomy IN ($placeholders)",
-            ...$taxonomies
-        ));
-    }
-
-    /**
-     * Indexes a specific chunk of content.
-     *
-     * @param  int  $offset  Starting offset
-     * @param  int  $limit  Number of items to index
-     * @param  bool  $clearIndices  Whether to clear existing indices before indexing
-     */
-    public function indexChunk(int $offset, int $limit, bool $clearIndices = false): void
-    {
-        // Keep the bulk read off the persistent object cache (see ObjectCacheIsolation).
-        ObjectCacheIsolation::run(fn () => $this->runIndexChunk($offset, $limit, $clearIndices));
     }
 
     /**
@@ -660,7 +838,7 @@ class Indexer
                     }
                 }
 
-                if (! empty($items)) {
+                if ($items !== []) {
                     $batchStats = $this->indexItemsBatch($indexable, $items);
                     $totalIndexed += $batchStats['indexed'];
                     $this->log('info', sprintf(
@@ -682,10 +860,10 @@ class Indexer
 
             $this->log('success', 'Chunk indexing completed successfully', true);
             $this->logger->complete('completed');
-        } catch (\Exception $e) {
-            $this->log('error', 'Error during chunk indexing: ' . $e->getMessage(), true);
+        } catch (\Exception $exception) {
+            $this->log('error', 'Error during chunk indexing: '.$exception->getMessage(), true);
             $this->logger->complete('error');
-            throw $e;
+            throw $exception;
         }
     }
 
@@ -711,129 +889,13 @@ class Indexer
     }
 
     /**
-     * Checks if the indexing structure has changed.
-     *
-     * @return array{has_changed: bool, changes: array<string, array{added: list<string>, removed: list<string>}>, last_indexed: string|null}
-     */
-    public function checkStructureChanges(): array
-    {
-        $currentStructure = [
-            'post_types' => Settings::get('indexed_post_types', []),
-            'taxonomies' => TaxonomyIndexable::indexableTaxonomies(),
-            'meta_keys' => Settings::get('indexed_meta_keys', []),
-        ];
-
-        $lastStructure = get_option('meiliscout/last_indexing_structure', [
-            'post_types' => [],
-            'taxonomies' => [],
-            'meta_keys' => [],
-            'last_indexed' => null,
-        ]);
-
-        $changes = [];
-        $hasChanged = false;
-
-        // Check for changes in post types
-        $addedPostTypes = array_diff($currentStructure['post_types'], $lastStructure['post_types']);
-        $removedPostTypes = array_diff($lastStructure['post_types'], $currentStructure['post_types']);
-        if (! empty($addedPostTypes) || ! empty($removedPostTypes)) {
-            $hasChanged = true;
-            $changes['post_types'] = [
-                'added' => array_values($addedPostTypes),
-                'removed' => array_values($removedPostTypes),
-            ];
-        }
-
-        // Check for changes in taxonomies
-        $addedTaxonomies = array_diff($currentStructure['taxonomies'], $lastStructure['taxonomies']);
-        $removedTaxonomies = array_diff($lastStructure['taxonomies'], $currentStructure['taxonomies']);
-        if (! empty($addedTaxonomies) || ! empty($removedTaxonomies)) {
-            $hasChanged = true;
-            $changes['taxonomies'] = [
-                'added' => array_values($addedTaxonomies),
-                'removed' => array_values($removedTaxonomies),
-            ];
-        }
-
-        // Check for changes in meta keys
-        $addedMetaKeys = array_diff($currentStructure['meta_keys'], $lastStructure['meta_keys']);
-        $removedMetaKeys = array_diff($lastStructure['meta_keys'], $currentStructure['meta_keys']);
-        if (! empty($addedMetaKeys) || ! empty($removedMetaKeys)) {
-            $hasChanged = true;
-            $changes['meta_keys'] = [
-                'added' => array_values($addedMetaKeys),
-                'removed' => array_values($removedMetaKeys),
-            ];
-        }
-
-        // Sites indexed before term meta keys were chosen apart had none
-        $termMetaKeys = (array) Settings::get(TaxonomyIndexable::META_KEYS_SETTING, []);
-        $lastTermMetaKeys = (array) ($lastStructure['term_meta_keys'] ?? []);
-        if (array_diff($termMetaKeys, $lastTermMetaKeys) !== [] || array_diff($lastTermMetaKeys, $termMetaKeys) !== []) {
-            $hasChanged = true;
-            $changes['term_meta_keys'] = [
-                'added' => array_values(array_diff($termMetaKeys, $lastTermMetaKeys)),
-                'removed' => array_values(array_diff($lastTermMetaKeys, $termMetaKeys)),
-            ];
-        }
-
-        // In order: it ranks the fields. Sites indexed before it existed have none, as an unset order
-        if (($lastStructure['searchable'] ?? null) !== SearchableAttributes::configured()) {
-            $hasChanged = true;
-            $changes['searchable'] = [
-                'added' => array_values(array_diff(SearchableAttributes::configured() ?? [], $lastStructure['searchable'] ?? [])),
-                'removed' => array_values(array_diff($lastStructure['searchable'] ?? [], SearchableAttributes::configured() ?? [])),
-            ];
-        }
-
-        // Private posts added or removed: sites indexed before it was recorded had published posts only
-        $statuses = PostIndexable::indexableStatuses();
-        $lastStatuses = (array) ($lastStructure['statuses'] ?? ['publish']);
-        if (array_diff($statuses, $lastStatuses) !== [] || array_diff($lastStatuses, $statuses) !== []) {
-            $hasChanged = true;
-            $changes['statuses'] = [
-                'added' => array_values(array_diff($statuses, $lastStatuses)),
-                'removed' => array_values(array_diff($lastStatuses, $statuses)),
-            ];
-        }
-
-        return [
-            'has_changed' => $hasChanged,
-            'changes' => $changes,
-            'last_indexed' => $lastStructure['last_indexed'] ?? null,
-        ];
-    }
-
-    public function purge(): void
-    {
-        $this->ensureClient();
-
-        $this->initializeLog();
-
-        try {
-            $this->log('info', 'Starting indices purge');
-
-            foreach ($this->indexables as $indexable) {
-                $indexName = $indexable->getIndexName();
-                $this->client->deleteIndex($indexName);
-                $this->log('success', sprintf('Index "%s" deleted', $indexName));
-            }
-
-            $this->log('success', 'Purge completed successfully');
-        } catch (\Exception $e) {
-            $this->log('error', 'Error during purge: '.$e->getMessage());
-            throw $e;
-        }
-    }
-
-    /**
      * Indexes a batch of items using the appropriate single indexer.
      *
      * This method delegates to the specific single indexer based on the indexable type,
      * ensuring consistency between bulk and single-item indexing operations.
      *
-     * @param Indexable $indexable The indexable instance
-     * @param array $items Array of items to index
+     * @param  Indexable  $indexable  The indexable instance
+     * @param  array  $items  Array of items to index
      * @return array{indexed: int, skipped: int, errors: int} Statistics about the batch operation
      */
     private function indexItemsBatch(Indexable $indexable, array $items): array
@@ -844,7 +906,7 @@ class Indexer
 
             return $statistics;
         }
-        
+
         if ($indexable instanceof TaxonomyIndexable) {
             $statistics = $this->taxonomySingleIndexer->indexTerms($items, $indexable);
             MetaValueFlags::flush();
@@ -855,23 +917,23 @@ class Indexer
         // Fallback to old method for unknown indexable types
         $statistics = ['indexed' => 0, 'skipped' => 0, 'errors' => 0];
         $documents = [];
-        
+
         foreach ($items as $item) {
             try {
                 $documents[] = $indexable->formatForIndexing($item);
                 $statistics['indexed']++;
             } catch (\Exception $e) {
                 $statistics['errors']++;
-                $this->log('error', 'Error formatting an item: ' . $e->getMessage());
+                $this->log('error', 'Error formatting an item: '.$e->getMessage());
             }
         }
 
-        if (!empty($documents)) {
+        if ($documents !== []) {
             try {
                 $index = $this->client->index($indexable->getIndexName());
                 $index->addDocuments($documents);
             } catch (\Exception $e) {
-                $this->log('error', 'Error during batch indexing: ' . $e->getMessage());
+                $this->log('error', 'Error during batch indexing: '.$e->getMessage());
                 $statistics['errors'] += $statistics['indexed'];
                 $statistics['indexed'] = 0;
             }
@@ -881,64 +943,11 @@ class Indexer
     }
 
     /**
-     * Initializes a new logging session.
-     *
-     * @return string The session token for accessing logs
-     */
-    public function initializeLog(): string
-    {
-        return $this->logger->initializeSession();
-    }
-
-    /**
-     * Logs an indexing operation.
-     *
-     * @param string $type The log entry type
-     * @param string $message The log message
-     * @param bool $forceFlush Force immediate write to file
-     */
-    public function log(string $type, string $message, bool $forceFlush = false): void
-    {
-        $this->logger->log($type, $message, $forceFlush);
-    }
-
-    /**
-     * Gets the current session token.
-     *
-     * @return string|null The current token or null if no session
-     */
-    public function getToken(): ?string
-    {
-        return $this->logger->getToken();
-    }
-
-    /**
-     * Gets the current log data.
-     *
-     * @return array<string, mixed>|null Log data or null if no active session
-     */
-    public function getCurrentLog(): ?array
-    {
-        return $this->logger->getCurrentLog();
-    }
-
-    /**
-     * Gets log data by token.
-     *
-     * @param string $token The session token
-     * @return array<string, mixed>|null Log data or null if invalid/not found
-     */
-    public function getLogByToken(string $token): ?array
-    {
-        return $this->logger->getLogByToken($token);
-    }
-
-    /**
      * Checks if an index exists in Meilisearch.
      *
      * Uses caching to avoid repeated API calls.
      *
-     * @param string $indexName The index name
+     * @param  string  $indexName  The index name
      * @return bool True if the index exists, false otherwise
      */
     private function indexExists(string $indexName): bool
@@ -952,24 +961,14 @@ class Indexer
             // One GET for this index: the index list is paginated, 20 at a time
             $this->client->getIndex($indexName);
             $this->indexExistsCache[$indexName] = true;
-        } catch (ApiException $e) {
-            if ($e->httpStatus !== 404) {
-                throw $e;
+        } catch (ApiException $apiException) {
+            if ($apiException->httpStatus !== 404) {
+                throw $apiException;
             }
 
             $this->indexExistsCache[$indexName] = false;
         }
 
         return $this->indexExistsCache[$indexName];
-    }
-
-    /**
-     * Clears the index existence cache.
-     *
-     * Call this when clearing/deleting indexes.
-     */
-    public function clearIndexCache(): void
-    {
-        $this->indexExistsCache = [];
     }
 }

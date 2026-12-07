@@ -23,14 +23,14 @@ use Pollora\MeiliScout\Query\QueryVars;
  */
 final class Wpml
 {
+    public const string FIELD = 'language';
+
     /**
      * The option recording that the active posts index has the language.
      */
-    private const INDEXED = 'meiliscout_wpml_language_indexed';
+    private const string INDEXED = 'meiliscout_wpml_language_indexed';
 
-    public const FIELD = 'language';
-
-    private const CALLBACKS = [
+    private const array CALLBACKS = [
         'WPML_Query_Filter::posts_join_filter',
         'WPML_Query_Filter::posts_where_filter',
         'WPML_Display_As_Translated_Tax_Query::posts_where_filter',
@@ -54,8 +54,8 @@ final class Wpml
         }
 
         add_filter('meiliscout/post/document', [self::class, 'document'], 10, 2);
-        add_filter('meiliscout/post/term_reader', fn () => [self::class, 'withoutTermAdjustment']);
-        add_filter('meiliscout/post/filterable_attributes', fn (array $attributes) => [...$attributes, self::FIELD]);
+        add_filter('meiliscout/post/term_reader', fn (): array => [self::class, 'withoutTermAdjustment']);
+        add_filter('meiliscout/post/filterable_attributes', fn (array $attributes): array => [...$attributes, self::FIELD]);
         add_filter('meiliscout/ignored_sql_filters', [self::class, 'ignored']);
         add_filter('meiliscout/search_params', [self::class, 'searchParams'], 10, 2);
         add_filter('meiliscout/fallback_reason', [self::class, 'fallback'], 10, 2);
@@ -138,7 +138,7 @@ final class Wpml
             return $params;
         }
 
-        $list = implode(', ', array_map(fn (string $type) => "'".addslashes($type)."'", $types));
+        $list = implode(', ', array_map(fn (string $type): string => "'".addslashes($type)."'", $types));
         $clause = sprintf("((%s = '%s' AND post_type IN [%s]) OR post_type NOT IN [%s])", self::FIELD, addslashes($language), $list, $list);
         $params['filter'] = isset($params['filter']) && $params['filter'] !== '' ? '('.$params['filter'].') AND '.$clause : $clause;
 
@@ -192,7 +192,7 @@ final class Wpml
     {
         global $sitepress;
 
-        return is_object($sitepress) ? array_values(array_filter(array_keys((array) $sitepress->get_translatable_documents()), 'is_string')) : [];
+        return is_object($sitepress) ? array_values(array_filter(array_keys((array) $sitepress->get_translatable_documents()), is_string(...))) : [];
     }
 
     /**
@@ -205,7 +205,7 @@ final class Wpml
         global $sitepress;
 
         return is_object($sitepress) && method_exists($sitepress, 'get_display_as_translated_documents')
-            ? array_values(array_filter(array_keys((array) $sitepress->get_display_as_translated_documents()), 'is_string'))
+            ? array_values(array_filter(array_keys((array) $sitepress->get_display_as_translated_documents()), is_string(...)))
             : [];
     }
 }

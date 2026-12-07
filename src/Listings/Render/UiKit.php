@@ -21,7 +21,7 @@ use Pollora\MeiliScout\Listings\State\ListingState;
  */
 final class UiKit
 {
-    public const QUERY_VAR = 'meiliscout-ui-kit';
+    public const string QUERY_VAR = 'meiliscout-ui-kit';
 
     public static function boot(): void
     {
@@ -89,7 +89,7 @@ echo $scheme === 'dark' ? 'body.meiliscout-kit-body { color-scheme: dark; --wp--
 	<section>
 		<h2><?php echo esc_html($title); ?></h2>
 		<?php if ($note !== '') { ?><p class="meiliscout-kit__note"><?php echo esc_html($note); ?></p><?php } ?>
-		<?php echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The Renderer's markup ?>
+		<?php echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The Renderer's markup?>
 	</section>
 	<?php } ?>
 </main>
@@ -118,9 +118,7 @@ document.addEventListener( 'click', ( event ) => {
     {
         $base = home_url('/kit/');
         $render = fn (ListingResult $result, string $html = '') => wp_interactivity_process_directives($html !== '' ? $html : Renderer::listing($result, $base));
-        $part = function (ListingResult $result, string $part, array $args = []) use ($base): string {
-            return wp_interactivity_process_directives(Renderer::part($result, $base, $part, $args));
-        };
+        $part = (fn (ListingResult $result, string $part, array $args = []): string => wp_interactivity_process_directives(Renderer::part($result, $base, $part, $args)));
 
         $full = self::result('kit', new ListingState(['color' => ['blue'], 'size' => ['m']], ['price' => ['min' => 100.0]], '', 2, 'chair'));
         $states = self::result('kit-states', new ListingState(['color' => ['blue', 'green']]));
@@ -153,8 +151,8 @@ document.addEventListener( 'click', ( event ) => {
      */
     private static function result(string $id, ListingState $state, array $facetArgs = [], int $total = 87): ListingResult
     {
-        $indexed = fn () => ['post'];
-        $metas = fn () => ['kit_color', 'kit_material', 'kit_size', 'kit_price', 'kit_featured'];
+        $indexed = fn (): array => ['post'];
+        $metas = fn (): array => ['kit_color', 'kit_material', 'kit_size', 'kit_price', 'kit_featured'];
         add_filter('pre_option_meiliscout/indexed_post_types', $indexed);
         add_filter('pre_option_meiliscout/indexed_meta_keys', $metas);
 
@@ -199,7 +197,7 @@ document.addEventListener( 'click', ( event ) => {
 
             $selection = $state->valuesOf($facet->key);
             $orSelection = $facet->logic === 'or' && $selection !== [];
-            $options = array_map(fn (array $value) => ListingQuery::option(
+            $options = array_map(fn (array $value): array => ListingQuery::option(
                 ['value' => $value[0], 'label' => $value[1], 'depth' => $value[3]],
                 $total === 0 ? 0 : $value[2],
                 in_array($value[0], $selection, true),
@@ -211,7 +209,7 @@ document.addEventListener( 'click', ( event ) => {
 
         $date = Hits::dateNames();
         $titles = ['Oak dining chair', 'A steel lamp with a long, long name that wraps over two lines', 'Linen cushion', 'Glass vase', 'Grey sofa', 'Blue armchair'];
-        $hits = $total === 0 ? [] : array_map(fn (int $n) => Hits::fromDocument([
+        $hits = $total === 0 ? [] : array_map(fn (int $n): array => Hits::fromDocument([
             'ID' => $n + 1,
             'post_type' => 'post',
             'post_title' => $titles[$n],
@@ -287,7 +285,7 @@ document.addEventListener( 'click', ( event ) => {
         }
 
         // The values whose label holds "gr", as the client keeps them
-        return (string) preg_replace_callback('#<li\b[^>]*\bmeiliscout-facet__option\b[^>]*>.*?</li>#s', fn (array $m) => preg_match('#>(Green|Grey)<#', $m[0]) ? $m[0] : '', $tags->get_updated_html());
+        return (string) preg_replace_callback('#<li\b[^>]*\bmeiliscout-facet__option\b[^>]*>.*?</li>#s', fn (array $m): string => preg_match('#>(Green|Grey)<#', $m[0]) ? $m[0] : '', $tags->get_updated_html());
     }
 
     /**

@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Listings\Definition;
 
-use Pollora\MeiliScout\Fields\FieldRegistry;
 use Pollora\MeiliScout\Config\Settings;
+use Pollora\MeiliScout\Fields\FieldRegistry;
+use Pollora\MeiliScout\Fields\MetaField;
 use Pollora\MeiliScout\Listings\Render\Cards;
 use Pollora\MeiliScout\Listings\State\ReservedParameters;
 
@@ -18,12 +19,12 @@ use Pollora\MeiliScout\Listings\State\ReservedParameters;
  */
 final class ListingDefinition
 {
-    public const TRANSPORTS = ['fragment', 'client', 'page'];
+    public const array TRANSPORTS = ['fragment', 'client', 'page'];
 
     /**
      * WP_Query orderby values a sort may use (the ones Meilisearch can sort on).
      */
-    private const ORDERBY = ['date', 'modified', 'title', 'menu_order', 'comment_count', 'ID', 'meta_value', 'meta_value_num'];
+    private const array ORDERBY = ['date', 'modified', 'title', 'menu_order', 'comment_count', 'ID', 'meta_value', 'meta_value_num'];
 
     /**
      * @param  list<string>  $postTypes
@@ -62,7 +63,7 @@ final class ListingDefinition
      */
     public function pathFacets(): array
     {
-        return array_values(array_filter($this->facets, fn (FacetDefinition $facet) => $facet->inPath()));
+        return array_values(array_filter($this->facets, fn (FacetDefinition $facet): bool => $facet->inPath()));
     }
 
     /**
@@ -79,7 +80,7 @@ final class ListingDefinition
         }
 
         $indexedTypes = (array) Settings::get('indexed_post_types', []);
-        $postTypes = array_values(array_map('strval', (array) ($args['post_types'] ?? [])));
+        $postTypes = array_values(array_map(strval(...), (array) ($args['post_types'] ?? [])));
 
         if ($postTypes === []) {
             $errors[] = 'post_types is required.';
@@ -126,7 +127,7 @@ final class ListingDefinition
         foreach ((array) ($args['facets'] ?? []) as $key => $facet) {
             $built = self::buildFacet((string) $key, is_array($facet) ? $facet : [], $indexedMetas, $errors);
 
-            if ($built === null) {
+            if (! $built instanceof FacetDefinition) {
                 continue;
             }
 
@@ -143,7 +144,7 @@ final class ListingDefinition
             }
         }
 
-        $publicMetas = array_values(array_map('strval', (array) ($args['public_metas'] ?? [])));
+        $publicMetas = array_values(array_map(strval(...), (array) ($args['public_metas'] ?? [])));
         foreach (array_diff($publicMetas, $indexedMetas) as $key) {
             $errors[] = sprintf('The public meta key "%s" is not indexed.', $key);
         }
@@ -271,7 +272,7 @@ final class ListingDefinition
                 'orderby' => $orderby,
                 'order' => $order,
                 'meta_key' => isset($sort['meta_key']) ? (string) $sort['meta_key'] : null,
-            ], fn ($value) => $value !== null);
+            ], fn (?string $value): bool => $value !== null);
         }
 
         return $valid;
@@ -377,7 +378,7 @@ final class ListingDefinition
             $source === 'date' && $type === FacetDefinition::RANGE => $name === 'post_modified' ? __('Date modified', 'meiliscout') : __('Date', 'meiliscout'),
             $source === 'date' => $name === 'post_modified' ? __('Year modified', 'meiliscout') : __('Year', 'meiliscout'),
             // A custom field a plugin named ("Budget"), rather than the facet's key
-            $source === 'meta' && FieldRegistry::get($name) !== null => FieldRegistry::get($name)->shortLabel(),
+            $source === 'meta' && FieldRegistry::get($name) instanceof MetaField => FieldRegistry::get($name)->shortLabel(),
             default => $key,
         });
 
@@ -398,7 +399,7 @@ final class ListingDefinition
             hierarchical: $hierarchical,
             param: $param,
             label: $label,
-            labels: array_map('strval', (array) ($args['labels'] ?? [])),
+            labels: array_map(strval(...), (array) ($args['labels'] ?? [])),
             limit: max(0, (int) ($args['limit'] ?? 0)),
             decimals: max(0, min(6, (int) ($args['decimals'] ?? 0))),
             booleanValue: (string) ($args['value'] ?? '1'),
@@ -409,7 +410,7 @@ final class ListingDefinition
                 is_array($args['path']) => (string) (reset($args['path']) ?: ''),
                 default => (string) $args['path'],
             },
-            paths: is_array($args['path'] ?? null) ? array_map('strval', $args['path']) : [],
+            paths: is_array($args['path'] ?? null) ? array_map(strval(...), $args['path']) : [],
             search: (bool) ($args['search'] ?? false),
             display: $display,
         );

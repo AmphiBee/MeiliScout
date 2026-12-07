@@ -45,7 +45,7 @@ final class ListingBench
             $states['page 3'] = new ListingState([], [], '', 3);
         }
 
-        $lists = array_values(array_filter($definition->facets, fn (FacetDefinition $facet) => $facet->type === FacetDefinition::LIST));
+        $lists = array_values(array_filter($definition->facets, fn (FacetDefinition $facet): bool => $facet->type === FacetDefinition::LIST));
         $picked = [];
 
         foreach (array_slice($lists, 0, 2) as $facet) {
@@ -69,14 +69,6 @@ final class ListingBench
     }
 
     /**
-     * @param  array<string, list<string>>  $values
-     */
-    private static function label(array $values): string
-    {
-        return implode(', ', array_map(fn (string $key, array $list) => $key.'='.implode(',', $list), array_keys($values), $values));
-    }
-
-    /**
      * @return list<array{state: string, target: string, url: string, ms: float, status: int, bytes: int, gzip: int}>
      */
     public static function run(ListingDefinition $definition, string $language = '', int $runs = 20): array
@@ -93,7 +85,7 @@ final class ListingBench
             foreach (self::states($definition) as $label => $state) {
                 $url = UrlCodec::url($definition, $state, $base);
                 $fragment = add_query_arg(
-                    array_filter(['url' => rawurlencode((string) wp_parse_url($url, PHP_URL_PATH).(($query = wp_parse_url($url, PHP_URL_QUERY)) ? '?'.$query : '')), 'lang' => $language]),
+                    array_filter(['url' => rawurlencode(wp_parse_url($url, PHP_URL_PATH).(($query = wp_parse_url($url, PHP_URL_QUERY)) ? '?'.$query : '')), 'lang' => $language]),
                     rest_url("meiliscout/v1/listings/{$definition->id}/fragment")
                 );
 
@@ -118,6 +110,14 @@ final class ListingBench
 
             return $rows;
         });
+    }
+
+    /**
+     * @param  array<string, list<string>>  $values
+     */
+    private static function label(array $values): string
+    {
+        return implode(', ', array_map(fn (string $key, array $list): string => $key.'='.implode(',', $list), array_keys($values), $values));
     }
 
     /**

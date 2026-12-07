@@ -16,9 +16,9 @@ use Pollora\MeiliScout\Listings\Seo\Sitemap\SitemapEntries;
  */
 final class SeoRules
 {
-    public const VERSION = 1;
+    public const int VERSION = 1;
 
-    private const VERSION_OPTION = 'meiliscout_seo_rules_version';
+    private const string VERSION_OPTION = 'meiliscout_seo_rules_version';
 
     public static function table(): string
     {
@@ -109,6 +109,7 @@ final class SeoRules
         }
 
         // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Prepared above
+        // nosemgrep: pollora.sec-03.wpdb-unprepared-query -- the only value is bound by prepare() above, the table name is ours
         $rows = (array) $wpdb->get_results($sql.' ORDER BY listing, locale, specificity, rule_key', ARRAY_A);
 
         return array_map(self::fromRow(...), $rows);
@@ -155,7 +156,7 @@ final class SeoRules
         $id = $rule->id ?? $other;
 
         if ($id !== null && $other !== null && $other !== $id) {
-            throw new \RuntimeException(__('Another rule of this listing already has this language and these facets.', 'meiliscout'));
+            throw new DuplicateSeoRuleException(__('Another rule of this listing already has this language and these facets.', 'meiliscout'));
         }
 
         $saved = $id !== null
@@ -163,13 +164,13 @@ final class SeoRules
             : $wpdb->insert(self::table(), $data + ['created_at' => $now]);
 
         if ($saved === false) {
-            throw new \RuntimeException($wpdb->last_error ?: __('The rule could not be saved.', 'meiliscout'));
+            throw new SeoRuleNotSavedException($wpdb->last_error ?: __('The rule could not be saved.', 'meiliscout'));
         }
 
         // A rule of two facets names views of the sitemap
         SitemapEntries::forget();
 
-        return self::get($id ?? (int) $wpdb->insert_id) ?? throw new \RuntimeException(__('The rule could not be saved.', 'meiliscout'));
+        return self::get($id ?? (int) $wpdb->insert_id) ?? throw new SeoRuleNotSavedException(__('The rule could not be saved.', 'meiliscout'));
     }
 
     public static function delete(int $id): bool

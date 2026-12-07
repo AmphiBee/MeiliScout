@@ -21,12 +21,12 @@ final class PostDates
     /**
      * Date columns a document has a timestamp of.
      */
-    public const COLUMNS = ['post_date', 'post_date_gmt', 'post_modified', 'post_modified_gmt'];
+    public const array COLUMNS = ['post_date', 'post_date_gmt', 'post_modified', 'post_modified_gmt'];
 
     /**
      * Date columns a document has the parts of.
      */
-    public const PART_COLUMNS = ['post_date', 'post_modified'];
+    public const array PART_COLUMNS = ['post_date', 'post_modified'];
 
     /**
      * A 'Y-m-d H:i:s' string as a timestamp, read as UTC; null for no date.
@@ -52,7 +52,7 @@ final class PostDates
     {
         $date = self::parse($datetime);
 
-        if ($date === null) {
+        if (! $date instanceof DateTimeImmutable) {
             return null;
         }
 

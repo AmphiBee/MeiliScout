@@ -6,6 +6,7 @@ namespace Pollora\MeiliScout\Tests\Unit\Config\Portability;
 
 use Pollora\MeiliScout\Config\Portability\ImportException;
 use Pollora\MeiliScout\Config\Portability\SecretGuard;
+use Pollora\MeiliScout\Config\Portability\Section;
 use Pollora\MeiliScout\Config\Portability\SectionPlan;
 use Pollora\MeiliScout\Config\Portability\Transfer;
 use Pollora\MeiliScout\Config\Settings;
@@ -297,13 +298,38 @@ test('the guard knows what a secret is called', function () {
 });
 
 test('an export that would carry a secret is stopped', function () {
-    add_filter_for_test('meiliscout/config_sections', [new class implements \Pollora\MeiliScout\Config\Portability\Section {
-        public function key(): string { return 'leaky'; }
-        public function label(): string { return 'Leaky'; }
-        public function summary(): string { return ''; }
-        public function unavailable(): ?string { return null; }
-        public function export(bool $includeEnvironment): array { return ['api_token' => 'secret']; }
-        public function plan(array $data, array $options = []): SectionPlan { return new SectionPlan('leaky'); }
+    add_filter_for_test('meiliscout/config_sections', [new class implements Section
+    {
+        public function key(): string
+        {
+            return 'leaky';
+        }
+
+        public function label(): string
+        {
+            return 'Leaky';
+        }
+
+        public function summary(): string
+        {
+            return '';
+        }
+
+        public function unavailable(): ?string
+        {
+            return null;
+        }
+
+        public function export(bool $includeEnvironment): array
+        {
+            return ['api_token' => 'secret'];
+        }
+
+        public function plan(array $data, array $options = []): SectionPlan
+        {
+            return new SectionPlan('leaky');
+        }
+
         public function apply(SectionPlan $plan): void {}
     }]);
 

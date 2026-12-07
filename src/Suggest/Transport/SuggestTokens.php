@@ -6,8 +6,8 @@ namespace Pollora\MeiliScout\Suggest\Transport;
 
 use Pollora\MeiliScout\Config\Config;
 use Pollora\MeiliScout\Listings\Language\Languages;
-use Pollora\MeiliScout\Listings\Transport\TenantTokens;
 use Pollora\MeiliScout\Listings\Query\ArrayQuery;
+use Pollora\MeiliScout\Listings\Transport\TenantTokens;
 use Pollora\MeiliScout\Query\MeiliQueryBuilder;
 use Pollora\MeiliScout\Services\ClientFactory;
 use Pollora\MeiliScout\Services\IndexNames;
@@ -50,8 +50,8 @@ final class SuggestTokens
         try {
             $value = ClientFactory::build((string) Config::get('meili_host'), $key['key'])
                 ->generateTenantToken($key['uid'], self::rules($definition), ['apiKey' => $key['key'], 'expiresAt' => new \DateTimeImmutable('@'.$exp)]);
-        } catch (\Throwable $e) {
-            error_log('MeiliScout: could not sign a suggest token: '.$e->getMessage());
+        } catch (\Throwable $throwable) {
+            error_log('MeiliScout: could not sign a suggest token: '.$throwable->getMessage());
 
             return null;
         }

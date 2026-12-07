@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Query;
 
+use function apply_filters;
+
 use Pollora\MeiliScout\Config\Settings;
 use WP_Query;
-
-use function apply_filters;
 
 /**
  * Which queries Meilisearch serves without asking: the site's search, archives, REST searches, admin lists.
@@ -18,12 +18,12 @@ use function apply_filters;
  */
 final class AutoIntegration
 {
-    public const SETTING = 'query_integration';
+    public const string SETTING = 'query_integration';
 
     /**
      * What can be turned on, all off by default.
      */
-    public const DEFAULTS = ['search' => false, 'archives' => false, 'rest_search' => false, 'admin' => false];
+    public const array DEFAULTS = ['search' => false, 'archives' => false, 'rest_search' => false, 'admin' => false];
 
     /**
      * @return array{search: bool, archives: bool, rest_search: bool, admin: bool}

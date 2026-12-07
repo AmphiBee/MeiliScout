@@ -20,31 +20,36 @@ final class SearchFallbacks
     /**
      * Meilisearch answered with an error.
      */
-    public const ERROR = 'engine_error';
+    public const string ERROR = 'engine_error';
 
     /**
      * Meilisearch could not be reached.
      */
-    public const UNREACHABLE = 'unreachable';
+    public const string UNREACHABLE = 'unreachable';
 
     /**
      * A hybrid search searched by keywords alone, its embedder failing: Meilisearch, not MySQL, served it.
      */
-    public const HYBRID_FALLBACK = 'hybrid_fallback';
+    public const string HYBRID_FALLBACK = 'hybrid_fallback';
 
     /**
      * Prefix of the reasons for a meta key that is not indexed.
      */
-    public const UNINDEXED_META = 'unindexed_meta';
+    public const string UNINDEXED_META = 'unindexed_meta';
 
     /**
      * Reasons kept per hour: a site with many distinct ones keeps the most frequent.
      */
-    private const REASONS_KEPT = 50;
+    private const int REASONS_KEPT = 50;
 
-    private const OPTION = 'meiliscout/search_fallbacks';
+    private const string OPTION = 'meiliscout/search_fallbacks';
 
-    private const HOURS_KEPT = 24;
+    private const int HOURS_KEPT = 24;
+
+    /**
+     * Reasons recorded before they were detailed.
+     */
+    private const array LEGACY_REASONS = ['error' => self::ERROR, 'meta' => self::UNINDEXED_META];
 
     /**
      * Fallbacks of this request, by reason.
@@ -138,21 +143,16 @@ final class SearchFallbacks
         unset($reasons[self::HYBRID_FALLBACK]);
         arsort($reasons);
 
-        $sum = static fn (callable $matches) => array_sum(array_filter($reasons, $matches, ARRAY_FILTER_USE_KEY));
+        $sum = static fn (callable $matches): int => array_sum(array_filter($reasons, $matches, ARRAY_FILTER_USE_KEY));
 
         return [
             'total' => array_sum($reasons),
-            'error' => $sum(static fn (string $reason) => in_array($reason, [self::ERROR, self::UNREACHABLE, 'build_error'], true)),
-            'meta' => $sum(static fn (string $reason) => str_starts_with($reason, self::UNINDEXED_META)),
+            'error' => $sum(static fn (string $reason): bool => in_array($reason, [self::ERROR, self::UNREACHABLE, 'build_error'], true)),
+            'meta' => $sum(static fn (string $reason): bool => str_starts_with($reason, self::UNINDEXED_META)),
             'reasons' => $reasons,
             'hybrid' => $hybrid,
         ];
     }
-
-    /**
-     * Reasons recorded before they were detailed.
-     */
-    private const LEGACY_REASONS = ['error' => self::ERROR, 'meta' => self::UNINDEXED_META];
 
     /**
      * Forgets the fallbacks of this request not written yet. For tests.
@@ -175,7 +175,7 @@ final class SearchFallbacks
 
         $oldest = self::hour(time()) - (self::HOURS_KEPT - 1) * 3600;
 
-        return array_filter($buckets, static fn ($hour) => (int) $hour >= $oldest, ARRAY_FILTER_USE_KEY);
+        return array_filter($buckets, static fn ($hour): bool => (int) $hour >= $oldest, ARRAY_FILTER_USE_KEY);
     }
 
     private static function hour(int $timestamp): int

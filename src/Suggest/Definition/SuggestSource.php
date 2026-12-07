@@ -12,9 +12,9 @@ use Pollora\MeiliScout\Suggest\Template\SuggestTemplate;
  */
 final class SuggestSource
 {
-    public const POSTS = 'posts';
+    public const string POSTS = 'posts';
 
-    public const TERMS = 'terms';
+    public const string TERMS = 'terms';
 
     /**
      * @param  list<string>  $objects  Post types (posts) or taxonomies (terms)

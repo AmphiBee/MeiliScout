@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Query\Builders;
 
+use function apply_filters;
+
 use Pollora\MeiliScout\Config\SearchableAttributes;
 use Pollora\MeiliScout\Contracts\QueryInterface;
 use Pollora\MeiliScout\Query\UnsupportedQuery;
 use Pollora\MeiliScout\Services\IndexNames;
 use Pollora\MeiliScout\Services\IndexSettings;
-
-use function apply_filters;
 
 /**
  * Translates s, sentence and search_columns.
@@ -24,7 +24,7 @@ class SearchQueryBuilder implements QueryBuilderInterface
     /**
      * The columns WordPress searches, and the document attributes holding them.
      */
-    private const COLUMNS = [
+    private const array COLUMNS = [
         'post_title' => 'post_title',
         'post_excerpt' => 'post_excerpt',
         'post_content' => 'content_text',
@@ -79,7 +79,7 @@ class SearchQueryBuilder implements QueryBuilderInterface
             $columns = array_keys(self::COLUMNS);
         }
 
-        $attributes = array_map(static fn (string $column) => self::COLUMNS[$column], $columns);
+        $attributes = array_map(static fn (string $column): string => self::COLUMNS[$column], $columns);
         // As pushed to the index, which an indexable may have set otherwise than the admin
         $searchable = IndexSettings::searchable(IndexNames::active('posts')) ?? SearchableAttributes::forIndex();
 

@@ -4,6 +4,14 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Admin\Rest;
 
+use function esc_html;
+use function get_edit_post_link;
+use function get_object_taxonomies;
+use function get_post_type_object;
+use function get_taxonomy;
+use function get_terms;
+
+use Meilisearch\Client;
 use Pollora\MeiliScout\Config\Settings;
 use Pollora\MeiliScout\Diagnostics\QueryParity;
 use Pollora\MeiliScout\Diagnostics\TermQueryParity;
@@ -14,26 +22,19 @@ use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
 
-use function esc_html;
-use function get_edit_post_link;
-use function get_object_taxonomies;
-use function get_post_type_object;
-use function get_taxonomy;
-use function get_terms;
-
 /**
  * Searches the index searches read, as the site does, and shows what came back.
  */
 final class SearchPreviewController extends Controller
 {
-    private const LIMIT = 20;
+    private const int LIMIT = 20;
 
     /**
      * Highlight markers Meilisearch puts around matches, replaced by <mark> once the text is escaped.
      */
-    private const MARK_START = "\u{E000}";
+    private const string MARK_START = "\u{E000}";
 
-    private const MARK_END = "\u{E001}";
+    private const string MARK_END = "\u{E001}";
 
     public function registerRoutes(): void
     {
@@ -87,6 +88,83 @@ final class SearchPreviewController extends Controller
         ]);
     }
 
+    public function search(WP_REST_Request $request): WP_REST_Response|WP_Error
+    {
+        // The key the site searches with
+        $client = ClientFactory::getReadClient();
+
+        if (! $client instanceof Client) {
+            return $this->unreachable();
+        }
+
+        $query = sanitize_text_field((string) $request->get_param('q'));
+        $postTypes = $this->strings($request, 'post_types');
+        $terms = (array) $request->get_param('terms');
+        $taxonomies = $this->facetedTaxonomies();
+        $legacy = IndexNames::activeSchema() < 2;
+
+        // The filters, by the facet they come from
+        $filters = [];
+
+        if ($postTypes !== []) {
+            $filters['post_type'] = $this->in('post_type', $postTypes);
+        }
+
+        foreach ($terms as $taxonomy => $slugs) {
+            if (in_array($taxonomy, $taxonomies, true) && is_array($slugs) && $slugs !== []) {
+                $attribute = $legacy ? 'terms.slug' : "taxonomies.{$taxonomy}.slug";
+                $filters[$attribute] = $this->in($attribute, array_map(strval(...), $slugs));
+            }
+        }
+
+        $params = [
+            'filter' => $this->filter($filters),
+            'facets' => ['post_type', ...($legacy ? [] : array_map(static fn (string $taxonomy): string => "taxonomies.{$taxonomy}.slug", $taxonomies))],
+            'limit' => self::LIMIT,
+            'attributesToRetrieve' => ['ID', 'post_type', 'post_title', 'post_excerpt', 'content_text', 'terms', 'url'],
+            'attributesToHighlight' => ['post_title', 'post_excerpt', 'content_text'],
+            'attributesToCrop' => ['content_text:32'],
+            'highlightPreTag' => self::MARK_START,
+            'highlightPostTag' => self::MARK_END,
+        ];
+
+        $indexName = IndexNames::active('posts');
+
+        try {
+            $results = $client->index($indexName)->search($query, $params);
+        } catch (\Throwable $throwable) {
+            return new WP_Error('meiliscout_search_failed', $throwable->getMessage(), ['status' => 502]);
+        }
+
+        $facets = $results->getFacetDistribution();
+
+        // A facet in use counts its values without its own filter: the other choices stay listed
+        foreach (array_keys($filters) as $attribute) {
+            try {
+                $facets[$attribute] = $client->index($indexName)->search($query, [
+                    'filter' => $this->filter(array_diff_key($filters, [$attribute => true])),
+                    'facets' => [$attribute],
+                    'limit' => 0,
+                ])->getFacetDistribution()[$attribute] ?? [];
+            } catch (\Throwable) {
+                // The counts with the filter stay
+            }
+        }
+
+        return $this->respond([
+            'index' => $indexName,
+            'total' => $results->getEstimatedTotalHits() ?? $results->getTotalHits() ?? $results->getHitsCount(),
+            'processing_time_ms' => $results->getProcessingTimeMs(),
+            'hits' => array_map($this->hit(...), $results->getHits()),
+            'facets' => [
+                'post_type' => $this->typeFacet($facets['post_type'] ?? []),
+                'taxonomies' => $this->termFacets($taxonomies, $facets),
+            ],
+            // What the app shows under "Request sent to Meilisearch"
+            'request' => ['index' => $indexName, 'q' => $query, ...array_intersect_key($params, array_flip(['filter', 'facets', 'limit']))],
+        ]);
+    }
+
     /**
      * Runs get_terms() arguments on both engines; each side lists what get_terms() returned, by key.
      *
@@ -120,83 +198,6 @@ final class SearchPreviewController extends Controller
             'mysql' => ['found' => $result['mysql_found'] ?? null, 'posts' => $items($result['mysql_ids'] ?? [])],
             'meilisearch' => ['found' => $result['meili_found'] ?? null, 'posts' => $items($result['meili_ids'] ?? [])],
             'params' => $result['params'] ?? null,
-        ]);
-    }
-
-    public function search(WP_REST_Request $request): WP_REST_Response|WP_Error
-    {
-        // The key the site searches with
-        $client = ClientFactory::getReadClient();
-
-        if ($client === null) {
-            return $this->unreachable();
-        }
-
-        $query = sanitize_text_field((string) $request->get_param('q'));
-        $postTypes = $this->strings($request, 'post_types');
-        $terms = (array) $request->get_param('terms');
-        $taxonomies = $this->facetedTaxonomies();
-        $legacy = IndexNames::activeSchema() < 2;
-
-        // The filters, by the facet they come from
-        $filters = [];
-
-        if ($postTypes !== []) {
-            $filters['post_type'] = $this->in('post_type', $postTypes);
-        }
-
-        foreach ($terms as $taxonomy => $slugs) {
-            if (in_array($taxonomy, $taxonomies, true) && is_array($slugs) && $slugs !== []) {
-                $attribute = $legacy ? 'terms.slug' : "taxonomies.{$taxonomy}.slug";
-                $filters[$attribute] = $this->in($attribute, array_map('strval', $slugs));
-            }
-        }
-
-        $params = [
-            'filter' => $this->filter($filters),
-            'facets' => ['post_type', ...($legacy ? [] : array_map(static fn ($taxonomy) => "taxonomies.{$taxonomy}.slug", $taxonomies))],
-            'limit' => self::LIMIT,
-            'attributesToRetrieve' => ['ID', 'post_type', 'post_title', 'post_excerpt', 'content_text', 'terms', 'url'],
-            'attributesToHighlight' => ['post_title', 'post_excerpt', 'content_text'],
-            'attributesToCrop' => ['content_text:32'],
-            'highlightPreTag' => self::MARK_START,
-            'highlightPostTag' => self::MARK_END,
-        ];
-
-        $indexName = IndexNames::active('posts');
-
-        try {
-            $results = $client->index($indexName)->search($query, $params);
-        } catch (\Throwable $e) {
-            return new WP_Error('meiliscout_search_failed', $e->getMessage(), ['status' => 502]);
-        }
-
-        $facets = $results->getFacetDistribution();
-
-        // A facet in use counts its values without its own filter: the other choices stay listed
-        foreach (array_keys($filters) as $attribute) {
-            try {
-                $facets[$attribute] = $client->index($indexName)->search($query, [
-                    'filter' => $this->filter(array_diff_key($filters, [$attribute => true])),
-                    'facets' => [$attribute],
-                    'limit' => 0,
-                ])->getFacetDistribution()[$attribute] ?? [];
-            } catch (\Throwable) {
-                // The counts with the filter stay
-            }
-        }
-
-        return $this->respond([
-            'index' => $indexName,
-            'total' => $results->getEstimatedTotalHits() ?? $results->getTotalHits() ?? $results->getHitsCount(),
-            'processing_time_ms' => $results->getProcessingTimeMs(),
-            'hits' => array_map(fn (array $hit) => $this->hit($hit), $results->getHits()),
-            'facets' => [
-                'post_type' => $this->typeFacet($facets['post_type'] ?? []),
-                'taxonomies' => $this->termFacets($taxonomies, $facets),
-            ],
-            // What the app shows under "Request sent to Meilisearch"
-            'request' => ['index' => $indexName, 'q' => $query, ...array_intersect_key($params, array_flip(['filter', 'facets', 'limit']))],
         ]);
     }
 
@@ -239,8 +240,8 @@ final class SearchPreviewController extends Controller
             'title' => $this->marked((string) ($formatted['post_title'] ?? $hit['post_title'] ?? '')),
             'excerpt' => $this->marked($excerpt),
             'terms' => array_values(array_unique(array_map(
-                static fn ($term) => (string) ($term['name'] ?? ''),
-                array_filter((array) ($hit['terms'] ?? []), 'is_array')
+                static fn (array $term): string => (string) ($term['name'] ?? ''),
+                array_filter((array) ($hit['terms'] ?? []), is_array(...))
             ))),
             'url' => (string) ($hit['url'] ?? ''),
             'edit_url' => (string) get_edit_post_link((int) ($hit['ID'] ?? 0), 'raw'),
@@ -262,7 +263,7 @@ final class SearchPreviewController extends Controller
     private function typeFacet(array $counts): array
     {
         return array_map(
-            fn (string $type, int $count) => ['value' => $type, 'label' => $this->typeLabel($type), 'count' => $count],
+            fn (string $type, int $count): array => ['value' => $type, 'label' => $this->typeLabel($type), 'count' => $count],
             array_keys($counts),
             array_values($counts)
         );
@@ -297,8 +298,8 @@ final class SearchPreviewController extends Controller
                 'taxonomy' => $taxonomy,
                 'label' => (string) (get_taxonomy($taxonomy)->labels->name ?? $taxonomy),
                 'values' => array_map(
-                    static fn (string $slug, int $count) => ['value' => $slug, 'label' => $names[$slug] ?? $slug, 'count' => $count],
-                    array_map('strval', array_keys($counts)),
+                    static fn (string $slug, int $count): array => ['value' => $slug, 'label' => $names[$slug] ?? $slug, 'count' => $count],
+                    array_map(strval(...), array_keys($counts)),
                     array_values($counts)
                 ),
             ];
@@ -327,7 +328,7 @@ final class SearchPreviewController extends Controller
      */
     private function in(string $attribute, array $values): string
     {
-        $quoted = array_map(static fn (string $value) => "'".addslashes($value)."'", $values);
+        $quoted = array_map(static fn (string $value): string => "'".addslashes($value)."'", $values);
 
         return sprintf('%s IN [%s]', $attribute, implode(', ', $quoted));
     }

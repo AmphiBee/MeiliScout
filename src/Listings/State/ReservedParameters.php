@@ -13,7 +13,7 @@ final class ReservedParameters
     /**
      * Read by WordPress, WooCommerce, or stripped by page caches (Varnish, CDNs).
      */
-    private const NAMES = [
+    private const array NAMES = [
         // WordPress, besides its public query vars
         'p', 'page', 'paged', 'page_id', 'preview', 'preview_id', 'preview_nonce', 'replytocom', 'rest_route', 'customize_changeset_uuid', 'doing_wp_cron', '_wpnonce', 'lang',
         // WooCommerce

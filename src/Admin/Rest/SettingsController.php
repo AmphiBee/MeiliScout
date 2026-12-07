@@ -28,13 +28,13 @@ use WP_REST_Response;
  */
 final class SettingsController extends Controller
 {
-    private const HOST = 'meili_host';
+    private const string HOST = 'meili_host';
 
-    private const ADMIN_KEY = 'meili_key';
+    private const string ADMIN_KEY = 'meili_key';
 
-    private const SEARCH_KEY = 'meili_search_key';
+    private const string SEARCH_KEY = 'meili_search_key';
 
-    private const PREFIX = 'meili_index_prefix';
+    private const string PREFIX = 'meili_index_prefix';
 
     public function registerRoutes(): void
     {
@@ -165,8 +165,8 @@ final class SettingsController extends Controller
             $client->getIndexes((new IndexesQuery)->setLimit(1));
             $result['admin_key'] = true;
             $result['ok'] = true;
-        } catch (\Throwable $e) {
-            $result['error'] = $e->getMessage();
+        } catch (\Throwable $throwable) {
+            $result['error'] = $throwable->getMessage();
 
             return $this->respond($result);
         }

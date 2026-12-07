@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Listings\Seo\Adapters;
 
+use Pollora\MeiliScout\Listings\Seo\SeoView;
+
 /**
  * WordPress alone: wp_robots, the canonical of a singular page
  * (get_canonical_url), and what it does not print (an archive's canonical,
@@ -52,7 +54,7 @@ final class CoreAdapter extends Adapter
     {
         $view = $this->view();
 
-        return $view === null ? $canonical : (string) $view->canonical;
+        return $view instanceof SeoView ? (string) $view->canonical : $canonical;
     }
 
     public function title(string $title): string
@@ -63,7 +65,7 @@ final class CoreAdapter extends Adapter
     public function head(): void
     {
         $view = $this->view();
-        if ($view === null) {
+        if (! $view instanceof SeoView) {
             return;
         }
 

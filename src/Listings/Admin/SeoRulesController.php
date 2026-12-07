@@ -28,7 +28,7 @@ final class SeoRulesController extends Controller
     /**
      * Terms offered per facet; more are found by search.
      */
-    private const TERMS = 200;
+    private const int TERMS = 200;
 
     public function registerRoutes(): void
     {
@@ -119,8 +119,8 @@ final class SeoRulesController extends Controller
 
         try {
             return $this->respond(SeoRulesService::preview($url));
-        } catch (\InvalidArgumentException $e) {
-            return new WP_Error('meiliscout_seo_preview', $e->getMessage(), ['status' => 400]);
+        } catch (\InvalidArgumentException $invalidArgumentException) {
+            return new WP_Error('meiliscout_seo_preview', $invalidArgumentException->getMessage(), ['status' => 400]);
         }
     }
 
@@ -147,7 +147,7 @@ final class SeoRulesController extends Controller
                     'key' => $facet->key,
                     'label' => $facet->label,
                     'taxonomy' => $facet->name,
-                    'terms' => is_array($terms) ? array_map(fn (\WP_Term $term) => ['id' => $term->term_id, 'name' => $term->name, 'slug' => $term->slug, 'parent' => $term->parent], array_values($terms)) : [],
+                    'terms' => is_array($terms) ? array_map(fn (\WP_Term $term): array => ['id' => $term->term_id, 'name' => $term->name, 'slug' => $term->slug, 'parent' => $term->parent], array_values($terms)) : [],
                 ];
             }
 

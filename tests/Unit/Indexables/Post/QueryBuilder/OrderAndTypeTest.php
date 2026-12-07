@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Pollora\MeiliScout\Tests\Unit\Indexables\Post\QueryBuilder;
 
 use Pollora\MeiliScout\Query\MeiliQueryBuilder;

@@ -1,8 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Pollora\MeiliScout\Tests\Unit\Indexables\Post\QueryBuilder;
 
 use Pollora\MeiliScout\Query\MeiliQueryBuilder;
+use Pollora\MeiliScout\Query\UnsupportedQuery;
 
 beforeEach(function () {
     $GLOBALS['wp_options'] = [];
@@ -63,5 +66,5 @@ test('a column the index does not search sends the query to MySQL', function () 
     update_option('meiliscout/searchable_attributes', ['post_title']);
 
     expect(fn () => (new MeiliQueryBuilder)->build(new MockWPQuery(['s' => 'x', 'search_columns' => ['post_excerpt']])))
-        ->toThrow(\Pollora\MeiliScout\Query\UnsupportedQuery::class, 'unsupported_arg:search_columns');
+        ->toThrow(UnsupportedQuery::class, 'unsupported_arg:search_columns');
 });

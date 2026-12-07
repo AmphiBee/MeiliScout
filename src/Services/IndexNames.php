@@ -4,14 +4,15 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Services;
 
-use Pollora\MeiliScout\Config\Config;
-
 use function apply_filters;
 use function delete_option;
 use function get_current_blog_id;
 use function get_option;
 use function home_url;
 use function is_multisite;
+
+use Pollora\MeiliScout\Config\Config;
+
 use function update_option;
 
 /**
@@ -48,28 +49,28 @@ final class IndexNames
      * Versions were shared by every index up to 3: an index moves to the next
      * one on its own, and only its own indexation is needed.
      */
-    public const SCHEMA_VERSIONS = ['posts' => 6, 'taxonomies' => 4];
+    public const array SCHEMA_VERSIONS = ['posts' => 6, 'taxonomies' => 4];
 
     /**
      * The indexes of the plugin, by base name.
      */
-    public const BASES = ['posts', 'taxonomies'];
+    public const array BASES = ['posts', 'taxonomies'];
 
     /**
      * Appended to an index's name while a full indexation rebuilds it aside.
      */
-    public const REBUILD_SUFFIX = '__rebuild';
+    public const string REBUILD_SUFFIX = '__rebuild';
 
-    private const ACTIVE_OPTION = 'meiliscout/active_indexes';
+    private const string ACTIVE_OPTION = 'meiliscout/active_indexes';
 
-    private const SCHEMA_OPTION = 'meiliscout/schema_version';
+    private const string SCHEMA_OPTION = 'meiliscout/schema_version';
 
-    private const LEGACY_OPTION = 'meiliscout/legacy_indexes';
+    private const string LEGACY_OPTION = 'meiliscout/legacy_indexes';
 
     /**
      * Option written by every full indexation since 1.0: a site that has it was indexed.
      */
-    private const INDEXED_OPTION = 'meiliscout/last_indexing_structure';
+    private const string INDEXED_OPTION = 'meiliscout/last_indexing_structure';
 
     /**
      * Indexes temporarily written under another name, while they are rebuilt.
@@ -178,7 +179,7 @@ final class IndexNames
     {
         return array_values(array_filter(
             self::BASES,
-            static fn (string $base) => self::activeSchema($base) < self::schemaVersion($base) || self::active($base) !== self::name($base)
+            static fn (string $base): bool => self::activeSchema($base) < self::schemaVersion($base) || self::active($base) !== self::name($base)
         ));
     }
 

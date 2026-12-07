@@ -62,12 +62,13 @@ final class TermQuerySupport
     private static function unindexedTaxonomy(WP_Term_Query $query): ?string
     {
         $queryable = self::queryableTaxonomies();
-        $taxonomies = array_values(array_map('strval', (array) ($query->query_vars['taxonomy'] ?? [])));
+        $taxonomies = array_values(array_map(strval(...), (array) ($query->query_vars['taxonomy'] ?? [])));
 
         if ($taxonomies === []) {
             global $wpdb;
 
-            $taxonomies = array_map('strval', (array) $wpdb->get_col("SELECT DISTINCT taxonomy FROM {$wpdb->term_taxonomy}"));
+            // nosemgrep: pollora.sec-03.wpdb-unprepared-query -- constant SQL, only $wpdb table names are interpolated
+            $taxonomies = array_map(strval(...), (array) $wpdb->get_col("SELECT DISTINCT taxonomy FROM {$wpdb->term_taxonomy}"));
         }
 
         foreach ($taxonomies as $taxonomy) {

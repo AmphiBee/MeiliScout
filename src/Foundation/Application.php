@@ -8,7 +8,6 @@ use Pollora\MeiliScout\Documents\DocumentsServiceProvider;
 use Pollora\MeiliScout\Embedders\EmbeddersServiceProvider;
 use Pollora\MeiliScout\Fields\FieldsServiceProvider;
 use Pollora\MeiliScout\Listings\ListingsServiceProvider;
-use Pollora\MeiliScout\Suggest\SuggestServiceProvider;
 use Pollora\MeiliScout\Providers\Admin\AdminServiceProvider;
 use Pollora\MeiliScout\Providers\Admin\IndexationServiceProvider;
 use Pollora\MeiliScout\Providers\Admin\MigrationServiceProvider;
@@ -16,6 +15,7 @@ use Pollora\MeiliScout\Providers\CommandServiceProvider;
 use Pollora\MeiliScout\Providers\MeiliScoutServiceProvider;
 use Pollora\MeiliScout\Providers\QueryServiceProvider;
 use Pollora\MeiliScout\Providers\SingleIndexingServiceProvider;
+use Pollora\MeiliScout\Suggest\SuggestServiceProvider;
 
 /**
  * Main application class responsible for bootstrapping the MeiliScout plugin.
@@ -57,10 +57,8 @@ class Application
 
     /**
      * Boots the application by registering all service providers.
-     *
-     * @return void
      */
-    public function boot()
+    public function boot(): void
     {
         foreach ($this->providers as $provider) {
             (new $provider($this->container))->register();

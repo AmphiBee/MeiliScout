@@ -15,11 +15,11 @@ use Pollora\MeiliScout\Suggest\Transport\SuggestTokens;
  */
 final class Suggest
 {
-    public const MODULE = '@meiliscout/suggest';
+    public const string MODULE = '@meiliscout/suggest';
 
-    public const STYLE = 'meiliscout-suggest';
+    public const string STYLE = 'meiliscout-suggest';
 
-    public const NAMESPACE = 'meiliscout/suggest';
+    public const string NAMESPACE = 'meiliscout/suggest';
 
     public static function boot(): void
     {
