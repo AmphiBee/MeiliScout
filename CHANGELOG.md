@@ -1,13 +1,20 @@
 # Changelog
 
-## [2.7.1](https://github.com/AmphiBee/MeiliScout/releases/tag/2.7.1) - 2026-12-07
+## [2.8.0](https://github.com/Pollora/MeiliScout/releases/tag/2.8.0) - 2026-12-07
+
+### MeiliScout moves to Pollora
+
+- The repository is now [Pollora/MeiliScout](https://github.com/Pollora/MeiliScout) and the Composer package `pollora/meiliscout`, which replaces `amphibee/meiliscout`. Nothing else changes: plugin folder, namespace, settings, hooks and indexes are the same. Require `pollora/meiliscout:^2.8`; see [Installation](README.md#installation).
+- A `LICENSE` file (MIT).
+
+## [2.7.1](https://github.com/Pollora/MeiliScout/releases/tag/2.7.1) - 2026-12-07
 
 ### Security
 
 - The release zip ships `symfony/http-client` 7.4.25 instead of 7.4.20, which had published security advisories. A site that installs the plugin with Composer chooses its own version: run `composer update symfony/http-client` there.
 - Development dependencies updated for their advisories (Twig 3.31.1, `@wordpress/scripts` 37.3.0 and the npm lock). No high or critical npm advisory is left; the built assets are unchanged.
 
-## [2.7.0](https://github.com/AmphiBee/MeiliScout/releases/tag/2.7.0) - 2026-12-07
+## [2.7.0](https://github.com/Pollora/MeiliScout/releases/tag/2.7.0) - 2026-12-07
 
 ### Embedders and hybrid search
 
@@ -29,7 +36,7 @@
 - The activity log names these writes: "Documents written · index (n)", "Documents deleted · index: filter".
 - `IndexNames::active()` reads another plugin's index under its prefixed name on a site indexed before 2.0 too: it used to return the unprefixed base name, where full indexations never write.
 
-## [2.6.1](https://github.com/AmphiBee/MeiliScout/releases/tag/2.6.1) - 2026-11-05
+## [2.6.1](https://github.com/Pollora/MeiliScout/releases/tag/2.6.1) - 2026-11-05
 
 ### Indexing
 
@@ -39,7 +46,7 @@
 
 - Build tooling updated (#78, #79, #81, #82): `@wordpress/scripts` 37.0.0 (`uuid` no longer needed), `@babel/core` 7.29.7, `markdown-it` 14.3.3, `fast-uri` 3.1.9. The built admin files are unchanged.
 
-## [2.6.0](https://github.com/AmphiBee/MeiliScout/releases/tag/2.6.0) - 2026-10-20
+## [2.6.0](https://github.com/Pollora/MeiliScout/releases/tag/2.6.0) - 2026-10-20
 
 ### Search weights
 
@@ -54,13 +61,13 @@
 - A listing facet on a named field is labelled with the field's short name when the definition gives no `label` (it was the facet's key).
 - Declare names yourself with `meiliscout_register_meta_field()` or the `meiliscout/meta_fields` filter; support another plugin with a `FieldProvider` (`meiliscout/meta_field_providers`). See [docs/FIELDS.md](docs/FIELDS.md). ACF repeaters and flexible content are not offered yet.
 
-## [2.5.1](https://github.com/AmphiBee/MeiliScout/releases/tag/2.5.1) - 2026-10-19
+## [2.5.1](https://github.com/Pollora/MeiliScout/releases/tag/2.5.1) - 2026-10-19
 
 ### Indexing
 
 - A reindex asked from a `shutdown` callback, once the request's indexing queue already ran, is sent at the end of that `shutdown` instead of being lost. `meiliscout/reindex_post` fired after WooCommerce syncs a variable product (`shutdown`, priority 10), as MeiliFacets does when a variation changes, reaches the index again. A save made during the request is still sent first, at priority 0.
 
-## [2.5.0](https://github.com/AmphiBee/MeiliScout/releases/tag/2.5.0) - 2026-10-15
+## [2.5.0](https://github.com/Pollora/MeiliScout/releases/tag/2.5.0) - 2026-10-15
 
 **Run a full indexation after updating**: the posts index moves to format 6 (featured images). Until then everything works, without images in suggestions.
 
@@ -72,14 +79,14 @@
 
 - **Featured image in the posts index** (`thumbnail`: `url`, `width`, `height`, `alt`, or null): the `thumbnail` size by default, changed with `meiliscout/post/thumbnail_size`, or replaced per post with `meiliscout/post/thumbnail`. It is a public field, so browsers' cards can show it. Posts index **schema 6**: additive, queries keep reading a schema 5 index, but a full indexation is needed to fill the field (`wp meiliscout status` says so).
 
-## [2.4.0](https://github.com/AmphiBee/MeiliScout/releases/tag/2.4.0) - 2026-10-15
+## [2.4.0](https://github.com/Pollora/MeiliScout/releases/tag/2.4.0) - 2026-10-15
 
 ### Admin
 
 - **Setup assistant:** a full-screen, animated walk through the main settings, for a site that is not connected yet (it opens by itself until finished or dismissed; *Setup assistant* in the header opens it again). Seven steps: the checks of the site, the connection to Meilisearch (tested as you type, values set by the environment shown locked), what to index (post types, taxonomies, the most used custom fields, at most eight), when changes are sent and which queries Meilisearch serves, the front listings, the first indexation with its progress, and a summary. Each step saves as it is left. `GET`/`POST /meiliscout/v1/setup` hold its state.
 - French typography: the French translations use non-breaking spaces before `: ; ! ?` and `%`, inside « », and between a number and its unit.
 
-## [2.3.0](https://github.com/AmphiBee/MeiliScout/releases/tag/2.3.0) - 2026-10-14
+## [2.3.0](https://github.com/Pollora/MeiliScout/releases/tag/2.3.0) - 2026-10-14
 
 ### Configuration
 
@@ -90,7 +97,7 @@
 - **Guides with screenshots:** [docs/LISTINGS_GUIDE.md](docs/LISTINGS_GUIDE.md) builds a listing step by step, in the block editor and in code (PHP, parts, Blade, Twig, cards); [docs/CONFIGURATION.md](docs/CONFIGURATION.md) goes from the connection to the first indexation, the queries served and the listings' settings, screen by screen. A new README, with a banner.
 - The build tooling's lock file is updated (`npm audit fix`, no change to the built files).
 
-## [2.2.0](https://github.com/AmphiBee/MeiliScout/releases/tag/2.2.0) - 2026-10-14
+## [2.2.0](https://github.com/Pollora/MeiliScout/releases/tag/2.2.0) - 2026-10-14
 
 ### Front listings
 
@@ -108,7 +115,7 @@
 - **Filters panel on small screens:** below 782 px a listing's search and facets go behind a *Filters (n)* button and open as a sheet, with *See N results* at its foot (the live count of `apply: button`, or closing the sheet when instant). Wider, nothing changes; without JavaScript the filters stay on the page. Listings placed part by part and the editor's blocks keep their filters in the page.
 - **UI kit, finishing touches:** fields sized in `rem` (they followed a large theme font), a sort as wide as its longest choice, a magnifier in the search field, lighter active-filter chips on one line with the reset link, framed cards, the block's core pagination dressed like the kit's. A listing takes the theme's wide size instead of the reading column (`--meiliscout-max-width` to change it). The block's template groups the total and the sort on one line; listings already placed keep their blocks.
 
-## [2.1.0](https://github.com/AmphiBee/MeiliScout/releases/tag/2.1.0) - 2026-10-12
+## [2.1.0](https://github.com/Pollora/MeiliScout/releases/tag/2.1.0) - 2026-10-12
 
 ### Front listings
 
@@ -144,7 +151,7 @@
 - The posts documents change (schema 5): until a full indexation rebuilds the posts index, queries list the descendants as before, and listings are served without counts.
 - The front listings module stays off until it is turned on (Settings › Listings). Turned on, the posts index returns public fields only and counts 1,000 values per facet: a settings update of the index, no re-indexation. See [docs/LISTINGS.md](docs/LISTINGS.md).
 
-## [2.0.0](https://github.com/AmphiBee/MeiliScout/releases/tag/2.0.0) - 2026-10-08
+## [2.0.0](https://github.com/Pollora/MeiliScout/releases/tag/2.0.0) - 2026-10-08
 
 ### Admin
 

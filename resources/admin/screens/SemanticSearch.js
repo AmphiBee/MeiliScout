@@ -5,7 +5,7 @@ import { Pill, Skeleton, useResource } from '../components';
 import { agoIso, number } from '../format';
 
 const DOCS_URL =
-	'https://github.com/AmphiBee/MeiliScout/blob/main/docs/EMBEDDERS.md';
+	'https://github.com/Pollora/MeiliScout/blob/main/docs/EMBEDDERS.md';
 
 const INDEX_LABELS = {
 	posts: __( 'Content', 'meiliscout' ),

@@ -128,7 +128,7 @@ class AdminServiceProvider extends ServiceProvider
         wp_add_inline_script(self::HANDLE, 'window.meiliscoutAdmin = '.wp_json_encode([
             'version' => MEILISCOUT_VERSION,
             'pageUrl' => admin_url('admin.php?page='.self::PAGE),
-            'docsUrl' => 'https://github.com/AmphiBee/MeiliScout#readme',
+            'docsUrl' => 'https://github.com/Pollora/MeiliScout#readme',
             // The Listings and SEO rules screens show while the listings module runs
             'listings' => ListingsServiceProvider::unavailable() === null,
             // The Suggestions screen shows once a search field with suggestions is declared

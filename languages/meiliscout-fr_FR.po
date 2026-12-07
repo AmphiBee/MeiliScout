@@ -26,8 +26,8 @@ msgstr "Intégration de Meilisearch à WordPress, modulaire"
 
 #. Author of the plugin
 #: plugin.php
-msgid "AmphiBee"
-msgstr "AmphiBee"
+msgid "Pollora"
+msgstr "Pollora"
 
 #: plugin.php:32
 msgid "MeiliScout cannot start: its dependencies are missing. Install the release zip, or run composer install."

@@ -1,12 +1,14 @@
 {
-    "name": "amphibee/meiliscout",
-    "description": "Intégration de Meilisearch dans WordPress avec une approche modulaire et expressive.",
+    "name": "pollora/meiliscout",
+    "description": "Meilisearch for WordPress: indexing, WP_Query and get_terms() answered as MySQL would, filterable listings and search suggestions.",
+    "keywords": ["wordpress", "meilisearch", "search", "facets", "pollora"],
+    "homepage": "https://github.com/Pollora/MeiliScout",
     "type": "wordpress-plugin",
     "license": "MIT",
     "authors": [
         {
             "name": "AmphiBee",
-            "email": "contact@amphibee.fr"
+            "homepage": "https://amphibee.fr"
         }
     ],
     "require": {
@@ -16,6 +18,13 @@
         "symfony/polyfill-mbstring": "^1.31",
         "symfony/http-client": "^6.4 || ^7.3 || ^8.0",
         "nyholm/psr7": "^1.8"
+    },
+    "replace": {
+        "amphibee/meiliscout": "self.version"
+    },
+    "support": {
+        "issues": "https://github.com/Pollora/MeiliScout/issues",
+        "source": "https://github.com/Pollora/MeiliScout"
     },
     "autoload": {
         "psr-4": {
