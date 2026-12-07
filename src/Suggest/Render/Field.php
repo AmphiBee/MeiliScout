@@ -30,6 +30,21 @@ final class Field
     private static int $printed = 0;
 
     /**
+     * What the field's results page was asked for: WordPress's search, or the
+     * field's own parameter (`search_param`).
+     */
+    private static function currentSearch(SuggestDefinition $definition): string
+    {
+        if ($definition->searchParam === 's') {
+            return (string) get_search_query(false);
+        }
+
+        $value = $_GET[$definition->searchParam] ?? ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- A search shown back, escaped when printed
+
+        return is_string($value) ? sanitize_text_field(wp_unslash($value)) : '';
+    }
+
+    /**
      * @param  array<string, mixed>  $token  Its tenant token and the public host: {value, exp, host}
      * @param  array<string, mixed>  $args  placeholder, label, value, class
      */
@@ -39,7 +54,7 @@ final class Field
         $templates = Templates::forDefinition($definition);
         $plan = Plan::forDefinition($definition, $templates);
         $action = $definition->resultsUrl ?? home_url('/');
-        $value = array_key_exists('value', $args) ? (string) $args['value'] : (string) get_search_query(false);
+        $value = array_key_exists('value', $args) ? (string) $args['value'] : self::currentSearch($definition);
         $label = (string) ($args['label'] ?? __('Search', 'meiliscout'));
         $placeholder = (string) ($args['placeholder'] ?? __('Search…', 'meiliscout'));
         $class = trim('meiliscout-suggest '.($args['class'] ?? ''));

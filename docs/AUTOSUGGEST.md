@@ -91,7 +91,7 @@ meiliscout_suggest('site', ['placeholder' => 'Search the site…']);   // prints
 $html = meiliscout_get_suggest('site');                              // returns
 ```
 
-Arguments: `placeholder`, `label` (the field's accessible name), `value` (the first value, the current search by default) and `class`. A shortcode or a block is up to the theme for now.
+Arguments: `placeholder`, `label` (the field's accessible name), `value` (the first value, by default the current search: `s`, or the field's `search_param` in the address) and `class`. A shortcode or a block is up to the theme for now.
 
 The field is a **real search form**: `GET` to `results_url` (the site's search page by default) with the query in `search_param`, so it works without JavaScript, and a visitor who presses Enter without choosing a suggestion gets the results page. With JavaScript it becomes a combobox (ARIA 1.2): the focus stays in the input, the arrows walk the suggestions (`aria-activedescendant`), Enter follows the active one, Escape closes, and a polite live region announces the count.
 
