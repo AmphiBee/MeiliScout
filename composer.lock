@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "3405e7d04d2bf51c9110bd0ebe58374d",
+    "content-hash": "9111901cee06376b8fbab1108006c41c",
     "packages": [
         {
             "name": "meilisearch/meilisearch-php",
@@ -1894,7 +1894,7 @@
         },
         {
             "name": "illuminate/contracts",
-            "version": "v12.69.3",
+            "version": "v12.75.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/illuminate/contracts.git",
