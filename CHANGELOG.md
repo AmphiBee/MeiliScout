@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.7.1](https://github.com/AmphiBee/MeiliScout/releases/tag/2.7.1) - 2026-12-07
+
+### Security
+
+- The release zip ships `symfony/http-client` 7.4.25 instead of 7.4.20, which had published security advisories. A site that installs the plugin with Composer chooses its own version: run `composer update symfony/http-client` there.
+- Development dependencies updated for their advisories (Twig 3.31.1, `@wordpress/scripts` 37.3.0 and the npm lock). No high or critical npm advisory is left; the built assets are unchanged.
+
 ## [2.7.0](https://github.com/AmphiBee/MeiliScout/releases/tag/2.7.0) - 2026-12-07
 
 ### Embedders and hybrid search
