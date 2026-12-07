@@ -24,7 +24,7 @@ if (! function_exists('meiliscout_get_suggest')) {
      * The HTML of a search field with suggestions declared with
      * meiliscout_register_suggest().
      *
-     * @param  array<string, mixed>  $args  placeholder, label, value, class
+     * @param  array<string, mixed>  $args  placeholder, label, value, class, submit_text
      */
     function meiliscout_get_suggest(string $id, array $args = []): string
     {

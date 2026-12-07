@@ -29,23 +29,23 @@ msgstr "Intégration de Meilisearch à WordPress, modulaire"
 msgid "Pollora"
 msgstr "Pollora"
 
-#: plugin.php:32
+#: plugin.php:39
 msgid "MeiliScout cannot start: its dependencies are missing. Install the release zip, or run composer install."
 msgstr "MeiliScout ne peut pas démarrer : ses dépendances manquent. Installez le zip de la version publiée, ou lancez composer install."
 
-#: src/Admin/Rest/Controller.php:63
+#: src/Admin/Rest/Controller.php:65
 msgid "Meilisearch cannot be reached: check the connection settings."
 msgstr "Meilisearch est injoignable : vérifiez les réglages de connexion."
 
-#: src/Admin/Rest/IndexationController.php:89
+#: src/Admin/Rest/IndexationController.php:92
 msgid "An indexation is already running."
 msgstr "Une indexation est déjà en cours."
 
-#: src/Admin/Rest/IndexationController.php:133
+#: src/Admin/Rest/IndexationController.php:136
 msgid "This operation cannot be run again."
 msgstr "Cette opération ne peut pas être relancée."
 
-#: src/Admin/Rest/IndexationController.php:156
+#: src/Admin/Rest/IndexationController.php:159
 msgid "Searches still read the previous indexes."
 msgstr "La recherche lit encore les anciens index."
 
@@ -57,62 +57,62 @@ msgstr "L'URL de l'instance n'est pas valide."
 msgid "Enter the instance URL and the admin key."
 msgstr "Saisissez l'URL de l'instance et la clé d'administration."
 
-#: src/Foundation/Container.php:122
+#: src/Foundation/Container.php:121
 msgid "MeiliScout is not configured yet: set the Meilisearch host and API key in the MeiliScout settings."
 msgstr "MeiliScout n'est pas encore configuré : renseignez l'URL de Meilisearch et la clé d'API dans les réglages de MeiliScout."
 
-#: src/Foundation/Container.php:124
+#: src/Foundation/Container.php:123
 msgid "Unable to connect to Meilisearch. Please verify that the host and API key are correct."
 msgstr "Connexion à Meilisearch impossible. Vérifiez l'URL et la clé d'API."
 
-#: src/Foundation/Container.php:128
+#: src/Foundation/Container.php:127
 msgid "Unable to connect to Meilisearch. Please verify that the host and API search key are correct."
 msgstr "Connexion à Meilisearch impossible. Vérifiez l'URL et la clé de recherche."
 
-#: src/Foundation/Container.php:136
+#: src/Foundation/Container.php:135
 #: build/app.js:86
 msgid "Open the settings"
 msgstr "Ouvrir les réglages"
 
-#: src/Providers/Admin/AdminServiceProvider.php:103
+#: src/Providers/Admin/AdminServiceProvider.php:104
 msgid "Loading…"
 msgstr "Chargement…"
 
-#: src/Providers/Admin/MigrationServiceProvider.php:64
+#: src/Providers/Admin/MigrationServiceProvider.php:65
 msgid "The previous Meilisearch indexes were deleted."
 msgstr "Les anciens index Meilisearch ont été supprimés."
 
-#: src/Providers/Admin/MigrationServiceProvider.php:88
+#: src/Providers/Admin/MigrationServiceProvider.php:89
 msgid "You are not allowed to delete these indexes."
 msgstr "Vous n'avez pas le droit de supprimer ces index."
 
-#: src/Providers/Admin/MigrationServiceProvider.php:110
+#: src/Providers/Admin/MigrationServiceProvider.php:111
 msgid "MeiliScout: a full indexation is needed."
 msgstr "MeiliScout : une indexation complète est nécessaire."
 
 #. translators: 1: indexes searches read now, 2: indexes the indexation builds
-#: src/Providers/Admin/MigrationServiceProvider.php:113
+#: src/Providers/Admin/MigrationServiceProvider.php:114
 #, php-format
 msgid "Searches keep using %1$s, in the previous format, until a full indexation builds %2$s. Content saved meanwhile is kept up to date in both."
 msgstr "La recherche continue d'utiliser %1$s, dans l'ancien format, jusqu'à ce qu'une indexation complète construise %2$s. Les contenus enregistrés entre-temps restent à jour dans les deux."
 
 #. translators: %s: indexes the indexation builds
-#: src/Providers/Admin/MigrationServiceProvider.php:119
+#: src/Providers/Admin/MigrationServiceProvider.php:120
 #, php-format
 msgid "If your search API key is restricted to some indexes, give it access to %s first."
 msgstr "Si votre clé de recherche est limitée à certains index, donnez-lui d'abord accès à %s."
 
-#: src/Providers/Admin/MigrationServiceProvider.php:123
+#: src/Providers/Admin/MigrationServiceProvider.php:124
 msgid "Go to the indexation"
 msgstr "Aller à l'indexation"
 
 #. translators: %s: indexes no longer used
-#: src/Providers/Admin/MigrationServiceProvider.php:140
+#: src/Providers/Admin/MigrationServiceProvider.php:141
 #, php-format
 msgid "MeiliScout: searches no longer use these indexes, you can delete them: %s"
 msgstr "MeiliScout : la recherche n'utilise plus ces index, vous pouvez les supprimer : %s"
 
-#: src/Providers/Admin/MigrationServiceProvider.php:146
+#: src/Providers/Admin/MigrationServiceProvider.php:147
 msgid "Delete the previous indexes"
 msgstr "Supprimer les anciens index"
 
@@ -192,7 +192,7 @@ msgstr "Éléments"
 msgid "Duration"
 msgstr "Durée"
 
-#: src/Listings/Definition/ListingDefinition.php:377
+#: src/Listings/Definition/ListingDefinition.php:378
 #: build/app.js:13
 #: build/app.js:32
 #: build/listings/editor.js:1
@@ -204,8 +204,8 @@ msgstr "Date"
 msgid "Full"
 msgstr "Complète"
 
-#: src/Config/Portability/Sections/IndexingSection.php:173
-#: src/Config/Portability/Sections/IndexingSection.php:176
+#: src/Config/Portability/Sections/IndexingSection.php:175
+#: src/Config/Portability/Sections/IndexingSection.php:178
 #: build/app.js:13
 #: build/app.js:43
 #: build/app.js:103
@@ -292,7 +292,7 @@ msgstr "Pas encore créé"
 msgid "Documents"
 msgstr "Documents"
 
-#: src/Listings/Render/UiKit.php:170
+#: src/Listings/Render/UiKit.php:168
 #: build/app.js:20
 msgid "Size"
 msgstr "Taille"
@@ -321,7 +321,7 @@ msgid "Indexed taxonomies"
 msgstr "Taxonomies indexées"
 
 #. translators: %d: number of post types
-#: src/Config/Portability/Sections/IndexingSection.php:52
+#: src/Config/Portability/Sections/IndexingSection.php:53
 #: build/app.js:21
 #, js-format,php-format
 msgid "%d type"
@@ -330,7 +330,7 @@ msgstr[0] "%d type"
 msgstr[1] "%d types"
 
 #. translators: %d: number of taxonomies
-#: src/Config/Portability/Sections/IndexingSection.php:53
+#: src/Config/Portability/Sections/IndexingSection.php:54
 #: build/app.js:22
 #, js-format,php-format
 msgid "%d taxonomy"
@@ -339,7 +339,7 @@ msgstr[0] "%d taxonomie"
 msgstr[1] "%d taxonomies"
 
 #. translators: %d: number of custom fields
-#: src/Config/Portability/Sections/IndexingSection.php:54
+#: src/Config/Portability/Sections/IndexingSection.php:55
 #: build/app.js:23
 #, js-format,php-format
 msgid "%d field"
@@ -714,25 +714,25 @@ msgstr "Tout le journal"
 msgid "Sections of the selection"
 msgstr "Sections de la sélection"
 
-#: src/Config/Portability/Sections/IndexingSection.php:97
+#: src/Config/Portability/Sections/IndexingSection.php:98
 #: build/app.js:29
 #: build/app.js:94
 msgid "Post types"
 msgstr "Types de contenu"
 
-#: src/Config/Portability/Sections/IndexingSection.php:98
+#: src/Config/Portability/Sections/IndexingSection.php:99
 #: build/app.js:94
 #: build/app.js:96
 msgid "Taxonomies"
 msgstr "Taxonomies"
 
-#: src/Config/Portability/Sections/IndexingSection.php:99
+#: src/Config/Portability/Sections/IndexingSection.php:100
 #: build/app.js:94
 #: build/app.js:97
 msgid "Custom fields"
 msgstr "Champs personnalisés"
 
-#: src/Config/Portability/Sections/IndexingSection.php:160
+#: src/Config/Portability/Sections/IndexingSection.php:162
 msgid "Relevance"
 msgstr "Pertinence"
 
@@ -849,9 +849,9 @@ msgstr "Indexation"
 msgid "The last indexation completed."
 msgstr "La dernière indexation s'est terminée."
 
-#: src/Listings/Render/Renderer.php:271
+#: src/Listings/Render/Renderer.php:372
 #: src/Suggest/Render/Field.php:43
-#: src/Suggest/Render/Field.php:149
+#: src/Suggest/Render/Field.php:189
 #: build/app.js:52
 #: build/listings/editor.js:3
 msgid "Search"
@@ -870,8 +870,8 @@ msgstr[0] "%1$s résultat en %2$s ms"
 msgstr[1] "%1$s résultats en %2$s ms"
 
 #: src/Listings/Render/Renderer.php:69
-#: src/Listings/Render/UiKit.php:256
-#: src/Listings/Render/UiKit.php:271
+#: src/Listings/Render/UiKit.php:254
+#: src/Listings/Render/UiKit.php:269
 #: build/app.js:53
 msgid "Filters"
 msgstr "Filtres"
@@ -998,12 +998,12 @@ msgstr "Quand un contenu est enregistré, modifié ou supprimé."
 msgid "Real-time indexing mode"
 msgstr "Mode d'indexation en temps réel"
 
-#: src/Config/Portability/Sections/QueriesSection.php:107
+#: src/Config/Portability/Sections/QueriesSection.php:109
 #: build/app.js:103
 msgid "Timeout (seconds)"
 msgstr "Délai d'attente (secondes)"
 
-#: src/Config/Portability/Sections/IndexingSection.php:180
+#: src/Config/Portability/Sections/IndexingSection.php:182
 #: build/app.js:103
 msgid "Contents per batch"
 msgstr "Contenus par lot"
@@ -1038,7 +1038,7 @@ msgstr "Documentation"
 msgid "MeiliScout sections"
 msgstr "Sections de MeiliScout"
 
-#: src/Admin/Rest/SearchPreviewController.php:52
+#: src/Admin/Rest/SearchPreviewController.php:53
 msgid "The arguments must be a JSON object, e.g. {\"cat\": 3}."
 msgstr "Les arguments doivent être un objet JSON, par exemple {\"cat\": 3}."
 
@@ -1248,7 +1248,7 @@ msgstr "Les contenus sont indexés. La recherche du site, les archives, les rech
 msgid "Published and private content is sent. Password-protected content is sent without its text."
 msgstr "Les contenus publiés et privés sont envoyés. Les contenus protégés par mot de passe le sont sans leur texte."
 
-#: src/Config/Portability/Sections/IndexingSection.php:138
+#: src/Config/Portability/Sections/IndexingSection.php:140
 #: build/app.js:96
 msgid "Index private content"
 msgstr "Indexer les contenus privés"
@@ -1273,7 +1273,7 @@ msgstr "MeiliScout filtre chaque requête selon les droits WordPress de l'utilis
 msgid "Preview mode"
 msgstr "Mode d'aperçu"
 
-#: src/Config/Portability/Sections/QueriesSection.php:32
+#: src/Config/Portability/Sections/QueriesSection.php:33
 #: build/app.js:103
 msgid "Queries"
 msgstr "Requêtes"
@@ -1282,7 +1282,7 @@ msgstr "Requêtes"
 msgid "Queries Meilisearch serves without asking. Any query can ask with <code>use_meilisearch</code>, or stay on MySQL with <code>use_meilisearch => false</code>. A query Meilisearch cannot answer as MySQL would runs on MySQL."
 msgstr "Les requêtes que Meilisearch sert sans qu'elles le demandent. Toute requête peut le demander avec <code>use_meilisearch</code>, ou rester sur MySQL avec <code>use_meilisearch => false</code>. Une requête à laquelle Meilisearch ne peut pas répondre comme MySQL passe par MySQL."
 
-#: src/Config/Portability/Sections/QueriesSection.php:107
+#: src/Config/Portability/Sections/QueriesSection.php:109
 #: build/app.js:103
 msgid "Maximum results per query"
 msgstr "Résultats maximum par requête"
@@ -1378,7 +1378,7 @@ msgstr "Listes de termes de l’administration"
 msgid "The lists of categories, tags and other terms in the admin."
 msgstr "Les listes de catégories, d’étiquettes et des autres termes dans l’administration."
 
-#: src/Config/Portability/Sections/IndexingSection.php:100
+#: src/Config/Portability/Sections/IndexingSection.php:101
 #: build/app.js:94
 #: build/app.js:97
 msgid "Term fields"
@@ -1423,71 +1423,71 @@ msgstr "La clé n’a pas pu être créée : vérifiez la connexion et que la c
 msgid "Listings need WordPress %s or later."
 msgstr "Les listings demandent WordPress %s ou plus récent."
 
-#: src/Config/Portability/Sections/ListingsSection.php:143
+#: src/Config/Portability/Sections/ListingsSection.php:144
 #: src/Listings/Admin/ListingsSettings.php:100
 msgid "The public URL of Meilisearch is not a valid URL."
 msgstr "L’URL publique de Meilisearch n’est pas une URL valide."
 
-#: src/Listings/Definition/ListingDefinition.php:248
-#: src/Listings/Render/UiKit.php:175
+#: src/Listings/Definition/ListingDefinition.php:249
+#: src/Listings/Render/UiKit.php:173
 #: build/listings/editor.js:1
 #: build/listings/editor.js:3
 msgid "Newest first"
 msgstr "Les plus récents"
 
-#: src/Listings/Render/Renderer.php:403
-#: src/Listings/Render/Store.php:101
-#: src/Listings/Render/UiKit.php:255
+#: src/Listings/Render/Renderer.php:504
+#: src/Listings/Render/Store.php:102
+#: src/Listings/Render/UiKit.php:253
 #: build/listings/editor.js:3
 msgid "Apply"
 msgstr "Appliquer"
 
-#: src/Listings/Render/Renderer.php:228
-#: src/Listings/Render/UiKit.php:258
-#: src/Listings/Render/UiKit.php:268
+#: src/Listings/Render/Renderer.php:342
+#: src/Listings/Render/UiKit.php:256
+#: src/Listings/Render/UiKit.php:266
 #: build/app.js:29
 #: build/listings/editor.js:3
 msgid "Reset"
 msgstr "Réinitialiser"
 
-#: src/Listings/Render/Renderer.php:351
+#: src/Listings/Render/Renderer.php:452
 #: build/listings/editor.js:1
 msgid "Min"
 msgstr "Min"
 
-#: src/Listings/Render/Renderer.php:352
+#: src/Listings/Render/Renderer.php:453
 #: build/listings/editor.js:1
 msgid "Max"
 msgstr "Max"
 
-#: src/Listings/Render/Renderer.php:386
+#: src/Listings/Render/Renderer.php:487
 #: build/listings/editor.js:3
 msgid "Sort by"
 msgstr "Trier par"
 
-#: src/Listings/Blocks/BlockListings.php:358
-#: src/Listings/Render/Renderer.php:412
-#: src/Listings/Render/Renderer.php:435
+#: src/Listings/Blocks/BlockListings.php:326
+#: src/Listings/Render/Renderer.php:513
+#: src/Listings/Render/Renderer.php:536
 msgid "No results match these filters."
 msgstr "Aucun résultat ne correspond à ces filtres."
 
-#: src/Listings/Render/Renderer.php:450
+#: src/Listings/Render/Renderer.php:551
 msgid "Pages"
 msgstr "Pages"
 
-#: src/Listings/Render/Renderer.php:499
-#: src/Listings/Render/Store.php:112
+#: src/Listings/Render/Renderer.php:267
+#: src/Listings/Render/Store.php:113
 msgid "Previous"
 msgstr "Précédent"
 
-#: src/Listings/Render/Renderer.php:500
-#: src/Listings/Render/Store.php:113
+#: src/Listings/Render/Renderer.php:268
+#: src/Listings/Render/Store.php:114
 msgid "Next"
 msgstr "Suivant"
 
-#: src/Listings/Render/Store.php:94
 #: src/Listings/Render/Store.php:95
 #: src/Listings/Render/Store.php:96
+#: src/Listings/Render/Store.php:97
 #: src/Suggest/Suggest.php:82
 #: src/Suggest/Suggest.php:83
 #: src/Suggest/Suggest.php:84
@@ -1497,13 +1497,13 @@ msgid_plural "%d results"
 msgstr[0] "%d résultat"
 msgstr[1] "%d résultats"
 
-#: src/Listings/Render/Store.php:98
+#: src/Listings/Render/Store.php:99
 #, php-format
 msgid "Remove filter: %s"
 msgstr "Retirer le filtre : %s"
 
 #. translators: 1: a facet's label, 2: its value
-#: src/Listings/Render/Store.php:100
+#: src/Listings/Render/Store.php:101
 #, php-format
 msgid "%1$s: %2$s"
 msgstr "%1$s : %2$s"
@@ -1519,9 +1519,9 @@ msgstr "Listings"
 msgid "Filterable listings on the front end, declared by the theme with <code>meiliscout_register_listing()</code>. Browsers count their facets straight on Meilisearch, with a token that only searches the listing’s posts."
 msgstr "Listings filtrables sur le site, déclarés par le thème avec <code>meiliscout_register_listing()</code>. Les navigateurs comptent leurs facettes directement sur Meilisearch, avec un jeton qui ne cherche que dans les contenus du listing."
 
-#: src/Config/Portability/Sections/ListingsSection.php:40
-#: src/Config/Portability/Sections/ListingsSection.php:88
-#: src/Config/Portability/Sections/ListingsSection.php:95
+#: src/Config/Portability/Sections/ListingsSection.php:41
+#: src/Config/Portability/Sections/ListingsSection.php:89
+#: src/Config/Portability/Sections/ListingsSection.php:96
 #: build/app.js:61
 #: build/app.js:89
 msgid "Front listings"
@@ -1531,7 +1531,7 @@ msgstr "Listings sur le site"
 msgid "While on, the posts index returns its public fields only: those a card shows, and the meta keys listings declare public."
 msgstr "Tant qu’ils sont activés, l’index des contenus ne renvoie que ses champs publics : ceux qu’affiche une carte, et les métas que les listings déclarent publiques."
 
-#: src/Config/Portability/Sections/ListingsSection.php:146
+#: src/Config/Portability/Sections/ListingsSection.php:147
 #: build/app.js:61
 #: build/app.js:83
 msgid "Public URL of Meilisearch"
@@ -1591,21 +1591,21 @@ msgstr[1] "%d listings déclarés · champs lus par les navigateurs :"
 msgid "Listings key replaced."
 msgstr "Clé des listings remplacée."
 
-#: src/Listings/Render/Store.php:103
 #: src/Listings/Render/Store.php:104
 #: src/Listings/Render/Store.php:105
-#: src/Listings/Render/UiKit.php:269
+#: src/Listings/Render/Store.php:106
+#: src/Listings/Render/UiKit.php:267
 #, php-format
 msgid "See %d result"
 msgid_plural "See %d results"
 msgstr[0] "Voir %d résultat"
 msgstr[1] "Voir %d résultats"
 
-#: src/Listings/Render/Store.php:110
+#: src/Listings/Render/Store.php:111
 msgid "Show more"
 msgstr "Afficher plus"
 
-#: src/Listings/Render/Store.php:111
+#: src/Listings/Render/Store.php:112
 msgid "Show less"
 msgstr "Afficher moins"
 
@@ -1635,7 +1635,7 @@ msgstr "Automatique : celle du thème"
 msgid "A color of its own…"
 msgstr "Une couleur à part…"
 
-#: src/Config/Portability/Sections/ListingsSection.php:104
+#: src/Config/Portability/Sections/ListingsSection.php:105
 #: build/app.js:62
 msgid "Default styles"
 msgstr "Styles par défaut"
@@ -2041,31 +2041,31 @@ msgstr "tous"
 msgid "The first line must name the columns, listing at least."
 msgstr "La première ligne doit nommer les colonnes, listing au moins."
 
-#: src/Listings/Seo/SeoRules.php:158
+#: src/Listings/Seo/SeoRules.php:159
 msgid "Another rule of this listing already has this language and these facets."
 msgstr "Une autre règle de ce listing a déjà cette langue et ces facettes."
 
-#: src/Listings/Seo/SeoRules.php:166
-#: src/Listings/Seo/SeoRules.php:172
+#: src/Listings/Seo/SeoRules.php:167
+#: src/Listings/Seo/SeoRules.php:173
 msgid "The rule could not be saved."
 msgstr "La règle n’a pas pu être enregistrée."
 
 #. translators: %s: a locale
-#: src/Listings/Seo/SeoRulesService.php:39
+#: src/Listings/Seo/SeoRulesService.php:41
 #, php-format
 msgid "\"%s\" is not a locale (fr_FR, en_US...), nor empty for every language."
 msgstr "« %s » n’est pas une locale (fr_FR, en_US…), ni vide pour toutes les langues."
 
-#: src/Listings/Seo/SeoRulesService.php:46
+#: src/Listings/Seo/SeoRulesService.php:48
 msgid "A rule needs at least one field: title, description, heading, introduction or questions."
 msgstr "Une règle a besoin d’au moins un champ : titre, description, titre principal, introduction ou questions."
 
-#: src/Listings/Seo/SeoRulesService.php:163
+#: src/Listings/Seo/SeoRulesService.php:165
 msgid "No listing has this URL as its page (a listing needs a route)."
 msgstr "Aucun listing n’a cette URL pour page (un listing a besoin d’une route)."
 
 #. translators: %s: a listing's id
-#: src/Listings/Seo/SeoRulesService.php:175
+#: src/Listings/Seo/SeoRulesService.php:177
 #, php-format
 msgid "No valid listing \"%s\"."
 msgstr "Aucun listing valide « %s »."
@@ -2222,7 +2222,7 @@ msgstr "Canonique"
 msgid "Previous, next"
 msgstr "Précédente, suivante"
 
-#: src/Listings/Render/Store.php:107
+#: src/Listings/Render/Store.php:108
 #: build/app.js:74
 #: build/app.js:79
 msgid "Results"
@@ -2262,7 +2262,7 @@ msgstr "Écrit par"
 msgid "%1$s, language %2$s"
 msgstr "%1$s, langue %2$s"
 
-#: src/Config/Portability/Sections/SeoRulesSection.php:30
+#: src/Config/Portability/Sections/SeoRulesSection.php:31
 #: build/app.js:99
 #: build/app.js:101
 msgid "SEO rules"
@@ -2390,21 +2390,21 @@ msgstr "Préfixe dans le chemin"
 msgid "Lowercase letters, digits and dashes: {prefix}-{value}."
 msgstr "Lettres minuscules, chiffres et tirets : {préfixe}-{valeur}."
 
-#: src/Listings/Seo/SeoRulesService.php:71
+#: src/Listings/Seo/SeoRulesService.php:73
 msgid "No such rule."
 msgstr "Cette règle n’existe pas."
 
-#: src/Listings/Seo/SeoRulesService.php:75
+#: src/Listings/Seo/SeoRulesService.php:77
 msgid "This rule is for every language already."
 msgstr "Cette règle vaut déjà pour toutes les langues."
 
 #. translators: %s: a term's id
-#: src/Listings/Seo/SeoRulesService.php:95
+#: src/Listings/Seo/SeoRulesService.php:97
 #, php-format
 msgid "The term %s has no translation."
 msgstr "Le terme %s n’a pas de traduction."
 
-#: src/Listings/Seo/SeoRulesService.php:105
+#: src/Listings/Seo/SeoRulesService.php:107
 msgid "A rule exists already."
 msgstr "Une règle existe déjà."
 
@@ -2423,79 +2423,79 @@ msgid "Unknown language."
 msgstr "Langue inconnue."
 
 #. translators: 1: a facet, 2: a taxonomy, 3: post types
-#: src/Listings/Diagnostics/ListingChecks.php:302
+#: src/Listings/Diagnostics/ListingChecks.php:303
 #, php-format
 msgid "The facet “%1$s” reads the taxonomy “%2$s”, which %3$s do not have: it never has values."
 msgstr "La facette « %1$s » lit la taxonomie « %2$s », que %3$s n’ont pas : elle n’a jamais de valeurs."
 
-#: src/Listings/Diagnostics/ListingChecks.php:312
+#: src/Listings/Diagnostics/ListingChecks.php:313
 msgid "The posts index predates the terms’ ancestors its hierarchical facets count on: run a full indexation."
 msgstr "L’index des contenus est antérieur aux ancêtres des termes que comptent ses facettes hiérarchiques : lancez une indexation complète."
 
-#: src/Listings/Diagnostics/ListingChecks.php:318
+#: src/Listings/Diagnostics/ListingChecks.php:319
 msgid "Meilisearch could not be asked whether it has the listing’s posts."
 msgstr "Impossible de demander à Meilisearch s’il a les contenus du listing."
 
 #. translators: 1: a post type, 2: a number of posts
-#: src/Listings/Diagnostics/ListingChecks.php:330
+#: src/Listings/Diagnostics/ListingChecks.php:331
 #, php-format
 msgid "The index has no published %1$s, the site has %2$d: run a full indexation."
 msgstr "L’index n’a aucun %1$s publié, le site en a %2$d : lancez une indexation complète."
 
 #. translators: 1: a post type, 2: documents in the index, 3: posts on the site
-#: src/Listings/Diagnostics/ListingChecks.php:337
+#: src/Listings/Diagnostics/ListingChecks.php:338
 #, php-format
 msgid "The index has %2$d published %1$s, the site %3$d: an indexation is late or failed (Indexation)."
 msgstr "L’index a %2$d %1$s publiés, le site %3$d : une indexation est en retard ou a échoué (Indexation)."
 
-#: src/Listings/Diagnostics/ListingChecks.php:393
+#: src/Listings/Diagnostics/ListingChecks.php:394
 msgid "No route: it renders where a template or a block prints it, without facets in the path, canonical URL or SEO view."
 msgstr "Sans route : il s’affiche là où un gabarit ou un bloc l’imprime, sans facettes dans le chemin, URL canonique ni vue SEO."
 
 #. translators: %d: a post id
-#: src/Listings/Diagnostics/ListingChecks.php:402
+#: src/Listings/Diagnostics/ListingChecks.php:403
 #, php-format
 msgid "Its route, the post %d, is not published."
 msgstr "Sa route, le contenu %d, n’est pas publiée."
 
 #. translators: %s: a post type
-#: src/Listings/Diagnostics/ListingChecks.php:410
+#: src/Listings/Diagnostics/ListingChecks.php:411
 #, php-format
 msgid "The post type “%s” has no archive."
 msgstr "Le type de contenu « %s » n’a pas d’archive."
 
 #. translators: %s: a language
-#: src/Listings/Diagnostics/ListingChecks.php:419
+#: src/Listings/Diagnostics/ListingChecks.php:420
 #, php-format
 msgid "Its page has no translation in %s: the listing has no URL in that language."
 msgstr "Sa page n’a pas de traduction en %s : le listing n’a pas d’URL dans cette langue."
 
 #. translators: %s: a listing
-#: src/Listings/Diagnostics/ListingChecks.php:438
+#: src/Listings/Diagnostics/ListingChecks.php:439
 #, php-format
 msgid "The listing “%s” has the same route: both read its URL, only the first one declared redirects and answers 404."
 msgstr "Le listing « %s » a la même route : tous deux lisent son URL, seul le premier déclaré redirige et répond 404."
 
 #. translators: 1: a facet, 2: a prefix
-#: src/Listings/Diagnostics/ListingChecks.php:465
+#: src/Listings/Diagnostics/ListingChecks.php:466
 #, php-format
 msgid "The facet “%1$s”: WordPress writes %2$s-page-N after a page for its comments; choose another prefix."
 msgstr "La facette « %1$s » : WordPress écrit %2$s-page-N après une page pour ses commentaires ; choisissez un autre préfixe."
 
 #. translators: 1: a URL, 2: a facet, 3: a prefix
-#: src/Listings/Diagnostics/ListingChecks.php:476
+#: src/Listings/Diagnostics/ListingChecks.php:477
 #, php-format
 msgid "%1$s is a post of its own: it hides the view of “%2$s” its path names (prefix %3$s-)."
 msgstr "%1$s est un contenu à part entière : il masque la vue de « %2$s » que son chemin désigne (préfixe %3$s-)."
 
 #. translators: 1: a facet, 2: term slugs
-#: src/Listings/Diagnostics/ListingChecks.php:494
+#: src/Listings/Diagnostics/ListingChecks.php:495
 #, php-format
 msgid "The facet “%1$s”: terms of several languages share a slug (%2$s); the path names one of them only."
 msgstr "La facette « %1$s » : des termes de plusieurs langues partagent un slug (%2$s) ; le chemin n’en désigne qu’un."
 
 #. translators: %s: a query string parameter
-#: src/Listings/Diagnostics/ListingChecks.php:548
+#: src/Listings/Diagnostics/ListingChecks.php:550
 #, php-format
 msgid "The parameter “%s” is reserved: WordPress, a plugin or a page cache reads it."
 msgstr "Le paramètre « %s » est réservé : WordPress, une extension ou un cache de page le lit."
@@ -2513,7 +2513,7 @@ msgid "No router region in the fragment."
 msgstr "Aucune région de routeur dans le fragment."
 
 #. translators: 1: a page number, 2: the number of pages
-#: src/Listings/Render/Store.php:109
+#: src/Listings/Render/Store.php:110
 #, php-format
 msgid "Results, page %1$d of %2$d"
 msgstr "Résultats, page %1$d sur %2$d"
@@ -2744,32 +2744,32 @@ msgstr[1] "%d listings ont des erreurs : ils ne sont pas servis, ou certaines d
 msgid "No listing is declared: add a Listing block to a page, or call meiliscout_register_listing()."
 msgstr "Aucun listing n’est déclaré : ajoutez un bloc de listing à une page, ou appelez meiliscout_register_listing()."
 
-#: src/Listings/Definition/ListingDefinition.php:376
+#: src/Listings/Definition/ListingDefinition.php:377
 #: build/listings/editor.js:4
 msgid "Author"
 msgstr "Auteur"
 
 #. translators: 1: a facet, 2: a number of values
-#: src/Listings/Diagnostics/ListingChecks.php:376
+#: src/Listings/Diagnostics/ListingChecks.php:377
 #, php-format
 msgid "The facet “%1$s” reaches the number of values the index counts (%2$d): any others are not offered (meiliscout/post/max_values_per_facet)."
 msgstr "La facette « %1$s » atteint le nombre de valeurs que compte l’index (%2$d) : les autres ne sont pas proposées (meiliscout/post/max_values_per_facet)."
 
 #. translators: %s: a facet's title
 #. translators: %s: a field name
-#: src/Listings/Render/Renderer.php:319
+#: src/Listings/Render/Renderer.php:420
 #: build/app.js:30
 #, php-format,js-format
 msgid "Search in %s"
 msgstr "Rechercher dans %s"
 
-#: src/Listings/Render/Renderer.php:320
+#: src/Listings/Render/Renderer.php:421
 #: src/Suggest/Render/Field.php:44
 #: build/listings/editor.js:5
 msgid "Search…"
 msgstr "Rechercher…"
 
-#: src/Listings/Render/Renderer.php:321
+#: src/Listings/Render/Renderer.php:422
 msgid "No value matches."
 msgstr "Aucune valeur ne correspond."
 
@@ -2802,8 +2802,8 @@ msgctxt "block description"
 msgid "A filter of the listing: a taxonomy's terms, a field's values, the authors, a range of numbers, a yes/no."
 msgstr "Un filtre du listing : les termes d’une taxonomie, les valeurs d’un champ, les auteurs, une plage de nombres, un oui/non."
 
-#: src/Listings/Render/Renderer.php:570
-#: src/Suggest/Render/Field.php:153
+#: src/Listings/Render/Renderer.php:313
+#: src/Suggest/Render/Field.php:152
 msgid "Close"
 msgstr "Fermer"
 
@@ -2824,89 +2824,89 @@ msgstr "Clair"
 msgid "Dark"
 msgstr "Sombre"
 
-#: src/Listings/Render/UiKit.php:134
+#: src/Listings/Render/UiKit.php:132
 msgid "Tokens"
 msgstr "Jetons"
 
-#: src/Listings/Render/UiKit.php:134
+#: src/Listings/Render/UiKit.php:132
 msgid "As they resolve here: the theme’s presets, then what the site sets (--meiliscout-color-*, --meiliscout-border-radius…)."
 msgstr "Tels qu’ils se résolvent ici : les préréglages du thème, puis ce que le site définit (--meiliscout-color-*, --meiliscout-border-radius…)."
 
-#: src/Listings/Render/UiKit.php:135
+#: src/Listings/Render/UiKit.php:133
 msgid "A whole listing"
 msgstr "Un listing complet"
 
-#: src/Listings/Render/UiKit.php:135
+#: src/Listings/Render/UiKit.php:133
 msgid "meiliscout_listing(): a search, a tree, a list with a search field, an AND list, chips, a range, a yes/no; three filters active, page 2."
 msgstr "meiliscout_listing() : une recherche, un arbre, une liste avec recherche, une liste ET, des pastilles, une plage, un oui/non ; trois filtres actifs, page 2."
 
-#: src/Listings/Render/UiKit.php:136
+#: src/Listings/Render/UiKit.php:134
 msgid "What the client shows"
 msgstr "Ce qu’affiche le client"
 
-#: src/Listings/Render/UiKit.php:136
+#: src/Listings/Render/UiKit.php:134
 msgid "A search in a facet's values, values folded behind Show more, a search leaving none, results loading."
 msgstr "Une recherche dans les valeurs d’une facette, des valeurs repliées derrière « Afficher plus », une recherche qui n’en laisse aucune, des résultats en chargement."
 
-#: src/Listings/Render/UiKit.php:141
+#: src/Listings/Render/UiKit.php:139
 msgid "Chips and yes/no"
 msgstr "Pastilles et oui/non"
 
-#: src/Listings/Render/UiKit.php:141
+#: src/Listings/Render/UiKit.php:139
 msgid "display: chips on a list and on a yes/no; a selected chip reads as a tick."
 msgstr "display: chips sur une liste et sur un oui/non ; une pastille choisie porte une coche."
 
-#: src/Listings/Render/UiKit.php:142
+#: src/Listings/Render/UiKit.php:140
 msgid "Toolbar"
 msgstr "Barre d’outils"
 
-#: src/Listings/Render/UiKit.php:142
+#: src/Listings/Render/UiKit.php:140
 msgid "The total, the active filters, the sort, the buttons."
 msgstr "Le total, les filtres actifs, le tri, les boutons."
 
-#: src/Listings/Render/UiKit.php:143
+#: src/Listings/Render/UiKit.php:141
 msgid "Panel"
 msgstr "Panneau"
 
-#: src/Listings/Render/UiKit.php:143
+#: src/Listings/Render/UiKit.php:141
 msgid "A <dialog> with the filters and its footer: open it."
 msgstr "Un <dialog> avec les filtres et son pied : ouvrez-le."
 
-#: src/Listings/Render/UiKit.php:144
+#: src/Listings/Render/UiKit.php:142
 msgid "Nothing found"
 msgstr "Aucun résultat"
 
-#: src/Listings/Render/UiKit.php:145
+#: src/Listings/Render/UiKit.php:143
 msgid "Right to left"
 msgstr "De droite à gauche"
 
-#: src/Listings/Render/UiKit.php:167
+#: src/Listings/Render/UiKit.php:165
 msgid "Category"
 msgstr "Catégorie"
 
-#: src/Listings/Render/UiKit.php:168
+#: src/Listings/Render/UiKit.php:166
 msgid "Color"
 msgstr "Couleur"
 
-#: src/Listings/Render/UiKit.php:169
+#: src/Listings/Render/UiKit.php:167
 msgid "Material"
 msgstr "Matière"
 
 #: src/Fields/Providers/WooCommerceProvider.php:34
-#: src/Listings/Render/UiKit.php:171
+#: src/Listings/Render/UiKit.php:169
 msgid "Price"
 msgstr "Prix"
 
-#: src/Listings/Render/UiKit.php:172
-#: src/Listings/Render/UiKit.php:189
+#: src/Listings/Render/UiKit.php:170
+#: src/Listings/Render/UiKit.php:187
 msgid "Featured only"
 msgstr "À la une seulement"
 
-#: src/Listings/Render/UiKit.php:176
+#: src/Listings/Render/UiKit.php:174
 msgid "By title"
 msgstr "Par titre"
 
-#: src/Listings/Render/UiKit.php:257
+#: src/Listings/Render/UiKit.php:255
 msgid "Disabled"
 msgstr "Désactivé"
 
@@ -2926,12 +2926,12 @@ msgstr "Pastilles"
 msgid "See the results"
 msgstr "Voir les résultats"
 
-#: src/Listings/Definition/ListingDefinition.php:378
+#: src/Listings/Definition/ListingDefinition.php:379
 #: build/listings/editor.js:4
 msgid "Year modified"
 msgstr "Année de modification"
 
-#: src/Listings/Definition/ListingDefinition.php:378
+#: src/Listings/Definition/ListingDefinition.php:379
 #: build/listings/editor.js:4
 msgid "Year"
 msgstr "Année"
@@ -2944,15 +2944,15 @@ msgstr "Année de publication"
 msgid "Year of last modification"
 msgstr "Année de dernière modification"
 
-#: src/Listings/Definition/ListingDefinition.php:377
+#: src/Listings/Definition/ListingDefinition.php:378
 msgid "Date modified"
 msgstr "Date de modification"
 
-#: src/Listings/Render/Renderer.php:351
+#: src/Listings/Render/Renderer.php:452
 msgid "From"
 msgstr "Du"
 
-#: src/Listings/Render/Renderer.php:352
+#: src/Listings/Render/Renderer.php:453
 msgid "To"
 msgstr "Au"
 
@@ -2964,230 +2964,230 @@ msgstr "Années à cocher"
 msgid "A range of dates"
 msgstr "Une plage de dates"
 
-#: src/Admin/Rest/ConfigController.php:72
+#: src/Admin/Rest/ConfigController.php:74
 msgid "No file was sent."
 msgstr "Aucun fichier n’a été envoyé."
 
-#: src/Admin/Rest/ConfigController.php:99
+#: src/Admin/Rest/ConfigController.php:101
 msgid "This preview has expired: choose the file again."
 msgstr "Cet aperçu a expiré : choisissez à nouveau le fichier."
 
-#: src/Admin/Rest/ConfigController.php:106
+#: src/Admin/Rest/ConfigController.php:108
 msgid "Nothing can be imported from this file."
 msgstr "Rien ne peut être importé de ce fichier."
 
-#: src/Config/Portability/Sections/IndexingSection.php:40
+#: src/Config/Portability/Sections/IndexingSection.php:41
 msgid "What is indexed"
 msgstr "Ce qui est indexé"
 
 #. translators: 1: a number of post types, 2: of taxonomies, 3: of custom fields
-#: src/Config/Portability/Sections/IndexingSection.php:51
+#: src/Config/Portability/Sections/IndexingSection.php:52
 #, php-format
 msgid "%1$s · %2$s · %3$s"
 msgstr "%1$s · %2$s · %3$s"
 
 #. translators: %s: the name of a setting in the file
-#: src/Config/Portability/Sections/IndexingSection.php:91
-#: src/Config/Portability/Sections/ListingsSection.php:79
-#: src/Config/Portability/Sections/QueriesSection.php:69
+#: src/Config/Portability/Sections/IndexingSection.php:92
+#: src/Config/Portability/Sections/ListingsSection.php:80
+#: src/Config/Portability/Sections/QueriesSection.php:70
 #, php-format
 msgid "“%s” is not a setting of this version: ignored."
 msgstr "« %s » n’est pas un réglage de cette version : ignoré."
 
-#: src/Config/Portability/Sections/IndexingSection.php:97
+#: src/Config/Portability/Sections/IndexingSection.php:98
 msgid "not a registered post type here"
 msgstr "pas un type de contenu déclaré ici"
 
-#: src/Config/Portability/Sections/IndexingSection.php:98
+#: src/Config/Portability/Sections/IndexingSection.php:99
 msgid "not a registered taxonomy here"
 msgstr "pas une taxonomie déclarée ici"
 
 #. translators: %s: a setting's name
-#: src/Config/Portability/Sections/IndexingSection.php:113
+#: src/Config/Portability/Sections/IndexingSection.php:114
 #, php-format
 msgid "“%s” must be a list of names."
 msgstr "« %s » doit être une liste de noms."
 
 #. translators: 1: a post type or taxonomy, 2: why it is a problem
-#: src/Config/Portability/Sections/IndexingSection.php:129
+#: src/Config/Portability/Sections/IndexingSection.php:131
 #, php-format
 msgid "“%1$s” is %2$s. It is kept, but saving the Content screen would drop it until it is."
 msgstr "« %1$s » est %2$s. Il est conservé, mais enregistrer l’écran Contenus le retirerait tant qu’il ne l’est pas."
 
-#: src/Config/Portability/Sections/IndexingSection.php:143
+#: src/Config/Portability/Sections/IndexingSection.php:145
 msgid "“Relevance” must be a list of fields."
 msgstr "« Pertinence » doit être une liste de champs."
 
 #. translators: %s: a field of the documents
-#: src/Config/Portability/Sections/IndexingSection.php:153
+#: src/Config/Portability/Sections/IndexingSection.php:155
 #, php-format
 msgid "“%s” cannot be searched on this site (its custom field is not indexed): dropped."
 msgstr "« %s » ne peut pas être recherché sur ce site (son champ personnalisé n’est pas indexé) : retiré."
 
 #. translators: %s: the modes there are
-#: src/Config/Portability/Sections/IndexingSection.php:169
+#: src/Config/Portability/Sections/IndexingSection.php:171
 #, php-format
 msgid "“Real time” must be one of: %s."
 msgstr "« Temps réel » doit valoir l’un de : %s."
 
-#: src/Config/Portability/Sections/IndexingSection.php:173
+#: src/Config/Portability/Sections/IndexingSection.php:175
 msgid "Set by the environment on this site: not changed."
 msgstr "Défini par l’environnement sur ce site : non modifié."
 
-#: src/Config/Portability/Sections/IndexingSection.php:180
+#: src/Config/Portability/Sections/IndexingSection.php:182
 msgid "Posts per page of an indexation"
 msgstr "Contenus par page d’une indexation"
 
 #. translators: %s: a setting's name
-#: src/Config/Portability/Sections/IndexingSection.php:189
-#: src/Config/Portability/Sections/QueriesSection.php:116
+#: src/Config/Portability/Sections/IndexingSection.php:191
+#: src/Config/Portability/Sections/QueriesSection.php:118
 #, php-format
 msgid "“%s” must be a positive whole number."
 msgstr "« %s » doit être un entier positif."
 
 #. translators: %s: a setting's name
-#: src/Config/Portability/Sections/IndexingSection.php:267
+#: src/Config/Portability/Sections/IndexingSection.php:270
 #, php-format
 msgid "“%s” must be true or false."
 msgstr "« %s » doit valoir vrai ou faux."
 
-#: src/Config/Portability/Sections/ListingsSection.php:46
+#: src/Config/Portability/Sections/ListingsSection.php:47
 msgid "Module on"
 msgstr "Module activé"
 
-#: src/Config/Portability/Sections/ListingsSection.php:47
+#: src/Config/Portability/Sections/ListingsSection.php:48
 msgid "Module off"
 msgstr "Module désactivé"
 
-#: src/Config/Portability/Sections/ListingsSection.php:86
+#: src/Config/Portability/Sections/ListingsSection.php:87
 msgid "“Front listings” must be true or false."
 msgstr "« Listings sur le site » doit valoir vrai ou faux."
 
 #. translators: %s: a WordPress version
-#: src/Config/Portability/Sections/ListingsSection.php:90
+#: src/Config/Portability/Sections/ListingsSection.php:91
 #, php-format
 msgid "Needs WordPress %s or later: not changed."
 msgstr "Nécessite WordPress %s ou plus récent : non modifié."
 
-#: src/Config/Portability/Sections/ListingsSection.php:101
+#: src/Config/Portability/Sections/ListingsSection.php:102
 msgid "“Default styles” must be true or false."
 msgstr "« Styles par défaut » doit valoir vrai ou faux."
 
-#: src/Config/Portability/Sections/ListingsSection.php:113
+#: src/Config/Portability/Sections/ListingsSection.php:114
 msgid "“Colors” must be a list of colors by name."
 msgstr "« Couleurs » doit être une liste de couleurs nommées."
 
 #. translators: %s: the name of a color
-#: src/Config/Portability/Sections/ListingsSection.php:119
+#: src/Config/Portability/Sections/ListingsSection.php:120
 #, php-format
 msgid "The color “%s” is not one of this version: ignored."
 msgstr "La couleur « %s » n’existe pas dans cette version : ignorée."
 
 #. translators: %s: the name of a color
-#: src/Config/Portability/Sections/ListingsSection.php:127
+#: src/Config/Portability/Sections/ListingsSection.php:128
 #, php-format
 msgid "The color “%s” is neither a hex color nor a palette preset: ignored."
 msgstr "La couleur « %s » n’est ni une couleur hexadécimale ni une couleur de la palette : ignorée."
 
-#: src/Config/Portability/Sections/ListingsSection.php:134
+#: src/Config/Portability/Sections/ListingsSection.php:135
 msgid "Colors"
 msgstr "Couleurs"
 
-#: src/Config/Portability/Sections/ListingsSection.php:149
+#: src/Config/Portability/Sections/ListingsSection.php:150
 msgid "The file holds values of the server it came from (public URL): left out, they are imported on request only."
 msgstr "Le fichier contient des valeurs du serveur d’origine (URL publique) : elles sont laissées de côté, et ne s’importent que sur demande."
 
 #. translators: %d: a number of kinds of queries served
-#: src/Config/Portability/Sections/QueriesSection.php:41
+#: src/Config/Portability/Sections/QueriesSection.php:42
 #, php-format
 msgid "%d kind of query served"
 msgid_plural "%d kinds of queries served"
 msgstr[0] "%d type de requête servi"
 msgstr[1] "%d types de requêtes servis"
 
-#: src/Config/Portability/Sections/QueriesSection.php:75
+#: src/Config/Portability/Sections/QueriesSection.php:76
 msgid "Queries served"
 msgstr "Requêtes servies"
 
-#: src/Config/Portability/Sections/QueriesSection.php:76
+#: src/Config/Portability/Sections/QueriesSection.php:77
 msgid "Term queries served"
 msgstr "Requêtes de termes servies"
 
 #. translators: %s: a setting's name
-#: src/Config/Portability/Sections/QueriesSection.php:88
+#: src/Config/Portability/Sections/QueriesSection.php:89
 #, php-format
 msgid "“%s” must be a list of switches, each true or false."
 msgstr "« %s » doit être une liste d’interrupteurs, chacun vrai ou faux."
 
 #. translators: 1: a setting's name, 2: a switch's name
-#: src/Config/Portability/Sections/QueriesSection.php:97
+#: src/Config/Portability/Sections/QueriesSection.php:99
 #, php-format
 msgid "“%1$s”: “%2$s” is not a switch of this version, ignored."
 msgstr "« %1$s » : « %2$s » n’est pas un interrupteur de cette version, ignoré."
 
 #. translators: %d: a number of rules
-#: src/Config/Portability/Sections/SeoRulesSection.php:43
+#: src/Config/Portability/Sections/SeoRulesSection.php:44
 #, php-format
 msgid "%d rule"
 msgid_plural "%d rules"
 msgstr[0] "%d règle"
 msgstr[1] "%d règles"
 
-#: src/Config/Portability/Sections/SeoRulesSection.php:51
+#: src/Config/Portability/Sections/SeoRulesSection.php:52
 msgid "The front listings module is off."
 msgstr "Le module de listings est désactivé."
 
-#: src/Config/Portability/Sections/SeoRulesSection.php:54
+#: src/Config/Portability/Sections/SeoRulesSection.php:55
 msgid "The rules table is not installed yet."
 msgstr "La table des règles n’est pas encore installée."
 
-#: src/Config/Portability/Sections/SeoRulesSection.php:73
+#: src/Config/Portability/Sections/SeoRulesSection.php:74
 msgid "The SEO rules must be given as CSV text."
 msgstr "Les règles SEO doivent être fournies en texte CSV."
 
-#: src/Config/Portability/Sections/SeoRulesSection.php:85
+#: src/Config/Portability/Sections/SeoRulesSection.php:86
 msgid "Rules to create"
 msgstr "Règles à créer"
 
-#: src/Config/Portability/Sections/SeoRulesSection.php:86
+#: src/Config/Portability/Sections/SeoRulesSection.php:87
 msgid "Rules to replace"
 msgstr "Règles à remplacer"
 
 #. translators: 1: a line number, 2: what is wrong
-#: src/Config/Portability/Sections/SeoRulesSection.php:91
+#: src/Config/Portability/Sections/SeoRulesSection.php:92
 #, php-format
 msgid "Line %1$d skipped: %2$s"
 msgstr "Ligne %1$d ignorée : %2$s"
 
-#: src/Config/Portability/Transfer.php:105
+#: src/Config/Portability/Transfer.php:106
 msgid "The file is larger than 1 MB: it is not an export of MeiliScout."
 msgstr "Le fichier dépasse 1 Mo : ce n’est pas un export de MeiliScout."
 
-#: src/Config/Portability/Transfer.php:111
+#: src/Config/Portability/Transfer.php:112
 msgid "This is not a MeiliScout export."
 msgstr "Ce n’est pas un export de MeiliScout."
 
-#: src/Config/Portability/Transfer.php:115
+#: src/Config/Portability/Transfer.php:116
 msgid "This export was made by a newer version of MeiliScout: update the plugin to read it."
 msgstr "Cet export a été fait par une version plus récente de MeiliScout : mettez l’extension à jour pour le lire."
 
-#: src/Config/Portability/Transfer.php:119
+#: src/Config/Portability/Transfer.php:120
 msgid "This export holds no section."
 msgstr "Cet export ne contient aucune section."
 
 #. translators: %s: a section's name in the file
-#: src/Config/Portability/Transfer.php:143
+#: src/Config/Portability/Transfer.php:144
 #, php-format
 msgid "The section “%s” is not known to this version of MeiliScout: ignored."
 msgstr "La section « %s » est inconnue de cette version de MeiliScout : ignorée."
 
 #. translators: %s: a section's name
-#: src/Config/Portability/Transfer.php:163
+#: src/Config/Portability/Transfer.php:165
 #, php-format
 msgid "The file has no section “%s”."
 msgstr "Le fichier n’a pas de section « %s »."
 
-#: src/Config/Portability/Transfer.php:204
+#: src/Config/Portability/Transfer.php:206
 msgid "This section must be an object."
 msgstr "Cette section doit être un objet."
 
@@ -3766,13 +3766,13 @@ msgstr "Assistant d’installation"
 msgid "The %d most used are suggested. Add the others later in MeiliScout › Content."
 msgstr "Les %d plus utilisés sont suggérés. Ajoutez les autres plus tard dans MeiliScout › Contenus."
 
-#: src/Suggest/Render/Field.php:150
+#: src/Suggest/Render/Field.php:149
 #: build/app.js:102
 #: build/listings/editor.js:5
 msgid "Suggestions"
 msgstr "Suggestions"
 
-#: src/Suggest/Render/Field.php:152
+#: src/Suggest/Render/Field.php:151
 msgid "See all results"
 msgstr "Voir tous les résultats"
 
@@ -3889,58 +3889,58 @@ msgctxt "block keyword"
 msgid "suggestions"
 msgstr "suggestions"
 
-#: src/Suggest/Diagnostics/SuggestChecks.php:194
+#: src/Suggest/Diagnostics/SuggestChecks.php:236
 msgid "Meilisearch cannot be reached, or its indexes are not built yet."
 msgstr "Meilisearch est inaccessible, ou ses index ne sont pas encore construits."
 
 #. translators: 1: a source's key, 2: a post type
-#: src/Suggest/Diagnostics/SuggestChecks.php:204
+#: src/Suggest/Diagnostics/SuggestChecks.php:252
 #, php-format
 msgid "Source “%1$s”: no published “%2$s” in the index. Run an indexation."
 msgstr "Source « %1$s » : aucun contenu « %2$s » publié dans l’index. Lancez une indexation."
 
 #. translators: 1: a source's key, 2: a taxonomy
-#: src/Suggest/Diagnostics/SuggestChecks.php:206
+#: src/Suggest/Diagnostics/SuggestChecks.php:254
 #, php-format
 msgid "Source “%1$s”: no term of “%2$s” in the index. Run an indexation."
 msgstr "Source « %1$s » : aucun terme de « %2$s » dans l’index. Lancez une indexation."
 
-#: src/Suggest/Diagnostics/SuggestChecks.php:212
+#: src/Suggest/Diagnostics/SuggestChecks.php:260
 msgid "The posts index is in an older format: featured images are not suggested until a full indexation rebuilds it."
 msgstr "L’index des contenus est dans un ancien format : les images à la une ne sont pas suggérées tant qu’une indexation complète ne l’a pas reconstruit."
 
-#: src/Suggest/Diagnostics/SuggestChecks.php:216
+#: src/Suggest/Diagnostics/SuggestChecks.php:264
 msgid "Terms are suggested in every language: the taxonomies index has no language yet."
 msgstr "Les termes sont suggérés dans toutes les langues : l’index des taxonomies n’a pas encore de langue."
 
-#: src/Suggest/Diagnostics/SuggestChecks.php:230
+#: src/Suggest/Diagnostics/SuggestChecks.php:278
 msgid "WordPress runs the searches (transport “rest”): slower than Meilisearch directly, and no public URL is needed."
 msgstr "WordPress lance les recherches (transport « rest ») : plus lent que Meilisearch en direct, mais aucune URL publique n’est nécessaire."
 
-#: src/Suggest/Diagnostics/SuggestChecks.php:237
+#: src/Suggest/Diagnostics/SuggestChecks.php:285
 msgid "No token can be signed: the admin key must be allowed to manage keys (Meilisearch › API keys), and Meilisearch must be reachable."
 msgstr "Aucun token ne peut être signé : la clé d’administration doit pouvoir gérer les clés (Meilisearch › API keys), et Meilisearch doit être joignable."
 
 #. translators: %s: the address the server uses
-#: src/Suggest/Diagnostics/SuggestChecks.php:248
+#: src/Suggest/Diagnostics/SuggestChecks.php:296
 #, php-format
 msgid "No public URL of Meilisearch is set: browsers will use the address the server uses (%s), which they may not reach. Set it below, or search through WordPress."
 msgstr "Aucune URL publique de Meilisearch n’est définie : les navigateurs utiliseront l’adresse du serveur (%s), qu’ils ne peuvent peut-être pas joindre. Renseignez-la ci-dessous, ou passez par WordPress."
 
 #. translators: %s: a URL
-#: src/Suggest/Diagnostics/SuggestChecks.php:254
+#: src/Suggest/Diagnostics/SuggestChecks.php:302
 #, php-format
 msgid "The site is served over HTTPS but Meilisearch’s public URL is %s: browsers block it. Serve Meilisearch over HTTPS."
 msgstr "Le site est servi en HTTPS mais l’URL publique de Meilisearch est %s : les navigateurs la bloquent. Servez Meilisearch en HTTPS."
 
 #. translators: %s: Meilisearch's answer
-#: src/Suggest/Diagnostics/SuggestChecks.php:278
+#: src/Suggest/Diagnostics/SuggestChecks.php:326
 #, php-format
 msgid "Meilisearch refused a search with the field’s token: %s"
 msgstr "Meilisearch a refusé une recherche avec le token du champ : %s"
 
 #. translators: 1: a source's key, 2: a template's name
-#: src/Suggest/Diagnostics/SuggestChecks.php:299
+#: src/Suggest/Diagnostics/SuggestChecks.php:347
 #, php-format
 msgid "Source “%1$s” is drawn by a JavaScript template: the theme must register window.MeiliScout.suggestTemplates[“%2$s”] (suggestions show their title until it does)."
 msgstr "La source « %1$s » est dessinée par un template JavaScript : le thème doit enregistrer window.MeiliScout.suggestTemplates[« %2$s »] (les suggestions affichent leur titre tant qu’il ne l’a pas fait)."
@@ -4218,23 +4218,23 @@ msgstr "Pondération de la recherche"
 msgid "How much each field counts in a search, per post type: a field with a higher weight ranks its matches first, and 0 leaves a field out."
 msgstr "Le poids de chaque champ dans une recherche, par type de contenu : un champ plus lourd classe ses résultats en premier, et 0 le met de côté."
 
-#: src/Config/Portability/Sections/EmbeddersSection.php:31
+#: src/Config/Portability/Sections/EmbeddersSection.php:32
 msgid "Embedders"
 msgstr "Embedders"
 
 #. translators: %d: a number of embedders
-#: src/Config/Portability/Sections/EmbeddersSection.php:40
+#: src/Config/Portability/Sections/EmbeddersSection.php:41
 #, php-format
 msgid "%d embedder, declared in code"
 msgid_plural "%d embedders, declared in code"
 msgstr[0] "%d embedder, déclaré dans le code"
 msgstr[1] "%d embedders, déclarés dans le code"
 
-#: src/Config/Portability/Sections/EmbeddersSection.php:47
+#: src/Config/Portability/Sections/EmbeddersSection.php:48
 msgid "No embedder is declared."
 msgstr "Aucun embedder n’est déclaré."
 
-#: src/Config/Portability/Sections/EmbeddersSection.php:73
+#: src/Config/Portability/Sections/EmbeddersSection.php:74
 msgid "Embedders are declared in code (meiliscout_register_embedder()): the import does not change them."
 msgstr "Les embedders sont déclarés dans le code (meiliscout_register_embedder()) : l’import ne les modifie pas."
 
@@ -4364,3 +4364,25 @@ msgid "%s hybrid search run by keywords, its embedder failing"
 msgid_plural "%s hybrid searches run by keywords, their embedder failing"
 msgstr[0] "%s recherche hybride servie par mots-clés (embedder en échec)"
 msgstr[1] "%s recherches hybrides servies par mots-clés (embedder en échec)"
+
+#. Plugin URI of the plugin
+#: plugin.php
+msgid "https://github.com/Pollora/MeiliScout"
+msgstr ""
+
+#. Author URI of the plugin
+#: plugin.php
+msgid "https://pollora.dev"
+msgstr ""
+
+#. translators: 1: a source's key, 2: an index's base name
+#: src/Suggest/Diagnostics/SuggestChecks.php:186
+#, php-format
+msgid "Source “%1$s”: the index “%2$s” holds no document. Run an indexation."
+msgstr "Source « %1$s » : l’index « %2$s » ne contient aucun document. Lancez une indexation."
+
+#. translators: 1: a source's key, 2: an index's base name
+#: src/Suggest/Diagnostics/SuggestChecks.php:190
+#, php-format
+msgid "Source “%1$s”: browsers read every field of the index “%2$s” that its filter lets through."
+msgstr "Source « %1$s » : les navigateurs lisent tous les champs de l’index « %2$s » que son filtre laisse passer."

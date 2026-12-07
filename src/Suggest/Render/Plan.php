@@ -44,14 +44,14 @@ final class Plan
                 }
             }
 
-            $index = IndexNames::active($source->isPosts() ? 'posts' : 'taxonomies');
-            $search = [
+            $index = IndexNames::active($source->indexBase());
+            $search = array_filter([
                 'indexUid' => $index,
                 'filter' => $source->filter(),
                 'limit' => $source->limit,
                 'attributesToRetrieve' => array_values(array_unique($fields)),
-                'attributesToHighlight' => [$source->isPosts() ? 'post_title' : 'name'],
-            ];
+                'attributesToHighlight' => [$source->titleField()],
+            ], static fn (mixed $value): bool => $value !== '');
             $entry = [
                 'key' => $source->key,
                 'type' => $source->type,
@@ -59,6 +59,11 @@ final class Plan
                 'limit' => $source->limit,
                 'search' => $search,
             ];
+
+            // What the client reads in another plugin's documents
+            if ($source->index !== null) {
+                $entry['fields'] = ['id' => $source->index->primaryKey, 'title' => $source->index->title, 'url' => $source->index->url];
+            }
 
             // Weights: one search per weight, the client merges them by weight × ranking score
             $tiers = $source->isPosts() && SearchWeights::isActive() ? WeightedSearch::tiers($source->objects, $index) : [];
