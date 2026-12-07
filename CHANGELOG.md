@@ -6,6 +6,7 @@
 
 - **PHP 8.3 or later is required** (8.2 is no longer supported).
 - Development: the repository follows the [Pollora harness](https://github.com/Pollora/harness).
+- The `RuntimeException`s MeiliScout throws now have a class of their own, which extends it: catching `RuntimeException` works as before.
 
 ## [2.8.0](https://github.com/Pollora/MeiliScout/releases/tag/2.8.0) - 2026-12-07
 

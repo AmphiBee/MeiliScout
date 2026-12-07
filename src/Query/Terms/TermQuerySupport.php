@@ -67,6 +67,7 @@ final class TermQuerySupport
         if ($taxonomies === []) {
             global $wpdb;
 
+            // nosemgrep: pollora.sec-03.wpdb-unprepared-query -- constant SQL, only $wpdb table names are interpolated
             $taxonomies = array_map('strval', (array) $wpdb->get_col("SELECT DISTINCT taxonomy FROM {$wpdb->term_taxonomy}"));
         }
 

@@ -88,7 +88,7 @@ class Container implements ContainerInterface
     public function get(string $id)
     {
         if (! isset($this->instances[$id])) {
-            throw new \RuntimeException("Service not found: $id");
+            throw new ServiceNotFoundException("Service not found: $id");
         }
 
         return $this->instances[$id];

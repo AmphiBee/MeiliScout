@@ -192,6 +192,7 @@ final class MetaKeyCatalog
         return match (true) {
             // A serialized array, read without building any object
             $all(static fn (string $value) => (bool) preg_match('/^a:\d+:\{.*\}$/s', $value)
+                // nosemgrep: pollora.sec-05.unsafe-functions -- allowed_classes is false: no object is built, only the type is read
                 && is_array(@unserialize($value, ['allowed_classes' => false]))) => self::TYPE_LIST,
             $all(static fn (string $value) => in_array(strtolower($value), ['0', '1', 'true', 'false', 'yes', 'no', 'on', 'off'], true))
                 && ! $all(static fn (string $value) => in_array($value, ['0', '1'], true)) => self::TYPE_BOOLEAN,

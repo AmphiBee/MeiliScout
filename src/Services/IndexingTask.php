@@ -130,7 +130,7 @@ final class IndexingTask
      */
     private function documents(): ItemSync
     {
-        $client = ClientFactory::getClient() ?? throw new \RuntimeException('Meilisearch is not configured: the documents cannot be written.');
+        $client = ClientFactory::getClient() ?? throw new MeilisearchUnavailableException('Meilisearch is not configured: the documents cannot be written.');
 
         return new ItemSync(new DocumentWriter($client), null);
     }

@@ -271,17 +271,14 @@ class PostIndexable implements Indexable
             return [];
         }
 
-        $escapedTypes = array_map(fn($type) => esc_sql((string) $type), $postTypes);
-        $postTypesStr = "'" . implode("','", $escapedTypes) . "'";
+        $placeholders = implode(', ', array_fill(0, count($postTypes), '%s'));
 
-        $query = "
+        return $wpdb->get_col($wpdb->prepare("
             SELECT DISTINCT meta_key
             FROM {$wpdb->postmeta} pm
             JOIN {$wpdb->posts} p ON p.ID = pm.post_id
-            WHERE p.post_type IN ({$postTypesStr})
-        ";
-
-        return $wpdb->get_col($query);
+            WHERE p.post_type IN ({$placeholders})
+        ", array_map('strval', array_values($postTypes))));
     }
 
     /**

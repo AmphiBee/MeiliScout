@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Documents;
 
+use Pollora\MeiliScout\Services\MeilisearchUnavailableException;
 use Pollora\MeiliScout\Config\RealtimeIndexing;
 use Pollora\MeiliScout\Contracts\Indexable;
 use Pollora\MeiliScout\Indexables\PostIndexable;
@@ -113,7 +114,7 @@ final class ItemSync
         $indexable = self::registered($indexName);
 
         if ($indexable === null) {
-            throw new \RuntimeException("No indexable of meiliscout/indexables writes to the index {$indexName}.");
+            throw new UnknownIndexException("No indexable of meiliscout/indexables writes to the index {$indexName}.");
         }
 
         if ($action === self::DELETE) {
@@ -172,6 +173,6 @@ final class ItemSync
      */
     private function writer(): DocumentWriter
     {
-        return $this->writer ?? throw new \RuntimeException('Meilisearch is not configured: the documents cannot be written.');
+        return $this->writer ?? throw new MeilisearchUnavailableException('Meilisearch is not configured: the documents cannot be written.');
     }
 }

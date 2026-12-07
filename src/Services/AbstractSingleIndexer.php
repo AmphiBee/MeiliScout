@@ -110,7 +110,7 @@ abstract class AbstractSingleIndexer
     protected function client(): Client
     {
         if ($this->client === null) {
-            throw new \RuntimeException('Meilisearch is not reachable: check the host and the API key.');
+            throw new MeilisearchUnavailableException('Meilisearch is not reachable: check the host and the API key.');
         }
 
         return $this->client;

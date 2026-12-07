@@ -285,6 +285,7 @@ final class QuerySupport
         };
 
         return $where !== null
+            // nosemgrep: pollora.sec-03.wpdb-unprepared-query -- $where and $statuses are built with $wpdb->prepare() above
             && (int) $wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->posts} WHERE {$where} AND post_status NOT IN ({$statuses})") > 0;
     }
 
