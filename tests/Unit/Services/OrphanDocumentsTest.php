@@ -58,7 +58,7 @@ namespace Pollora\MeiliScout\Tests\Unit\Services {
         expect($count)->toBe(3)
             ->and($deleted)->toBe([7, 1500, 2499])
             ->and(array_column($reads, 'offset'))->toBe([0, 1000, 2000])
-            ->and($reads[0]['fields'])->toBe(['ID']);
+            ->and((array) $reads[0]['fields'])->toBe(['ID']); // a string in meilisearch-php 1.12
     });
 
     test('terms are checked by term id', function () {
@@ -73,7 +73,7 @@ namespace Pollora\MeiliScout\Tests\Unit\Services {
         expect((new OrphanDocuments(clientFor($index, $this), $existing))->delete(new TaxonomyIndexable, 'example_test_taxonomies'))->toBe(1)
             ->and($deleted)->toBe([3])
             ->and($asked)->toBe([TaxonomyIndexable::class, [3, 4]])
-            ->and($reads[0]['fields'])->toBe(['term_id']);
+            ->and((array) $reads[0]['fields'])->toBe(['term_id']);
     });
 
     test('nothing gone, nothing deleted; an empty index is read once', function () {
