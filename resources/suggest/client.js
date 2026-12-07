@@ -125,6 +125,41 @@ const scalar = ( value ) => {
 };
 
 /**
+ * What a suggestion of another plugin's index reads in its document: the
+ * fields its source names (Suggest\Render\Plan, `fields`).
+ *
+ * @param {Object} source The plan's source: its key, and the fields it reads (id, title, url).
+ * @param {Object} doc    A hit.
+ * @return {Object} The document's parts: raw, formatted, id, kind, url.
+ */
+const indexParts = ( source, doc ) => ( {
+	raw: doc[ source.fields.title ],
+	formatted: doc._formatted?.[ source.fields.title ],
+	id: doc[ source.fields.id ],
+	kind: source.key,
+	url: source.fields.url ? doc[ source.fields.url ] : '',
+} );
+
+/**
+ * What a suggestion of the posts or taxonomies index reads in its document.
+ *
+ * @param {{type: string}} source The plan's source.
+ * @param {Object}         doc    A hit.
+ * @return {Object} The document's parts: raw, formatted, id, kind, url.
+ */
+const wordpressParts = ( source, doc ) => {
+	const isPosts = source.type === 'posts';
+
+	return {
+		raw: isPosts ? doc.post_title : doc.name,
+		formatted: isPosts ? doc._formatted?.post_title : doc._formatted?.name,
+		id: isPosts ? doc.ID : doc.term_id,
+		kind: String( isPosts ? doc.post_type : doc.taxonomy ),
+		url: doc.url,
+	};
+};
+
+/**
  * A suggestion from a document: Meilisearch's hit of a source.
  *
  * @param {{type: string}}         source The plan's source.
@@ -134,14 +169,11 @@ const scalar = ( value ) => {
  * @return {Object} The suggestion.
  */
 export const suggestionFromDocument = ( source, doc, labels, prefix ) => {
-	const isPosts = source.type === 'posts';
-	const raw = isPosts ? doc.post_title : doc.name;
-	const formatted = isPosts
-		? doc._formatted?.post_title
-		: doc._formatted?.name;
+	const isIndex = source.type === 'index';
+	const { raw, formatted, id, kind, url } = isIndex
+		? indexParts( source, doc )
+		: wordpressParts( source, doc );
 	const parts = titleParts( formatted ?? raw );
-	const id = isPosts ? doc.ID : doc.term_id;
-	const kind = String( isPosts ? doc.post_type : doc.taxonomy );
 
 	const metas = {};
 	for ( const [ key, value ] of Object.entries( doc.metas || {} ) ) {
@@ -151,13 +183,17 @@ export const suggestionFromDocument = ( source, doc, labels, prefix ) => {
 	}
 
 	return {
-		optionId: `${ prefix }-${ id }`,
-		id: Number( id ?? 0 ),
-		url: String( doc.url ?? '' ),
+		// Another plugin's ids may be strings: kept, and made safe for the DOM
+		optionId: `${ prefix }-${ String( id ?? '' ).replace(
+			/[^A-Za-z0-9_-]/g,
+			'-'
+		) }`,
+		id: isIndex ? id : Number( id ?? 0 ),
+		url: String( url ?? '' ),
 		title: decodeEntities( raw ),
 		titleParts: parts,
 		type: kind,
-		meta: labels[ kind ] ?? kind,
+		meta: isIndex ? '' : ( labels[ kind ] ?? kind ),
 		image: String( doc.thumbnail?.url ?? '' ),
 		imageAlt: String( doc.thumbnail?.alt ?? '' ),
 		count: Number( doc.count ?? 0 ),
@@ -168,6 +204,18 @@ export const suggestionFromDocument = ( source, doc, labels, prefix ) => {
 		doc,
 	};
 };
+
+/**
+ * What the keyboard walks for a suggestion: where it leads, or, without an
+ * address, the value it completes the field with.
+ *
+ * @param {Object} hit A suggestion.
+ * @return {{id: string, url: string, value?: string}} The option.
+ */
+export const optionOf = ( hit ) =>
+	hit.url
+		? { id: hit.optionId, url: hit.url }
+		: { id: hit.optionId, url: '', value: hit.title };
 
 /**
  * Meilisearch's answers as the field shows them: a group per source, the
@@ -199,9 +247,7 @@ export const readAnswers = ( plan, results, labels, dom ) => {
 					`${ dom }-${ position }`
 				)
 		);
-		hits.forEach( ( hit ) =>
-			options.push( { id: hit.optionId, url: hit.url } )
-		);
+		hits.forEach( ( hit ) => options.push( optionOf( hit ) ) );
 		groups.push( { key: source.key, hits, hasHits: hits.length > 0 } );
 	} );
 
@@ -221,9 +267,7 @@ export const limitAnswer = ( answer, perGroup ) => {
 		const hits = group.hits.slice( 0, perGroup );
 		return { ...group, hits, hasHits: hits.length > 0 };
 	} );
-	const options = groups.flatMap( ( group ) =>
-		group.hits.map( ( hit ) => ( { id: hit.optionId, url: hit.url } ) )
-	);
+	const options = groups.flatMap( ( group ) => group.hits.map( optionOf ) );
 
 	return { groups, options, total: options.length };
 };
@@ -338,7 +382,7 @@ export const optionFrom = ( template, hit, activeId, doc ) => {
 	node.setAttribute( 'tabindex', '-1' );
 	node.setAttribute( 'aria-selected', String( hit.optionId === activeId ) );
 	node.classList.toggle( 'is-active', hit.optionId === activeId );
-	if ( node.tagName === 'A' && ! node.getAttribute( 'href' ) ) {
+	if ( node.tagName === 'A' && hit.url && ! node.getAttribute( 'href' ) ) {
 		node.setAttribute( 'href', hit.url );
 	}
 	node.classList.add( 'meiliscout-suggest__option' );

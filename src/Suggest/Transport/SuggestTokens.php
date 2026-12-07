@@ -19,7 +19,8 @@ use Pollora\MeiliScout\Suggest\Definition\SuggestDefinition;
  *
  * - posts: the post types of the field's sources, published, without a
  *   password (and in the request's language when a language plugin runs);
- * - terms: the taxonomies of the field's sources.
+ * - terms: the taxonomies of the field's sources;
+ * - another plugin's index: the filter of the sources reading it, if every one has one.
  *
  * The same for every visitor of a language: it expires on the hour, a day
  * later (meiliscout/suggest/token_lifetime), so pages cached within the same
@@ -62,7 +63,7 @@ final class SuggestTokens
     /**
      * The token's search rules by index: only for the indexes the field reads.
      *
-     * @return array<string, array{filter: string}>
+     * @return array<string, array{filter: string}|null> Null: the whole index
      */
     public static function rules(SuggestDefinition $definition): array
     {
@@ -76,7 +77,35 @@ final class SuggestTokens
             $rules[IndexNames::active('taxonomies')] = ['filter' => self::termsFilter($definition)];
         }
 
+        foreach ($definition->indexes() as $base) {
+            $filter = self::indexFilter($definition, $base);
+            $rules[IndexNames::active($base)] = $filter === '' ? null : ['filter' => $filter];
+        }
+
         return $rules;
+    }
+
+    /**
+     * What may be read in another plugin's index: what any of the sources
+     * reading it may read. Empty when one of them reads the whole index.
+     */
+    public static function indexFilter(SuggestDefinition $definition, string $base): string
+    {
+        $filters = [];
+
+        foreach ($definition->sources as $source) {
+            if ($source->index === null || $source->indexBase() !== $base) {
+                continue;
+            }
+
+            if ($source->index->filter === null) {
+                return '';
+            }
+
+            $filters[] = '('.$source->index->filter.')';
+        }
+
+        return implode(' OR ', array_unique($filters));
     }
 
     /**

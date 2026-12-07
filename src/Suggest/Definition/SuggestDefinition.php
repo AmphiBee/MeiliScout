@@ -5,7 +5,12 @@ declare(strict_types=1);
 namespace Pollora\MeiliScout\Suggest\Definition;
 
 use Pollora\MeiliScout\Config\Settings;
+use Pollora\MeiliScout\Contracts\Indexable;
+use Pollora\MeiliScout\Documents\ItemSync;
+use Pollora\MeiliScout\Indexables\PostIndexable;
+use Pollora\MeiliScout\Indexables\TaxonomyIndexable;
 use Pollora\MeiliScout\Listings\PublicFields;
+use Pollora\MeiliScout\Services\IndexNames;
 use Pollora\MeiliScout\Suggest\Template\SuggestTemplate;
 
 /**
@@ -14,7 +19,7 @@ use Pollora\MeiliScout\Suggest\Template\SuggestTemplate;
  * PHP (meiliscout_register_suggest()) or by a block; both give this structure.
  *
  * Validated once: a source naming an unindexed post type, taxonomy or meta key,
- * or an unknown option, is refused with every reason.
+ * an index no plugin declares, or an unknown option, is refused with every reason.
  */
 final class SuggestDefinition
 {
@@ -60,6 +65,16 @@ final class SuggestDefinition
     public function taxonomies(): array
     {
         return $this->objects(SuggestSource::TERMS);
+    }
+
+    /**
+     * Every other plugin's index the sources read (base names), in order of appearance.
+     *
+     * @return list<string>
+     */
+    public function indexes(): array
+    {
+        return $this->objects(SuggestSource::INDEX);
     }
 
     /**
@@ -158,8 +173,17 @@ final class SuggestDefinition
             }
 
             $type = (string) ($source['type'] ?? SuggestSource::POSTS);
-            if (! in_array($type, [SuggestSource::POSTS, SuggestSource::TERMS], true)) {
-                $errors[] = sprintf('The source "%s": type must be posts or terms.', $key);
+            if (! in_array($type, SuggestSource::TYPES, true)) {
+                $errors[] = sprintf('The source "%s": type must be posts, terms or index.', $key);
+
+                continue;
+            }
+
+            if ($type === SuggestSource::INDEX) {
+                $indexSource = self::indexSource($key, $source, $errors);
+                if ($indexSource instanceof SuggestSource) {
+                    $sources[$key] = $indexSource;
+                }
 
                 continue;
             }
@@ -180,12 +204,7 @@ final class SuggestDefinition
             }
 
             $limit = self::integer($source, 'limit', $isPosts ? 5 : 3, 1, self::MAX_LIMIT, $errors, "The source \"{$key}\": ");
-
-            $template = $source['template'] ?? null;
-            if ($template !== null && ! is_callable($template) && ! $template instanceof SuggestTemplate && (! is_string($template) || trim($template) === '')) {
-                $errors[] = sprintf('The source "%s": template must be a callable, a SuggestTemplate, or a string (HTML, blade:<view>, twig:<template>, js:<name> or a theme template part).', $key);
-                $template = null;
-            }
+            $template = self::template($key, $source, $errors);
 
             $fields = [];
             foreach ((array) ($source['fields'] ?? []) as $name) {
@@ -198,20 +217,138 @@ final class SuggestDefinition
                 $fields[] = $name;
             }
 
-            $label = $source['label'] ?? '';
-            if (! is_string($label)) {
-                $errors[] = sprintf('The source "%s": label must be a string.', $key);
-                $label = '';
-            }
-
-            foreach (array_diff(array_keys($source), ['type', $field, 'limit', 'label', 'template', 'fields']) as $unknown) {
-                $errors[] = sprintf('The source "%s": unknown option "%s".', $key, $unknown);
-            }
+            $label = self::label($key, $source, $errors);
+            self::unknownOptions($key, $source, ['type', $field, 'limit', 'label', 'template', 'fields'], $errors);
 
             $sources[$key] = new SuggestSource($key, $type, $objects, $limit, $label, $template, array_values(array_unique($fields)));
         }
 
         return $sources;
+    }
+
+    /**
+     * A source reading another plugin's index: one declared through
+     * meiliscout/indexables, whose documents browsers then read whole.
+     *
+     * @param  array<array-key, mixed>  $source
+     * @param  list<string>  $errors
+     */
+    private static function indexSource(string $key, array $source, array &$errors): ?SuggestSource
+    {
+        $count = count($errors);
+        $base = $source['index'] ?? null;
+        $indexable = is_string($base) && $base !== '' ? ItemSync::registered(IndexNames::target($base)) : null;
+
+        if (! is_string($base) || $base === '') {
+            $errors[] = sprintf('The source "%s": index is required, the base name of an index declared through meiliscout/indexables.', $key);
+        } elseif (! $indexable instanceof Indexable || $indexable instanceof PostIndexable || $indexable instanceof TaxonomyIndexable) {
+            $errors[] = sprintf('The source "%s": no plugin declares the index "%s" through meiliscout/indexables (posts and terms are the posts and terms types).', $key, $base);
+        }
+
+        $title = self::attribute($key, $source, 'title', true, $errors);
+        $url = self::attribute($key, $source, 'url', false, $errors);
+
+        $filter = $source['filter'] ?? null;
+        if ($filter !== null && (! is_string($filter) || trim($filter) === '')) {
+            $errors[] = sprintf('The source "%s": filter must be a Meilisearch filter.', $key);
+        }
+
+        $fields = [];
+        foreach ((array) ($source['fields'] ?? []) as $name) {
+            if (! is_string($name) || ! self::isAttribute($name)) {
+                $errors[] = sprintf('The source "%s": "%s" in fields is not a document field name.', $key, is_scalar($name) ? (string) $name : gettype($name));
+
+                continue;
+            }
+            $fields[] = $name;
+        }
+
+        $limit = self::integer($source, 'limit', 5, 1, self::MAX_LIMIT, $errors, "The source \"{$key}\": ");
+        $template = self::template($key, $source, $errors);
+        $label = self::label($key, $source, $errors);
+        self::unknownOptions($key, $source, ['type', 'index', 'title', 'url', 'filter', 'limit', 'label', 'template', 'fields'], $errors);
+
+        if (count($errors) > $count || ! $indexable instanceof Indexable || $title === null) {
+            return null;
+        }
+
+        $index = new IndexSource($indexable->getPrimaryKey(), $title, $url, is_string($filter) ? trim($filter) : null);
+
+        return new SuggestSource($key, SuggestSource::INDEX, [$base], $limit, $label, $template, array_values(array_unique($fields)), $index);
+    }
+
+    /**
+     * A document field named by an option of an index source.
+     *
+     * @param  array<array-key, mixed>  $source
+     * @param  list<string>  $errors
+     */
+    private static function attribute(string $key, array $source, string $option, bool $required, array &$errors): ?string
+    {
+        $value = $source[$option] ?? null;
+
+        if ($value === null && ! $required) {
+            return null;
+        }
+
+        if (! is_string($value) || ! self::isAttribute($value)) {
+            $errors[] = sprintf('The source "%s": %s must be the name of a document field.', $key, $option);
+
+            return null;
+        }
+
+        return $value;
+    }
+
+    private static function isAttribute(string $name): bool
+    {
+        return (bool) preg_match('/^[A-Za-z_][A-Za-z0-9_]*\z/', $name);
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $source
+     * @param  list<string>  $errors
+     */
+    private static function template(string $key, array $source, array &$errors): mixed
+    {
+        $template = $source['template'] ?? null;
+
+        if ($template !== null && ! is_callable($template) && ! $template instanceof SuggestTemplate && (! is_string($template) || trim($template) === '')) {
+            $errors[] = sprintf('The source "%s": template must be a callable, a SuggestTemplate, or a string (HTML, blade:<view>, twig:<template>, js:<name> or a theme template part).', $key);
+
+            return null;
+        }
+
+        return $template;
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $source
+     * @param  list<string>  $errors
+     */
+    private static function label(string $key, array $source, array &$errors): string
+    {
+        $label = $source['label'] ?? '';
+
+        if (! is_string($label)) {
+            $errors[] = sprintf('The source "%s": label must be a string.', $key);
+
+            return '';
+        }
+
+        return $label;
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $source
+     * @param  list<string>  $known
+     * @param  list<string>  $errors
+     */
+    private static function unknownOptions(string $key, array $source, array $known, array &$errors): void
+    {
+        foreach (array_diff(array_keys($source), $known) as $unknown) {
+            $errors[] = sprintf('The source "%s": unknown option "%s".', $key, $unknown);
+        }
     }
 
     /**

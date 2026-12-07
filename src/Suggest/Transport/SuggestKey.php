@@ -6,12 +6,17 @@ namespace Pollora\MeiliScout\Suggest\Transport;
 
 use Meilisearch\Client;
 use Pollora\MeiliScout\Config\Settings;
+use Pollora\MeiliScout\Documents\ItemSync;
+use Pollora\MeiliScout\Indexables\PostIndexable;
+use Pollora\MeiliScout\Indexables\TaxonomyIndexable;
 use Pollora\MeiliScout\Services\ClientFactory;
 use Pollora\MeiliScout\Services\IndexNames;
 
 /**
  * The Meilisearch key the suggest fields' tenant tokens are signed with:
- * search only, on the posts and taxonomies indexes only. Its own key, apart
+ * search only, on the posts and taxonomies indexes and the other plugins'
+ * indexes (meiliscout/indexables), which a token opens only to the fields
+ * reading them. Its own key, apart
  * from the site's search key and from the front listings' key (a leak or a
  * rotation of one never touches the others).
  *
@@ -35,7 +40,15 @@ final class SuggestKey
      */
     public static function indexes(): array
     {
-        return [IndexNames::active('posts'), IndexNames::active('taxonomies')];
+        $indexes = [IndexNames::active('posts'), IndexNames::active('taxonomies')];
+
+        foreach (ItemSync::indexables() as $indexable) {
+            if (! $indexable instanceof PostIndexable && ! $indexable instanceof TaxonomyIndexable) {
+                $indexes[] = IndexNames::active(IndexNames::baseOf($indexable->getIndexName()));
+            }
+        }
+
+        return array_values(array_unique($indexes));
     }
 
     /**
@@ -102,7 +115,7 @@ final class SuggestKey
             $admin->createKey([
                 'uid' => $uid,
                 'name' => 'MeiliScout suggest',
-                'description' => 'Signs the tenant tokens of the search fields with suggestions (search on the posts and taxonomies indexes).',
+                'description' => 'Signs the tenant tokens of the search fields with suggestions (search on the posts, taxonomies and other plugins\' indexes).',
                 'actions' => ['search'],
                 'indexes' => $indexes,
                 'expiresAt' => null,

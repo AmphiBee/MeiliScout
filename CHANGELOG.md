@@ -10,6 +10,12 @@
 - **Class constants are typed.** A class that extends one of MeiliScout's and redeclares a constant must repeat its type.
 - **Some methods now declare types** (`IndexCommand`, `Settings::save()`, `Application::boot()`, `ArrayQuery::set()`, the sitemap providers and the service providers' `register()`/`processIndexation()`). A class that extends one of them and overrides such a method must declare a compatible signature.
 
+### Search fields with suggestions
+
+- **Sources reading another plugin's index**: `'type' => 'index'` suggests the documents of an index declared through `meiliscout/indexables` (`index`, `title`, optional `url`, `filter`, `fields`). The browser still asks Meilisearch directly: the suggest key covers these indexes, and a field's token opens only the ones it reads, with its sources' filter. See [docs/AUTOSUGGEST.md](docs/AUTOSUGGEST.md#another-plugins-index).
+- **A suggestion without an address completes the field**: choosing it puts its title in the field and submits the form, after `meiliscout-suggest:choose` (cancelable, with the suggestion and its document) on the input. A JavaScript template's link no longer gets an empty `href`.
+- Diagnostics: an index source's documents are counted, an empty index is reported, and a note says browsers read its documents whole.
+
 ## [2.8.1](https://github.com/Pollora/MeiliScout/releases/tag/2.8.1) - 2026-12-07
 
 ### Fixed

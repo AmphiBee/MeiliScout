@@ -113,7 +113,7 @@ const { state } = store( NAMESPACE, {
 					move( context, event.key === 'ArrowDown' ? 1 : -1 );
 					break;
 				case 'Enter':
-					// An active suggestion is followed; else the form submits
+					// An active suggestion is followed or completes the field; else the form submits
 					if ( context.activeId ) {
 						const option = context.options.find(
 							( o ) => o.id === context.activeId
@@ -122,6 +122,9 @@ const { state } = store( NAMESPACE, {
 							event.preventDefault();
 							remember( context, option.query ?? context.query );
 							window.location.assign( option.url );
+						} else if ( option?.value !== undefined ) {
+							event.preventDefault();
+							complete( context, option );
 						}
 					}
 					break;
@@ -184,6 +187,16 @@ const { state } = store( NAMESPACE, {
 		 */
 		panelClick( event ) {
 			const context = getContext();
+			const chosen = event.target.closest?.( '[role="option"]' );
+			const option = chosen
+				? context.options.find( ( o ) => o.id === chosen.id )
+				: null;
+			if ( option?.value !== undefined ) {
+				event.preventDefault();
+				complete( context, option );
+				return;
+			}
+
 			const link = event.target.closest?.( 'a[role="option"]' );
 			if ( link ) {
 				remember(
@@ -458,6 +471,46 @@ function showRecent( context ) {
 	} ) );
 	context.activeId = '';
 	context.open = context.sheet || context.recent.length > 0;
+}
+
+/**
+ * A suggestion without an address chosen: it completes the field, then the
+ * form submits with it. `meiliscout-suggest:choose` comes first, on the
+ * field's input, with the suggestion (its document in `suggestion.doc`): a
+ * theme cancels it to keep the form from submitting.
+ *
+ * @param {Object}                      context
+ * @param {{id: string, value: string}} option  The option chosen.
+ */
+function complete( context, option ) {
+	const input = document.getElementById( `${ context.id }-input` );
+	const suggestion = context.groups
+		.flatMap( ( group ) => group.hits )
+		.find( ( hit ) => hit.optionId === option.id );
+
+	input.value = option.value;
+	context.query = option.value;
+
+	const proceed = input.dispatchEvent(
+		new CustomEvent( 'meiliscout-suggest:choose', {
+			bubbles: true,
+			cancelable: true,
+			// A plain copy: the store's proxies stay inside the store
+			detail: {
+				field: context.field,
+				suggestion: JSON.parse( JSON.stringify( suggestion ?? null ) ),
+			},
+		} )
+	);
+
+	if ( proceed && input.form ) {
+		input.form.requestSubmit();
+		return;
+	}
+
+	remember( context, option.value );
+	cancel( context );
+	close( context );
 }
 
 /**

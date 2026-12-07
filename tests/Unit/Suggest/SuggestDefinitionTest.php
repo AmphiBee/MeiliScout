@@ -83,7 +83,7 @@ test('every error is given at once', function () {
 test('a field needs sources, and each source its objects', function () {
     expect(suggestErrors([]))->toContain('sources is required: at least one group of suggestions.')
         ->and(suggestErrors(['sources' => ['posts' => []]]))->toContain('The source "posts": post_types is required.')
-        ->and(suggestErrors(['sources' => ['t' => ['type' => 'users']]]))->toContain('The source "t": type must be posts or terms.');
+        ->and(suggestErrors(['sources' => ['t' => ['type' => 'users']]]))->toContain('The source "t": type must be posts, terms or index.');
 });
 
 test('the registry validates on first use, and says why a field cannot be served', function () {

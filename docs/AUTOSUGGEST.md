@@ -34,12 +34,55 @@ A source:
 
 | Option | Default | |
 |---|---|---|
-| `type` | `posts` | `posts` or `terms` |
+| `type` | `posts` | `posts`, `terms` or `index` ([another plugin's index](#another-plugins-index)) |
 | `post_types` / `taxonomies` | required | What the group reads; must be indexed |
 | `limit` | `5` for posts, `3` for terms | 1 to 20 |
 | `label` | | The group's heading |
 | `template` | the default one | How a suggestion is drawn ([below](#drawing-a-suggestion)) |
 | `fields` | `[]` | Public document fields the template reads, besides the default suggestion's |
+
+### Another plugin's index
+
+A source of type `index` reads the documents of an index another plugin or the theme declares through `meiliscout/indexables` (an `Indexable`, written with `meiliscout_sync_items()`):
+
+```php
+meiliscout_register_suggest('places', [
+    'sources' => [
+        'places' => [
+            'type' => 'index',
+            'index' => 'places',     // the base name: IndexNames::target('places') is the indexable's getIndexName()
+            'title' => 'label',      // the field shown, and marked where it matches
+            'url' => 'link',         // optional: the field holding where a suggestion leads
+            'filter' => 'open = true', // optional: the token's, browsers cannot widen it
+            'limit' => 8,
+        ],
+    ],
+    'results_url' => home_url('/places/'),
+    'search_param' => 'place',
+]);
+```
+
+| Option | Default | |
+|---|---|---|
+| `index` | required | Base name of an index of `meiliscout/indexables` (not posts or taxonomies) |
+| `title` | required | Field of the document shown as the suggestion's title |
+| `url` | none | Field holding the suggestion's address |
+| `filter` | none | Meilisearch filter added to every search by the token (its fields must be filterable) |
+| `limit`, `label`, `template` | `5`, `''`, the default one | As for the other sources |
+| `fields` | `[]` | Other document fields the template reads |
+
+A suggestion's `id` is the document's primary key (a string or a number), its `type` the source's key, its `meta` empty; `doc` holds the document. **Browsers read every field of the documents the filter lets through**: put in such an index only what any visitor may see.
+
+A suggestion **without an address completes the field**: choosing it (click or Enter) puts its title in the field, then the form submits with it. Before that, the input dispatches `meiliscout-suggest:choose` (cancelable, bubbling) with `{ field, suggestion }`: a theme reads the document (`suggestion.doc`) or cancels the event to keep the form from submitting.
+
+```js
+document.addEventListener( 'meiliscout-suggest:choose', ( event ) => {
+    if ( event.detail.field === 'places' ) {
+        event.preventDefault();
+        fillTheForm( event.detail.suggestion.doc );
+    }
+} );
+```
 
 ## Printing a field
 
@@ -154,8 +197,8 @@ The function receives the suggestion and `{ html, escape }` and returns `html` m
 
 ## Key and token
 
-- **Its own Meilisearch key**, made by MeiliScout with the admin key the first time a field needs it: search only, on the posts and taxonomies indexes only. It is apart from the site's search key and from the listings' key: a leak or a rotation of one never touches the others.
-- A **token** per field (and per language when a language plugin runs) carries the filter the browser cannot widen: the field's post types, published, without a password; the field's taxonomies. It expires on the hour, a day later (`meiliscout/suggest/token_lifetime`).
+- **Its own Meilisearch key**, made by MeiliScout with the admin key the first time a field needs it: search only, on the posts and taxonomies indexes and the indexes of `meiliscout/indexables` (a token opens only those its field reads). A new index declared there makes a new key: the old one is deleted, pages carrying its tokens ask for new ones. It is apart from the site's search key and from the listings' key: a leak or a rotation of one never touches the others.
+- A **token** per field (and per language when a language plugin runs) carries the filter the browser cannot widen: the field's post types, published, without a password; the field's taxonomies; for another plugin's index, its sources' `filter` (the whole index when one of them has none). It expires on the hour, a day later (`meiliscout/suggest/token_lifetime`).
 - `GET /wp-json/meiliscout/v1/suggest/{id}/token` gives a fresh one (`{value, exp, host}`), cacheable for five minutes.
 - Browsers reach Meilisearch at its **public URL** (the one set for the listings, Settings › Listings). Meilisearch answers the CORS preflight once a day per browser (`access-control-max-age: 86400`); a reverse proxy in front of it must pass `authorization` and `content-type`.
 
