@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.8.1](https://github.com/Pollora/MeiliScout/releases/tag/2.8.1) - 2026-12-07
+
+### Fixed
+
+- **Search weights now apply to `WP_Query` searches.** Since 2.6.0 they only ranked the suggestion fields and the admin preview: a site search ignored them, a field at 0 was still searched, and `$query->meiliscout['weighted']` was never set. Sites that saved weights will see their search results change.
+
 ## [2.8.0](https://github.com/Pollora/MeiliScout/releases/tag/2.8.0) - 2026-12-07
 
 ### MeiliScout moves to Pollora
