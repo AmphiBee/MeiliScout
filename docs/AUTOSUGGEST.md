@@ -66,8 +66,8 @@ meiliscout_register_suggest('places', [
 |---|---|---|
 | `index` | required | Base name of an index of `meiliscout/indexables` (not posts or taxonomies) |
 | `title` | required | Field of the document shown as the suggestion's title |
-| `url` | none | Field holding the suggestion's address |
-| `filter` | none | Meilisearch filter added to every search by the token (its fields must be filterable) |
+| `url` | none | Field holding the suggestion's address: relative, `http` or `https`. Any other value is ignored, and the suggestion completes the field |
+| `filter` | none | Meilisearch filter of this source (its fields must be filterable). The token lets through what any source of the field reading that index may read |
 | `limit`, `label`, `template` | `5`, `''`, the default one | As for the other sources |
 | `fields` | `[]` | Other document fields the template reads |
 
