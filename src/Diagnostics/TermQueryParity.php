@@ -383,37 +383,48 @@ final class TermQueryParity
     {
         global $wpdb;
 
+        // nosemgrep: pollora.sec-03.wpdb-unprepared-query -- constant SQL, only $wpdb table names are interpolated
         $tags = array_map('intval', $wpdb->get_col("SELECT term_id FROM {$wpdb->term_taxonomy} WHERE taxonomy = 'post_tag' AND count > 0 ORDER BY term_id"));
+        // nosemgrep: pollora.sec-03.wpdb-unprepared-query -- constant SQL, only $wpdb table names are interpolated
         $tagRows = $wpdb->get_results("SELECT t.slug, t.name, tt.term_taxonomy_id FROM {$wpdb->terms} t JOIN {$wpdb->term_taxonomy} tt USING (term_id) WHERE tt.taxonomy = 'post_tag' AND tt.count > 0 ORDER BY t.term_id LIMIT 4");
 
         // A category with grandchildren, empty itself
+        // nosemgrep: pollora.sec-03.wpdb-unprepared-query -- constant SQL, only $wpdb table names are interpolated
         $branch = $wpdb->get_row("SELECT top.term_id AS top, middle.term_id AS middle, leaf.term_id AS leaf
             FROM {$wpdb->term_taxonomy} leaf
             JOIN {$wpdb->term_taxonomy} middle ON middle.term_id = leaf.parent AND middle.taxonomy = 'category'
             JOIN {$wpdb->term_taxonomy} top ON top.term_id = middle.parent AND top.taxonomy = 'category'
             WHERE leaf.taxonomy = 'category' AND leaf.count > 0 AND top.count = 0 LIMIT 1", ARRAY_A);
 
+        // nosemgrep: pollora.sec-03.wpdb-unprepared-query -- constant SQL, only $wpdb table names are interpolated
         $accented = $wpdb->get_var("SELECT t.name FROM {$wpdb->terms} t JOIN {$wpdb->term_taxonomy} tt USING (term_id) WHERE tt.taxonomy = 'category' AND tt.count > 0 AND t.name REGEXP '[éèàçô]' LIMIT 1");
+        // nosemgrep: pollora.sec-03.wpdb-unprepared-query -- constant SQL, only $wpdb table names are interpolated
         $custom = $wpdb->get_var("SELECT taxonomy FROM {$wpdb->term_taxonomy} WHERE taxonomy NOT IN ('category', 'post_tag', 'nav_menu', 'post_format', 'wp_theme', 'wp_template_part_area') GROUP BY taxonomy ORDER BY COUNT(*) DESC LIMIT 1");
         $search = isset($tagRows[0]) ? mb_substr((string) $tagRows[0]->name, 1, 4) : null;
 
         return [
             'tags' => $tags,
+            // nosemgrep: pollora.sec-03.wpdb-unprepared-query -- constant SQL, only $wpdb table names are interpolated
             'categories' => array_map('intval', $wpdb->get_col("SELECT term_id FROM {$wpdb->term_taxonomy} WHERE taxonomy = 'category' ORDER BY term_id")),
             'tag_slug' => isset($tagRows[0]) ? (string) $tagRows[0]->slug : null,
             'tag_slugs' => array_map(static fn ($row) => (string) $row->slug, array_reverse($tagRows)),
             'tag_names' => array_map(static fn ($row) => (string) $row->name, array_slice($tagRows, 0, 2)),
             'tt_ids' => array_map(static fn ($row) => (int) $row->term_taxonomy_id, array_slice($tagRows, 1, 2)),
             'branch' => is_array($branch) ? array_map('intval', $branch) : null,
+            // nosemgrep: pollora.sec-03.wpdb-unprepared-query -- constant SQL, only $wpdb table names are interpolated
             'empty_leaf' => (int) $wpdb->get_var("SELECT tt.term_id FROM {$wpdb->term_taxonomy} tt WHERE tt.taxonomy = 'category' AND tt.count = 0 AND NOT EXISTS (SELECT 1 FROM {$wpdb->term_taxonomy} c WHERE c.parent = tt.term_id) LIMIT 1"),
             'accented_name' => is_string($accented) ? $accented : null,
             'custom' => is_string($custom) ? $custom : null,
             'search' => $search !== null && mb_strlen($search) >= 3 ? $search : null,
             // The demo's term metas, when they are indexed
             'metas' => array_diff(['position', 'color', 'aliases'], TaxonomyIndexable::selectedMetaKeys()) === []
+                // nosemgrep: pollora.sec-03.wpdb-unprepared-query -- constant SQL, only $wpdb table names are interpolated
                 && (int) $wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->termmeta} WHERE meta_key IN ('position', 'color', 'aliases')") > 0,
+            // nosemgrep: pollora.sec-03.wpdb-unprepared-query -- constant SQL, only $wpdb table names are interpolated
             'post' => (int) $wpdb->get_var("SELECT ID FROM {$wpdb->posts} WHERE post_type = 'post' AND post_status = 'publish' ORDER BY ID LIMIT 1"),
+            // nosemgrep: pollora.sec-03.wpdb-unprepared-query -- constant SQL, only $wpdb table names are interpolated
             'posts' => array_map('intval', $wpdb->get_col("SELECT ID FROM {$wpdb->posts} WHERE post_type = 'post' AND post_status = 'publish' ORDER BY ID LIMIT 2, 4")),
+            // nosemgrep: pollora.sec-03.wpdb-unprepared-query -- constant SQL, only $wpdb table names are interpolated
             'draft' => (int) $wpdb->get_var("SELECT ID FROM {$wpdb->posts} WHERE post_type = 'post' AND post_status = 'draft' ORDER BY ID LIMIT 1"),
         ];
     }

@@ -429,7 +429,7 @@ class Indexer
     private function ensureClient(): void
     {
         if ($this->client === null) {
-            throw new \RuntimeException('Meilisearch is not reachable: check the host and the API key.');
+            throw new MeilisearchUnavailableException('Meilisearch is not reachable: check the host and the API key.');
         }
     }
 

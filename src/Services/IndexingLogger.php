@@ -230,13 +230,13 @@ class IndexingLogger
     public function getLogByToken(string $token): ?array
     {
         // Validate token format (alphanumeric, 32 chars)
-        if (! preg_match('/^[a-zA-Z0-9]{32}$/', $token)) {
+        if (! preg_match('/^[a-zA-Z0-9]{32}\z/', $token)) {
             return null;
         }
 
         // Check if this is the current session token
         $currentToken = get_transient(self::TOKEN_TRANSIENT_KEY);
-        if ($token !== $currentToken) {
+        if (! is_string($currentToken) || ! hash_equals($currentToken, $token)) {
             return null;
         }
 
@@ -253,7 +253,7 @@ class IndexingLogger
         }
 
         $data = json_decode($content, true);
-        if (! is_array($data) || ($data['token'] ?? '') !== $token) {
+        if (! is_array($data) || ! is_string($data['token'] ?? null) || ! hash_equals($data['token'], $token)) {
             return null;
         }
 
@@ -372,13 +372,13 @@ class IndexingLogger
     public function isValidToken(string $token): bool
     {
         // Validate format
-        if (! preg_match('/^[a-zA-Z0-9]{32}$/', $token)) {
+        if (! preg_match('/^[a-zA-Z0-9]{32}\z/', $token)) {
             return false;
         }
 
         // Check against current session token
         $currentToken = get_transient(self::TOKEN_TRANSIENT_KEY);
 
-        return $token === $currentToken;
+        return is_string($currentToken) && hash_equals($currentToken, $token);
     }
 }

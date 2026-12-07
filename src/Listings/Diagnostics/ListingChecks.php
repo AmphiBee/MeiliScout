@@ -531,6 +531,7 @@ final class ListingChecks
             return [];
         }
 
+        // nosemgrep: pollora.sec-03.wpdb-unprepared-query -- $sql comes from $wpdb->prepare() in both branches above
         return array_map('intval', $wpdb->get_col($sql));
     }
 

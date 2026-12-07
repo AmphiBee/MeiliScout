@@ -92,8 +92,8 @@ final class RestController
             return new \WP_Error('meiliscout_bad_url', 'The url must be a path on this site.', ['status' => 400]);
         }
 
-        $page = preg_match('#/page/(\d+)/?$#', $path, $m) ? (int) $m[1] : 1;
-        $base = $definition->route !== [] ? Listings::baseUrl($definition) : home_url(user_trailingslashit((string) preg_replace('#/page/\d+/?$#', '', $path)));
+        $page = preg_match('#/page/(\d+)/?\z#', $path, $m) ? (int) $m[1] : 1;
+        $base = $definition->route !== [] ? Listings::baseUrl($definition) : home_url(user_trailingslashit((string) preg_replace('#/page/\d+/?\z#', '', $path)));
         // Facets in the path, after the listing's first page
         $state = UrlCodec::fromRequest($definition, $path, $query, $base) ?? UrlCodec::fromQueryString($definition, $query, $page);
         // A block listing renders its block again (its Post Template, its pagination); the router takes its regions

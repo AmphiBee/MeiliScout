@@ -180,7 +180,7 @@ final class PublicFields
         // A site that never ran the module has the default list
         $seen = get_option(self::SIGNATURE, md5((string) wp_json_encode(['*'])));
 
-        if ($seen === $signature) {
+        if (is_string($seen) && hash_equals($signature, $seen)) {
             return;
         }
 

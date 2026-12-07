@@ -71,7 +71,7 @@ final class SuggestDefinition
     {
         $errors = [];
 
-        if (! preg_match('/^[a-z0-9][a-z0-9_-]*$/', $id)) {
+        if (! preg_match('/^[a-z0-9][a-z0-9_-]*\z/', $id)) {
             $errors[] = 'The id may only hold lowercase letters, digits, - and _.';
         }
 
@@ -81,7 +81,7 @@ final class SuggestDefinition
         $debounce = self::integer($args, 'debounce', 120, 0, 1000, $errors);
 
         $searchParam = (string) ($args['search_param'] ?? 's');
-        if (! preg_match('/^[A-Za-z_][A-Za-z0-9_-]*$/', $searchParam)) {
+        if (! preg_match('/^[A-Za-z_][A-Za-z0-9_-]*\z/', $searchParam)) {
             $errors[] = 'search_param must be a query string parameter name.';
         }
 
@@ -145,7 +145,7 @@ final class SuggestDefinition
         foreach ($declared as $key => $source) {
             $key = (string) $key;
 
-            if (! preg_match('/^[a-z0-9][a-z0-9_-]*$/', $key)) {
+            if (! preg_match('/^[a-z0-9][a-z0-9_-]*\z/', $key)) {
                 $errors[] = sprintf('The source key "%s" may only hold lowercase letters, digits, - and _.', $key);
 
                 continue;
