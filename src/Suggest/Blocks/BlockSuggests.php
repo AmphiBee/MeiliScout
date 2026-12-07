@@ -191,35 +191,6 @@ final class BlockSuggests
     }
 
     /**
-     * The suggest blocks of a list of parsed blocks, nested ones too.
-     *
-     * @param  array<int, array<string, mixed>>  $blocks
-     * @return list<array<string, mixed>>
-     */
-    private static function blocks(array $blocks): array
-    {
-        $found = [];
-
-        foreach ($blocks as $block) {
-            if (($block['blockName'] ?? '') === self::BLOCK) {
-                $found[] = $block;
-            }
-            array_push($found, ...self::blocks((array) ($block['innerBlocks'] ?? [])));
-        }
-
-        return $found;
-    }
-
-    /**
-     * @param  array<string, array{post: int, args: array<string, mixed>}>  $saved
-     * @return array<string, array{post: int, args: array<string, mixed>}>
-     */
-    private static function withoutPost(array $saved, int $postId): array
-    {
-        return array_filter($saved, static fn (array $entry): bool => $entry['post'] !== $postId);
-    }
-
-    /**
      * @return array<string, array{post: int, args: array<string, mixed>}>
      */
     public static function saved(): array
@@ -269,5 +240,34 @@ final class BlockSuggests
         $declared = array_values(array_filter(SuggestRegistry::ids(), static fn (string $id): bool => ! str_starts_with($id, 'block-') && SuggestRegistry::errors()[$id] === []));
 
         return new \WP_REST_Response(['postTypes' => $types, 'taxonomies' => $taxonomies, 'suggests' => $declared]);
+    }
+
+    /**
+     * The suggest blocks of a list of parsed blocks, nested ones too.
+     *
+     * @param  array<int, array<string, mixed>>  $blocks
+     * @return list<array<string, mixed>>
+     */
+    private static function blocks(array $blocks): array
+    {
+        $found = [];
+
+        foreach ($blocks as $block) {
+            if (($block['blockName'] ?? '') === self::BLOCK) {
+                $found[] = $block;
+            }
+            array_push($found, ...self::blocks((array) ($block['innerBlocks'] ?? [])));
+        }
+
+        return $found;
+    }
+
+    /**
+     * @param  array<string, array{post: int, args: array<string, mixed>}>  $saved
+     * @return array<string, array{post: int, args: array<string, mixed>}>
+     */
+    private static function withoutPost(array $saved, int $postId): array
+    {
+        return array_filter($saved, static fn (array $entry): bool => $entry['post'] !== $postId);
     }
 }

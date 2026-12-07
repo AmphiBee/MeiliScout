@@ -77,22 +77,6 @@ class TypeStatusBuilder implements QueryBuilderInterface
     }
 
     /**
-     * Whether WP_Query::get_posts() reads the parent's status for 'inherit': a taxonomy archive without a post type, or with attachments.
-     */
-    private static function joinsParentStatus(QueryInterface $query): bool
-    {
-        $wp = QueryVars::wp($query);
-
-        if ($wp === null || ! $wp->is_tax) {
-            return false;
-        }
-
-        $asked = $wp->query['post_type'] ?? '';
-
-        return empty($asked) || in_array('attachment', (array) $asked, true);
-    }
-
-    /**
      * The statuses the query includes, among those the index holds every post of.
      *
      * @return list<string>
@@ -107,6 +91,22 @@ class TypeStatusBuilder implements QueryBuilderInterface
         }
 
         return array_values(array_intersect($requested['statuses'], PostIndexable::queryableStatuses()));
+    }
+
+    /**
+     * Whether WP_Query::get_posts() reads the parent's status for 'inherit': a taxonomy archive without a post type, or with attachments.
+     */
+    private static function joinsParentStatus(QueryInterface $query): bool
+    {
+        $wp = QueryVars::wp($query);
+
+        if ($wp === null || ! $wp->is_tax) {
+            return false;
+        }
+
+        $asked = $wp->query['post_type'] ?? '';
+
+        return empty($asked) || in_array('attachment', (array) $asked, true);
     }
 
     /**

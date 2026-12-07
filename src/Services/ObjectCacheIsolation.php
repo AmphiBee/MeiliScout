@@ -32,7 +32,8 @@ final class ObjectCacheIsolation
      * Runs $callback with the indexing groups kept out of the persistent cache.
      *
      * @template T
-     * @param callable(): T $callback
+     *
+     * @param  callable(): T  $callback
      * @return T
      */
     public static function run(callable $callback): mixed
@@ -94,7 +95,7 @@ final class ObjectCacheIsolation
          *
          * Return an empty array to disable the isolation.
          *
-         * @param string[] $groups
+         * @param  string[]  $groups
          */
         return (array) apply_filters('meiliscout/indexing_non_persistent_groups', $groups);
     }
@@ -118,7 +119,7 @@ final class ObjectCacheIsolation
     }
 
     /**
-     * @param array<string, string> $types
+     * @param  array<string, string>  $types
      */
     private static function setGroupTypes(object $cache, array $types): void
     {

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Query\Builders;
 
+use function apply_filters;
+
 use Pollora\MeiliScout\Config\SearchableAttributes;
 use Pollora\MeiliScout\Contracts\QueryInterface;
 use Pollora\MeiliScout\Query\UnsupportedQuery;
 use Pollora\MeiliScout\Services\IndexNames;
 use Pollora\MeiliScout\Services\IndexSettings;
-
-use function apply_filters;
 
 /**
  * Translates s, sentence and search_columns.

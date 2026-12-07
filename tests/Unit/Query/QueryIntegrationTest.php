@@ -5,52 +5,104 @@ declare(strict_types=1);
 namespace {
     if (! class_exists('WP_Query', false)) {
         // WordPress allows dynamic properties on WP_Query too
-        #[\AllowDynamicProperties]
+        #[AllowDynamicProperties]
         class WP_Query
         {
             public array $posts = [];
+
             public int $post_count = 0;
+
             public int $found_posts = 0;
+
             public int $max_num_pages = 0;
+
             public $tax_query = null;
+
             public $meta_query = null;
+
             public bool $is_singular = false;
+
             public bool $is_tax = false;
+
             public bool $is_attachment = false;
+
             public bool $is_page = false;
+
             public bool $is_admin = false;
+
+            public bool $main = false;
+
+            public bool $is_search = false;
+
+            public bool $is_category = false;
+
+            public bool $is_tag = false;
+
+            public bool $is_post_type_archive = false;
 
             public function __construct(public array $query_vars = []) {}
 
-            public function get($key, $default = '') { return $this->query_vars[$key] ?? $default; }
+            public function get($key, $default = '')
+            {
+                return $this->query_vars[$key] ?? $default;
+            }
 
-            public function set($key, $value) { $this->query_vars[$key] = $value; }
+            public function set($key, $value)
+            {
+                $this->query_vars[$key] = $value;
+            }
 
-            public bool $main = false;
-            public bool $is_search = false;
-            public bool $is_category = false;
-            public bool $is_tag = false;
-            public bool $is_post_type_archive = false;
+            public function is_main_query()
+            {
+                return $this->main;
+            }
 
-            public function is_main_query() { return $this->main; }
-            public function is_search() { return $this->is_search; }
-            public function is_category() { return $this->is_category; }
-            public function is_tag() { return $this->is_tag; }
-            public function is_tax() { return $this->is_tax; }
-            public function is_post_type_archive() { return $this->is_post_type_archive; }
+            public function is_search()
+            {
+                return $this->is_search;
+            }
+
+            public function is_category()
+            {
+                return $this->is_category;
+            }
+
+            public function is_tag()
+            {
+                return $this->is_tag;
+            }
+
+            public function is_tax()
+            {
+                return $this->is_tax;
+            }
+
+            public function is_post_type_archive()
+            {
+                return $this->is_post_type_archive;
+            }
         }
     }
 
     if (! function_exists('wp_doing_ajax')) {
-        function wp_doing_ajax() { return ! empty($GLOBALS['doing_ajax']); }
+        function wp_doing_ajax()
+        {
+            return ! empty($GLOBALS['doing_ajax']);
+        }
     }
     if (! function_exists('is_admin')) {
-        function is_admin() { return ! empty($GLOBALS['is_admin']); }
+        function is_admin()
+        {
+            return ! empty($GLOBALS['is_admin']);
+        }
     }
 
     // What WP_Query::get_posts() would know about the site
     if (! function_exists('get_post_types')) {
-        function get_post_types($args = [], $output = 'names') { return ['post' => 'post', 'page' => 'page']; }
+        function get_post_types($args = [], $output = 'names')
+        {
+            return ['post' => 'post', 'page' => 'page'];
+        }
     }
     if (! function_exists('get_post_stati')) {
         function get_post_stati($args = [], $output = 'names')
@@ -65,31 +117,58 @@ namespace {
         }
     }
     if (! function_exists('get_taxonomies')) {
-        function get_taxonomies($args = [], $output = 'names') { return ['category' => 'category']; }
+        function get_taxonomies($args = [], $output = 'names')
+        {
+            return ['category' => 'category'];
+        }
     }
     if (! function_exists('is_user_logged_in')) {
-        function is_user_logged_in() { return ! empty($GLOBALS['logged_in']); }
+        function is_user_logged_in()
+        {
+            return ! empty($GLOBALS['logged_in']);
+        }
     }
     if (! function_exists('wp_count_posts')) {
-        function wp_count_posts($type = 'post', $perm = '') { return (object) ($GLOBALS['post_counts'][$type] ?? ['publish' => 5]); }
+        function wp_count_posts($type = 'post', $perm = '')
+        {
+            return (object) ($GLOBALS['post_counts'][$type] ?? ['publish' => 5]);
+        }
     }
     if (! function_exists('get_post')) {
-        function get_post($post) { return $GLOBALS['posts'][$post] ?? null; }
+        function get_post($post)
+        {
+            return $GLOBALS['posts'][$post] ?? null;
+        }
     }
     if (! function_exists('_prime_post_caches')) {
-        function _prime_post_caches($ids, $terms = true, $meta = true) { $GLOBALS['primed'] = $ids; }
+        function _prime_post_caches($ids, $terms = true, $meta = true)
+        {
+            $GLOBALS['primed'] = $ids;
+        }
     }
     if (! function_exists('current_user_can')) {
-        function current_user_can($capability, ...$args) { return in_array($capability, $GLOBALS['capabilities'] ?? [], true); }
+        function current_user_can($capability, ...$args)
+        {
+            return in_array($capability, $GLOBALS['capabilities'] ?? [], true);
+        }
     }
     if (! function_exists('get_post_type_object')) {
-        function get_post_type_object($type) { return (object) ['cap' => (object) ['read_private_posts' => "read_private_{$type}s"], 'hierarchical' => $type === 'page']; }
+        function get_post_type_object($type)
+        {
+            return (object) ['cap' => (object) ['read_private_posts' => "read_private_{$type}s"], 'hierarchical' => $type === 'page'];
+        }
     }
     if (! function_exists('get_current_user_id')) {
-        function get_current_user_id() { return $GLOBALS['current_user_id'] ?? 0; }
+        function get_current_user_id()
+        {
+            return $GLOBALS['current_user_id'] ?? 0;
+        }
     }
     if (! function_exists('apply_filters_ref_array')) {
-        function apply_filters_ref_array($hook, $args) { return $GLOBALS['filters'][$hook] ?? $args[0]; }
+        function apply_filters_ref_array($hook, $args)
+        {
+            return $GLOBALS['filters'][$hook] ?? $args[0];
+        }
     }
 }
 
@@ -103,6 +182,7 @@ namespace Pollora\MeiliScout\Tests\Unit\Query {
     use Nyholm\Psr7\Response;
     use Pollora\MeiliScout\Query\MeiliQueryBuilder;
     use Pollora\MeiliScout\Query\QueryIntegration;
+    use Pollora\MeiliScout\Query\SearchMemo;
     use Pollora\MeiliScout\Query\WPQueryAdapter;
     use Pollora\MeiliScout\Services\SearchFallbacks;
 
@@ -299,9 +379,9 @@ namespace Pollora\MeiliScout\Tests\Unit\Query {
     test('posts can be built from the documents instead: the whole documents are asked for', function () {
         $GLOBALS['filters']['meiliscout/hydrate_from_documents'] = true;
 
-        expect((new MeiliQueryBuilder)->build(new \Pollora\MeiliScout\Query\WPQueryAdapter(new \WP_Query(['use_meilisearch' => true]))))
+        expect((new MeiliQueryBuilder)->build(new WPQueryAdapter(new \WP_Query(['use_meilisearch' => true]))))
             ->not->toHaveKey('attributesToRetrieve')
-            ->and((new MeiliQueryBuilder)->build(new \Pollora\MeiliScout\Query\WPQueryAdapter(new \WP_Query(['fields' => 'ids']))))
+            ->and((new MeiliQueryBuilder)->build(new WPQueryAdapter(new \WP_Query(['fields' => 'ids']))))
             ->toHaveKey('attributesToRetrieve', ['ID']);
     });
 
@@ -468,7 +548,7 @@ namespace Pollora\MeiliScout\Tests\Unit\Query {
         $integration = integrationWith(clientReturning([searchResult([1], 1), searchResult([1], 1), searchResult([1], 1)], $this, $searches));
 
         $integration->interceptQuery(null, new \WP_Query(['use_meilisearch' => true]));
-        \Pollora\MeiliScout\Query\SearchMemo::flush(); // clean_post_cache
+        SearchMemo::flush(); // clean_post_cache
         $integration->interceptQuery(null, new \WP_Query(['use_meilisearch' => true]));
         $GLOBALS['filters']['meiliscout/search_memo'] = false;
         $integration->interceptQuery(null, new \WP_Query(['use_meilisearch' => true]));
@@ -476,8 +556,8 @@ namespace Pollora\MeiliScout\Tests\Unit\Query {
         $flushes = fn (string $hook) => array_column($GLOBALS['actions'][$hook] ?? [], 'callback');
 
         expect($searches)->toHaveCount(3)
-            ->and($flushes('clean_post_cache'))->toContain([\Pollora\MeiliScout\Query\SearchMemo::class, 'flush'])
-            ->and($flushes('clean_object_term_cache'))->toContain([\Pollora\MeiliScout\Query\SearchMemo::class, 'flush']);
+            ->and($flushes('clean_post_cache'))->toContain([SearchMemo::class, 'flush'])
+            ->and($flushes('clean_object_term_cache'))->toContain([SearchMemo::class, 'flush']);
     });
 
     test('another plugin\'s answer is left alone', function () {

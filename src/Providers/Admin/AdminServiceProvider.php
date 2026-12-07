@@ -4,6 +4,13 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Providers\Admin;
 
+use function add_action;
+use function add_menu_page;
+use function admin_url;
+use function esc_html__;
+use function load_plugin_textdomain;
+use function plugin_basename;
+
 use Pollora\MeiliScout\Admin\Rest\ConfigController;
 use Pollora\MeiliScout\Admin\Rest\ContentController;
 use Pollora\MeiliScout\Admin\Rest\Controller;
@@ -12,19 +19,13 @@ use Pollora\MeiliScout\Admin\Rest\OverviewController;
 use Pollora\MeiliScout\Admin\Rest\SearchPreviewController;
 use Pollora\MeiliScout\Admin\Rest\SettingsController;
 use Pollora\MeiliScout\Admin\Rest\SetupController;
+use Pollora\MeiliScout\Foundation\ServiceProvider;
 use Pollora\MeiliScout\Listings\Admin\ListingsController;
-use Pollora\MeiliScout\Suggest\Admin\SuggestController;
-use Pollora\MeiliScout\Suggest\Definition\SuggestRegistry;
 use Pollora\MeiliScout\Listings\Admin\SeoRulesController;
 use Pollora\MeiliScout\Listings\ListingsServiceProvider;
-use Pollora\MeiliScout\Foundation\ServiceProvider;
+use Pollora\MeiliScout\Suggest\Admin\SuggestController;
+use Pollora\MeiliScout\Suggest\Definition\SuggestRegistry;
 
-use function add_action;
-use function add_menu_page;
-use function admin_url;
-use function esc_html__;
-use function load_plugin_textdomain;
-use function plugin_basename;
 use function wp_add_inline_script;
 use function wp_enqueue_script;
 use function wp_enqueue_style;

@@ -13,7 +13,6 @@ use Pollora\MeiliScout\Query\QueryIntegration;
 use Pollora\MeiliScout\Services\ClientFactory;
 use Psr\Container\ContainerInterface;
 
-
 /**
  * PSR-11 compliant dependency injection container implementation.
  */
@@ -142,7 +141,7 @@ class Container implements ContainerInterface
         $this->instances[Client::class] = ClientFactory::getClient();
 
         // Register MeiliQueryBuilder
-        $this->instances[MeiliQueryBuilder::class] = new MeiliQueryBuilder();
+        $this->instances[MeiliQueryBuilder::class] = new MeiliQueryBuilder;
 
         // Register QueryIntegration with its dependency
         $this->instances[QueryIntegration::class] = new QueryIntegration(

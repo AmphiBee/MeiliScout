@@ -7,8 +7,8 @@ namespace Pollora\MeiliScout\Listings\Blocks;
 use Pollora\MeiliScout\Config\Settings;
 use Pollora\MeiliScout\Fields\FieldRegistry;
 use Pollora\MeiliScout\Listings\Definition\DefinitionRegistry;
-use Pollora\MeiliScout\Listings\Definition\ListingDefinition;
 use Pollora\MeiliScout\Listings\Definition\InvalidListing;
+use Pollora\MeiliScout\Listings\Definition\ListingDefinition;
 use Pollora\MeiliScout\Listings\Language\Languages;
 use Pollora\MeiliScout\Listings\Listings;
 use Pollora\MeiliScout\Listings\ListingsServiceProvider;
@@ -37,12 +37,12 @@ use Pollora\MeiliScout\Listings\State\UrlCodec;
  */
 final class BlockListings
 {
+    public const BLOCKS = ['listing', 'facet', 'part'];
+
     /**
      * Each saved listing block: its id, the post holding it, its definition.
      */
     private const OPTION = 'meiliscout/block_listings';
-
-    public const BLOCKS = ['listing', 'facet', 'part'];
 
     /**
      * The listing blocks rendering, innermost last.
@@ -250,38 +250,6 @@ final class BlockListings
     }
 
     /**
-     * The saved listings without a post's blocks: a listing its translations
-     * hold too goes on with one of them.
-     *
-     * @param  array<string, array{post: int, args: array<string, mixed>, posts?: array<string, int>}>  $saved
-     * @return array<string, array{post: int, args: array<string, mixed>, posts?: array<string, int>}>
-     */
-    private static function withoutPost(array $saved, int $postId): array
-    {
-        foreach ($saved as $id => $entry) {
-            $others = array_filter($entry['posts'] ?? [], fn (int $post) => $post !== $postId);
-
-            if ($entry['post'] !== $postId) {
-                $saved[$id]['posts'] = $others;
-
-                continue;
-            }
-
-            if ($others === []) {
-                unset($saved[$id]);
-
-                continue;
-            }
-
-            // Its arguments stay until that post is saved
-            $saved[$id]['post'] = (int) reset($others);
-            $saved[$id]['posts'] = $others;
-        }
-
-        return $saved;
-    }
-
-    /**
      * @return array<string, array{post: int, args: array<string, mixed>, posts?: array<string, int>}>
      */
     public static function saved(): array
@@ -477,6 +445,38 @@ final class BlockListings
         }
 
         return null;
+    }
+
+    /**
+     * The saved listings without a post's blocks: a listing its translations
+     * hold too goes on with one of them.
+     *
+     * @param  array<string, array{post: int, args: array<string, mixed>, posts?: array<string, int>}>  $saved
+     * @return array<string, array{post: int, args: array<string, mixed>, posts?: array<string, int>}>
+     */
+    private static function withoutPost(array $saved, int $postId): array
+    {
+        foreach ($saved as $id => $entry) {
+            $others = array_filter($entry['posts'] ?? [], fn (int $post) => $post !== $postId);
+
+            if ($entry['post'] !== $postId) {
+                $saved[$id]['posts'] = $others;
+
+                continue;
+            }
+
+            if ($others === []) {
+                unset($saved[$id]);
+
+                continue;
+            }
+
+            // Its arguments stay until that post is saved
+            $saved[$id]['post'] = (int) reset($others);
+            $saved[$id]['posts'] = $others;
+        }
+
+        return $saved;
     }
 
     /**

@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Services;
 
+use function apply_filters;
+use function current_time;
+use function error_log;
+
 use Exception;
 use Meilisearch\Client;
 use Meilisearch\Endpoints\Indexes;
@@ -11,9 +15,6 @@ use Meilisearch\Exceptions\ApiException;
 use Pollora\MeiliScout\Contracts\HasDependentDocuments;
 use Pollora\MeiliScout\Contracts\Indexable;
 
-use function apply_filters;
-use function current_time;
-use function error_log;
 use function update_option;
 
 /**
@@ -23,22 +24,22 @@ use function update_option;
  * in Meilisearch. It handles client initialization, index management, logging,
  * and provides template methods for specialized indexers to implement.
  *
- * @package Pollora\MeiliScout\Services
  * @since 1.0.0
  */
 abstract class AbstractSingleIndexer
 {
     /**
+     * Bytes of documents sent in one request, well under Meilisearch's default payload limit.
+     */
+    protected const MAX_PAYLOAD_BYTES = 10 * 1024 * 1024;
+
+    /**
      * Meilisearch client instance.
-     *
-     * @var Client
      */
     protected ?Client $client;
 
     /**
      * Indexable instance for formatting data.
-     *
-     * @var Indexable
      */
     protected ?Indexable $indexable = null;
 
@@ -51,8 +52,6 @@ abstract class AbstractSingleIndexer
 
     /**
      * The name of the log option key for this indexer type.
-     *
-     * @var string
      */
     protected string $logOptionKey;
 
@@ -64,21 +63,12 @@ abstract class AbstractSingleIndexer
     protected static array $indexExistsCache = [];
 
     /**
-     * Bytes of documents sent in one request, well under Meilisearch's default payload limit.
-     */
-    protected const MAX_PAYLOAD_BYTES = 10 * 1024 * 1024;
-
-    /**
      * Counter for log operations to batch saves.
-     *
-     * @var int
      */
     protected int $logOperationCount = 0;
 
     /**
      * Number of operations between log saves for batch mode.
-     *
-     * @var int
      */
     protected int $logSaveInterval = 10;
 
@@ -97,6 +87,155 @@ abstract class AbstractSingleIndexer
         $this->client = ClientFactory::getClient();
         $this->logOptionKey = $this->getLogOptionKey();
         $this->initializeOperationLog();
+    }
+
+    /**
+     * Indexes or updates a single item in Meilisearch.
+     *
+     * This method handles the indexing of individual items using the template
+     * method pattern. Concrete classes provide item-specific logic through
+     * abstract methods.
+     *
+     * @param  mixed  $item  The item to index
+     * @return bool True if the item was successfully indexed, false otherwise
+     *
+     * @throws Exception If there's an error during the indexing process
+     */
+    public function indexItem(mixed $item): bool
+    {
+        try {
+            // Check if this item should be indexed
+            if (! $this->shouldIndex($item)) {
+                $itemName = $this->getItemName($item);
+                $this->logOperation('info', "Item '{$itemName}' is not configured for indexing");
+
+                return true; // Not an error, just not configured for indexing
+            }
+
+            // Ensure the index exists with proper configuration
+            $this->ensureIndexExists();
+
+            // Format the item for indexing
+            $document = $this->indexable()->formatForIndexing($item);
+
+            // Index the document and the documents it brings along, then drop the ones it no longer brings
+            $index = $this->client()->index($this->indexable()->getIndexName());
+            $documents = $this->withDependentDocuments($document, $item);
+            $this->writeWithDependentDocuments($index, $documents, [$this->getItemId($item)]);
+            $this->onMirror(fn (Indexes $mirror) => $this->writeWithDependentDocuments($mirror, $documents, [$this->getItemId($item)]));
+
+            $itemName = $this->getItemName($item);
+            $itemId = $this->getItemId($item);
+            $this->logOperation('success', "Item '{$itemName}' (ID: {$itemId}) indexed successfully");
+
+            return true;
+
+        } catch (Exception $e) {
+            $this->logOperation('error', 'Failed to index item: '.$e->getMessage());
+            throw $e;
+        }
+    }
+
+    /**
+     * Removes an item from the Meilisearch index.
+     *
+     * This method removes an item from the search index, typically called
+     * when the item is deleted or no longer meets indexing criteria.
+     *
+     * @param  int|string  $itemId  The ID of the item to remove
+     * @return bool True if the item was successfully removed, false otherwise
+     */
+    public function removeItem(int|string $itemId): bool
+    {
+        try {
+            $index = $this->client()->index($this->indexable()->getIndexName());
+            $index->deleteDocument($itemId);
+            $this->removeDependentDocuments($index, [$itemId]);
+            $this->onMirror(function (Indexes $mirror) use ($itemId): void {
+                $mirror->deleteDocument($itemId);
+                $this->removeDependentDocuments($mirror, [$itemId]);
+            });
+
+            $this->logOperation('success', "Item (ID: {$itemId}) removed from index");
+
+            return true;
+
+        } catch (Exception $e) {
+            $this->logOperation('error', "Failed to remove item {$itemId}: ".$e->getMessage());
+
+            return false;
+        }
+    }
+
+    /**
+     * Records that an index exists, created by someone else (a full indexation).
+     *
+     * Meilisearch creates an index asynchronously: asked right after, it may
+     * not know it yet, and a second creation fails with index_already_exists.
+     */
+    public static function indexCreated(string $indexName): void
+    {
+        self::$indexExistsCache[$indexName] = true;
+    }
+
+    /**
+     * Clears the index existence cache.
+     *
+     * Call this if indexes might have been deleted externally.
+     */
+    public static function clearIndexCache(): void
+    {
+        self::$indexExistsCache = [];
+    }
+
+    /**
+     * Flushes any pending log operations to the database.
+     *
+     * Call this at the end of batch operations to ensure all logs are saved.
+     */
+    public function flushLogs(): void
+    {
+        if ($this->logOperationCount > 0) {
+            $this->saveOperationLog();
+            $this->logOperationCount = 0;
+        }
+    }
+
+    /**
+     * The message of the last error, or null.
+     */
+    public function lastError(): ?string
+    {
+        return $this->lastError;
+    }
+
+    /**
+     * Forgets the last error, before an operation whose outcome is checked.
+     */
+    public function clearLastError(): void
+    {
+        $this->lastError = null;
+    }
+
+    /**
+     * Gets the current operation log.
+     *
+     * This is useful for debugging and monitoring single indexing operations.
+     *
+     * @return array<string, mixed> The operation log
+     */
+    public function getOperationLog(): array
+    {
+        return $this->operationLog;
+    }
+
+    /**
+     * Clears the operation log.
+     */
+    public function clearOperationLog(): void
+    {
+        $this->initializeOperationLog();
+        $this->saveOperationLog();
     }
 
     /**
@@ -155,7 +294,7 @@ abstract class AbstractSingleIndexer
      * This method must be implemented by concrete classes to determine
      * whether a specific item should be indexed based on plugin settings.
      *
-     * @param mixed $item The item to check
+     * @param  mixed  $item  The item to check
      * @return bool True if the item should be indexed, false otherwise
      */
     abstract protected function shouldIndex(mixed $item): bool;
@@ -166,7 +305,7 @@ abstract class AbstractSingleIndexer
      * This method must be implemented by concrete classes to extract
      * the unique identifier from an item for indexing operations.
      *
-     * @param mixed $item The item to get the ID from
+     * @param  mixed  $item  The item to get the ID from
      * @return int|string The unique identifier
      */
     abstract protected function getItemId(mixed $item): int|string;
@@ -177,85 +316,10 @@ abstract class AbstractSingleIndexer
      * This method must be implemented by concrete classes to provide
      * a descriptive name for logging and debugging.
      *
-     * @param mixed $item The item to get the name from
+     * @param  mixed  $item  The item to get the name from
      * @return string The item name
      */
     abstract protected function getItemName(mixed $item): string;
-
-    /**
-     * Indexes or updates a single item in Meilisearch.
-     *
-     * This method handles the indexing of individual items using the template
-     * method pattern. Concrete classes provide item-specific logic through
-     * abstract methods.
-     *
-     * @param mixed $item The item to index
-     * @return bool True if the item was successfully indexed, false otherwise
-     *
-     * @throws Exception If there's an error during the indexing process
-     */
-    public function indexItem(mixed $item): bool
-    {
-        try {
-            // Check if this item should be indexed
-            if (!$this->shouldIndex($item)) {
-                $itemName = $this->getItemName($item);
-                $this->logOperation('info', "Item '{$itemName}' is not configured for indexing");
-                return true; // Not an error, just not configured for indexing
-            }
-
-            // Ensure the index exists with proper configuration
-            $this->ensureIndexExists();
-
-            // Format the item for indexing
-            $document = $this->indexable()->formatForIndexing($item);
-
-            // Index the document and the documents it brings along, then drop the ones it no longer brings
-            $index = $this->client()->index($this->indexable()->getIndexName());
-            $documents = $this->withDependentDocuments($document, $item);
-            $this->writeWithDependentDocuments($index, $documents, [$this->getItemId($item)]);
-            $this->onMirror(fn (Indexes $mirror) => $this->writeWithDependentDocuments($mirror, $documents, [$this->getItemId($item)]));
-
-            $itemName = $this->getItemName($item);
-            $itemId = $this->getItemId($item);
-            $this->logOperation('success', "Item '{$itemName}' (ID: {$itemId}) indexed successfully");
-
-            return true;
-
-        } catch (Exception $e) {
-            $this->logOperation('error', "Failed to index item: " . $e->getMessage());
-            throw $e;
-        }
-    }
-
-    /**
-     * Removes an item from the Meilisearch index.
-     *
-     * This method removes an item from the search index, typically called
-     * when the item is deleted or no longer meets indexing criteria.
-     *
-     * @param int|string $itemId The ID of the item to remove
-     * @return bool True if the item was successfully removed, false otherwise
-     */
-    public function removeItem(int|string $itemId): bool
-    {
-        try {
-            $index = $this->client()->index($this->indexable()->getIndexName());
-            $index->deleteDocument($itemId);
-            $this->removeDependentDocuments($index, [$itemId]);
-            $this->onMirror(function (Indexes $mirror) use ($itemId): void {
-                $mirror->deleteDocument($itemId);
-                $this->removeDependentDocuments($mirror, [$itemId]);
-            });
-
-            $this->logOperation('success', "Item (ID: {$itemId}) removed from index");
-            return true;
-
-        } catch (Exception $e) {
-            $this->logOperation('error', "Failed to remove item {$itemId}: " . $e->getMessage());
-            return false;
-        }
-    }
 
     /**
      * Repeats a write on the index searches still read, until a full indexation migrates them.
@@ -287,7 +351,7 @@ abstract class AbstractSingleIndexer
     /**
      * An item's document followed by the documents it brings along, when the indexable has any.
      *
-     * @param array<string, mixed> $document
+     * @param  array<string, mixed>  $document
      * @return list<array<string, mixed>>
      */
     protected function withDependentDocuments(array $document, mixed $item): array
@@ -306,8 +370,8 @@ abstract class AbstractSingleIndexer
      * brought along before and no longer do. Writing first means a failed request never leaves an item
      * without the documents it brings along: the previous ones stay until a write succeeds.
      *
-     * @param list<array<string, mixed>> $documents
-     * @param list<int|string> $itemIds
+     * @param  list<array<string, mixed>>  $documents
+     * @param  list<int|string>  $itemIds
      */
     protected function writeWithDependentDocuments(Indexes $index, array $documents, array $itemIds): void
     {
@@ -321,7 +385,7 @@ abstract class AbstractSingleIndexer
     /**
      * Meilisearch refuses a request over its payload limit (100 MB by default), indexing included.
      *
-     * @param list<array<string, mixed>> $documents
+     * @param  list<array<string, mixed>>  $documents
      * @return list<list<array<string, mixed>>>
      */
     protected function inBoundedRequests(array $documents): array
@@ -348,8 +412,8 @@ abstract class AbstractSingleIndexer
     }
 
     /**
-     * @param list<array<string, mixed>> $documents
-     * @param list<int|string> $itemIds
+     * @param  list<array<string, mixed>>  $documents
+     * @param  list<int|string>  $itemIds
      * @return list<int|string>
      */
     protected function dependentDocumentIdsIn(array $documents, array $itemIds): array
@@ -363,8 +427,8 @@ abstract class AbstractSingleIndexer
     /**
      * The primary key has to be filterable for the documents just written to be kept.
      *
-     * @param list<int|string> $itemIds
-     * @param list<int|string> $keptIds
+     * @param  list<int|string>  $itemIds
+     * @param  list<int|string>  $keptIds
      */
     protected function removeStaleDependentDocuments(Indexes $index, array $itemIds, array $keptIds): void
     {
@@ -381,7 +445,7 @@ abstract class AbstractSingleIndexer
     /**
      * A filter matching the items' dependent documents, except those just written.
      *
-     * @param list<int|string> $keptIds
+     * @param  list<int|string>  $keptIds
      */
     protected function staleDependentDocumentsFilter(string $dependentDocumentsFilter, array $keptIds): string
     {
@@ -389,20 +453,20 @@ abstract class AbstractSingleIndexer
             return $dependentDocumentsFilter;
         }
 
-        $keptFilter = $this->indexable()->getPrimaryKey() . ' IN [' . $this->listed($keptIds) . ']';
+        $keptFilter = $this->indexable()->getPrimaryKey().' IN ['.$this->listed($keptIds).']';
 
-        return '(' . $dependentDocumentsFilter . ') AND NOT ' . $keptFilter;
+        return '('.$dependentDocumentsFilter.') AND NOT '.$keptFilter;
     }
 
     /**
      * A number is written bare, a string quoted with its quotes and backslashes escaped.
      *
-     * @param list<int|string> $values
+     * @param  list<int|string>  $values
      */
     protected function listed(array $values): string
     {
         return implode(', ', array_map(
-            static fn (int|string $value): string => is_int($value) ? (string) $value : '"' . addcslashes($value, '"\\') . '"',
+            static fn (int|string $value): string => is_int($value) ? (string) $value : '"'.addcslashes($value, '"\\').'"',
             $values
         ));
     }
@@ -410,7 +474,7 @@ abstract class AbstractSingleIndexer
     /**
      * Deletes every document the given items brought along.
      *
-     * @param list<int|string> $itemIds
+     * @param  list<int|string>  $itemIds
      */
     protected function removeDependentDocuments(Indexes $index, array $itemIds): void
     {
@@ -420,7 +484,7 @@ abstract class AbstractSingleIndexer
     /**
      * The filter matching what the given items brought along, or null when none of them can bring anything.
      *
-     * @param list<int|string> $itemIds
+     * @param  list<int|string>  $itemIds
      */
     protected function dependentDocumentsFilterOf(array $itemIds): ?string
     {
@@ -452,7 +516,6 @@ abstract class AbstractSingleIndexer
      * This method creates the index if it doesn't exist and updates its
      * settings to match the current indexable configuration.
      *
-     * @return void
      * @throws Exception If there's an error creating or configuring the index
      */
     protected function ensureIndexExists(): void
@@ -477,7 +540,7 @@ abstract class AbstractSingleIndexer
 
         } catch (Exception $e) {
             $indexName = $this->indexable()->getIndexName();
-            $this->logOperation('error', "Failed to ensure index '{$indexName}' exists: " . $e->getMessage());
+            $this->logOperation('error', "Failed to ensure index '{$indexName}' exists: ".$e->getMessage());
             throw $e;
         }
     }
@@ -487,7 +550,7 @@ abstract class AbstractSingleIndexer
      *
      * Uses static caching to avoid repeated API calls across indexer instances.
      *
-     * @param string $indexName The name of the index
+     * @param  string  $indexName  The name of the index
      * @return bool True if the index exists, false otherwise
      */
     protected function indexExists(string $indexName): bool
@@ -517,7 +580,7 @@ abstract class AbstractSingleIndexer
      *
      * Call this after creating an index to update the cache.
      *
-     * @param string $indexName The name of the index
+     * @param  string  $indexName  The name of the index
      */
     protected function markIndexExists(string $indexName): void
     {
@@ -525,30 +588,7 @@ abstract class AbstractSingleIndexer
     }
 
     /**
-     * Records that an index exists, created by someone else (a full indexation).
-     *
-     * Meilisearch creates an index asynchronously: asked right after, it may
-     * not know it yet, and a second creation fails with index_already_exists.
-     */
-    public static function indexCreated(string $indexName): void
-    {
-        self::$indexExistsCache[$indexName] = true;
-    }
-
-    /**
-     * Clears the index existence cache.
-     *
-     * Call this if indexes might have been deleted externally.
-     */
-    public static function clearIndexCache(): void
-    {
-        self::$indexExistsCache = [];
-    }
-
-    /**
      * Initializes the operation log for tracking indexing operations.
-     *
-     * @return void
      */
     protected function initializeOperationLog(): void
     {
@@ -563,10 +603,9 @@ abstract class AbstractSingleIndexer
      *
      * Uses batched saves to reduce database writes during bulk operations.
      *
-     * @param string $type The type of operation (info, success, error)
-     * @param string $message The log message
-     * @param bool $forceSave Force immediate save to database
-     * @return void
+     * @param  string  $type  The type of operation (info, success, error)
+     * @param  string  $message  The log message
+     * @param  bool  $forceSave  Force immediate save to database
      */
     protected function logOperation(string $type, string $message, bool $forceSave = false): void
     {
@@ -598,8 +637,6 @@ abstract class AbstractSingleIndexer
 
     /**
      * Saves the operation log to WordPress options.
-     *
-     * @return void
      */
     protected function saveOperationLog(): void
     {
@@ -610,59 +647,5 @@ abstract class AbstractSingleIndexer
 
         // Not autoloaded: the log is written often and only read by the admin
         update_option($this->logOptionKey, $this->operationLog, false);
-    }
-
-    /**
-     * Flushes any pending log operations to the database.
-     *
-     * Call this at the end of batch operations to ensure all logs are saved.
-     *
-     * @return void
-     */
-    public function flushLogs(): void
-    {
-        if ($this->logOperationCount > 0) {
-            $this->saveOperationLog();
-            $this->logOperationCount = 0;
-        }
-    }
-
-    /**
-     * The message of the last error, or null.
-     */
-    public function lastError(): ?string
-    {
-        return $this->lastError;
-    }
-
-    /**
-     * Forgets the last error, before an operation whose outcome is checked.
-     */
-    public function clearLastError(): void
-    {
-        $this->lastError = null;
-    }
-
-    /**
-     * Gets the current operation log.
-     *
-     * This is useful for debugging and monitoring single indexing operations.
-     *
-     * @return array<string, mixed> The operation log
-     */
-    public function getOperationLog(): array
-    {
-        return $this->operationLog;
-    }
-
-    /**
-     * Clears the operation log.
-     *
-     * @return void
-     */
-    public function clearOperationLog(): void
-    {
-        $this->initializeOperationLog();
-        $this->saveOperationLog();
     }
 }

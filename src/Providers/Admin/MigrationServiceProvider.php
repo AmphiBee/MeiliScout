@@ -4,11 +4,6 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Providers\Admin;
 
-use Pollora\MeiliScout\Foundation\ServiceProvider;
-use Pollora\MeiliScout\Services\ClientFactory;
-use Pollora\MeiliScout\Services\Indexer;
-use Pollora\MeiliScout\Services\IndexNames;
-
 use function add_action;
 use function add_query_arg;
 use function admin_url;
@@ -16,6 +11,12 @@ use function current_user_can;
 use function esc_html;
 use function esc_html__;
 use function esc_url;
+
+use Pollora\MeiliScout\Foundation\ServiceProvider;
+use Pollora\MeiliScout\Services\ClientFactory;
+use Pollora\MeiliScout\Services\Indexer;
+use Pollora\MeiliScout\Services\IndexNames;
+
 use function wp_die;
 use function wp_get_referer;
 use function wp_nonce_field;

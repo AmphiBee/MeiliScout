@@ -4,15 +4,16 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Config\Portability\Sections;
 
+use function __;
+use function esc_url_raw;
+use function filter_var;
+
 use Pollora\MeiliScout\Config\Portability\Section;
 use Pollora\MeiliScout\Config\Portability\SectionPlan;
 use Pollora\MeiliScout\Config\Settings;
 use Pollora\MeiliScout\Listings\Admin\ListingsSettings;
 use Pollora\MeiliScout\Listings\ListingsServiceProvider;
 
-use function __;
-use function esc_url_raw;
-use function filter_var;
 use function sanitize_hex_color;
 use function sanitize_key;
 use function sprintf;
@@ -152,6 +153,11 @@ final class ListingsSection implements Section
         return $plan;
     }
 
+    public function apply(SectionPlan $plan): void
+    {
+        ListingsSettings::save($plan->data);
+    }
+
     /**
      * Whether this WordPress is too old to run the module (it answers 'disabled' before then).
      */
@@ -160,10 +166,5 @@ final class ListingsSection implements Section
         global $wp_version;
 
         return is_string($wp_version) && version_compare($wp_version, ListingsServiceProvider::MIN_WORDPRESS, '<');
-    }
-
-    public function apply(SectionPlan $plan): void
-    {
-        ListingsSettings::save($plan->data);
     }
 }

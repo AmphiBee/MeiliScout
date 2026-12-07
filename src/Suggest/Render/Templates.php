@@ -9,6 +9,7 @@ use Pollora\MeiliScout\Suggest\Definition\SuggestDefinition;
 use Pollora\MeiliScout\Suggest\Definition\SuggestSource;
 use Pollora\MeiliScout\Suggest\Template\Hit;
 use Pollora\MeiliScout\Suggest\Template\SuggestTemplate;
+use Twig\Markup;
 
 /**
  * How a suggestion is drawn: the markup of one hit, bound to `context.hit`
@@ -181,7 +182,7 @@ final class Templates
     private static function twig(string $template, SuggestSource $source, SuggestDefinition $definition): ?string
     {
         // Twig escapes what it prints: its Markup is printed as is
-        $hit = new Hit(class_exists(\Twig\Markup::class) ? static fn (string $html): \Twig\Markup => new \Twig\Markup($html, 'UTF-8') : null);
+        $hit = new Hit(class_exists(Markup::class) ? static fn (string $html): Markup => new Markup($html, 'UTF-8') : null);
         $html = Engines::twig($template, ['hit' => $hit, 'source' => $source, 'suggest' => $definition]);
 
         if ($html === null) {

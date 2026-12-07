@@ -12,11 +12,11 @@ use Pollora\MeiliScout\Config\Settings;
 use Pollora\MeiliScout\Contracts\Indexable;
 use Pollora\MeiliScout\Documents\ItemSync;
 use Pollora\MeiliScout\Embedders\Embedders;
+use Pollora\MeiliScout\Query\AutoIntegration;
 use Pollora\MeiliScout\Services\ActivityLog;
 use Pollora\MeiliScout\Services\ClientFactory;
 use Pollora\MeiliScout\Services\Indexer;
 use Pollora\MeiliScout\Services\IndexNames;
-use Pollora\MeiliScout\Query\AutoIntegration;
 use Pollora\MeiliScout\Services\SearchFallbacks;
 use WP_REST_Response;
 

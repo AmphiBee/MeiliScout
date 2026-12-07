@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Pollora\MeiliScout\Diagnostics;
 
 use Pollora\MeiliScout\Config\Settings;
+use Pollora\MeiliScout\Indexables\PostIndexable;
 use Pollora\MeiliScout\Query\QuerySupport;
 use Pollora\MeiliScout\Services\SearchFallbacks;
 use WP_Post;
@@ -494,6 +495,14 @@ final class QueryParity
     }
 
     /**
+     * Whether the indexed meta keys include $key. For SiteData.
+     */
+    public static function isIndexedMetaKey(string $key): bool
+    {
+        return in_array($key, (array) Settings::get('indexed_meta_keys', []), true);
+    }
+
+    /**
      * @param  array<string, mixed>  $args
      * @return array{ids: list<int>, found: int, count: int, pages: int, served: bool, reason: string|null, params: array<string, mixed>|null, first: mixed, shape: string}
      */
@@ -547,7 +556,7 @@ final class QueryParity
             $values[] = match (true) {
                 str_starts_with($key, 'meta:') => (string) get_post_meta($id, substr($key, 5), true),
                 // As MySQL's collation compares titles
-                $key === 'title' => \Pollora\MeiliScout\Indexables\PostIndexable::titleSortKey((string) $post?->post_title),
+                $key === 'title' => PostIndexable::titleSortKey((string) $post?->post_title),
                 default => $post instanceof WP_Post ? (string) ($post->$key ?? '') : '',
             };
         }
@@ -591,13 +600,5 @@ final class QueryParity
         }
 
         return $differences;
-    }
-
-    /**
-     * Whether the indexed meta keys include $key. For SiteData.
-     */
-    public static function isIndexedMetaKey(string $key): bool
-    {
-        return in_array($key, (array) Settings::get('indexed_meta_keys', []), true);
     }
 }

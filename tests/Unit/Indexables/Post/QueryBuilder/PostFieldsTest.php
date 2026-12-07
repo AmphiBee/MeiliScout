@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace {
     if (! function_exists('get_user_by')) {
-        function get_user_by($field, $value) { return $GLOBALS['users'][$field][$value] ?? false; }
+        function get_user_by($field, $value)
+        {
+            return $GLOBALS['users'][$field][$value] ?? false;
+        }
     }
 }
 

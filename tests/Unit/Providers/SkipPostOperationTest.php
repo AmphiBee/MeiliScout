@@ -9,7 +9,10 @@ namespace {
     }
 
     if (! function_exists('wp_is_post_revision')) {
-        function wp_is_post_revision($post) { return $GLOBALS['revisions'][$post] ?? false; }
+        function wp_is_post_revision($post)
+        {
+            return $GLOBALS['revisions'][$post] ?? false;
+        }
     }
 }
 

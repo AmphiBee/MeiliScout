@@ -198,6 +198,128 @@ final class Renderer
         return self::seoRegion($result, 'faq', $html);
     }
 
+    /**
+     * Forgets the forms printed (a new page: tests, the fragment endpoint).
+     */
+    public static function forgetForms(): void
+    {
+        self::$forms = [];
+    }
+
+    public static function domId(ListingDefinition $definition): string
+    {
+        return 'meiliscout-listing-'.$definition->id;
+    }
+
+    /**
+     * The id of the listing's form, which every field names (form="…").
+     */
+    public static function formId(ListingDefinition $definition): string
+    {
+        return self::domId($definition).'-form';
+    }
+
+    /**
+     * The pagination's items: previous, the first and last pages and two
+     * around the current one with dots between, next. The client builds the
+     * same (resources/listings/hits.js, tests/fixtures/listings/card-cases.json).
+     *
+     * @return list<array{kind: 'previous'|'number'|'dots'|'next', page: int, current: bool}>
+     */
+    public static function pageItems(int $page, int $pages): array
+    {
+        if ($pages < 2) {
+            return [];
+        }
+
+        $current = min(max(1, $page), $pages);
+        $items = [];
+
+        if ($current > 1) {
+            $items[] = ['kind' => 'previous', 'page' => $current - 1, 'current' => false];
+        }
+
+        $previous = 0;
+        for ($n = 1; $n <= $pages; $n++) {
+            if ($n !== 1 && $n !== $pages && abs($n - $current) > 2) {
+                continue;
+            }
+            if ($n - $previous > 1) {
+                $items[] = ['kind' => 'dots', 'page' => 0, 'current' => false];
+            }
+            $items[] = ['kind' => 'number', 'page' => $n, 'current' => $n === $current];
+            $previous = $n;
+        }
+
+        if ($current < $pages) {
+            $items[] = ['kind' => 'next', 'page' => $current + 1, 'current' => false];
+        }
+
+        return $items;
+    }
+
+    /**
+     * @param  array{kind: string, page: int}  $item
+     */
+    public static function pageLabel(array $item): string
+    {
+        return match ($item['kind']) {
+            'previous' => __('Previous', 'meiliscout'),
+            'next' => __('Next', 'meiliscout'),
+            'dots' => '…',
+            default => (string) $item['page'],
+        };
+    }
+
+    /**
+     * A button's classes in the UI kit: primary, secondary or link. The primary
+     * one takes the theme's button style on a theme with theme.json.
+     */
+    public static function buttonClass(string $kind = 'primary'): string
+    {
+        $themed = $kind === 'primary' && function_exists('wp_theme_has_theme_json') && wp_theme_has_theme_json();
+
+        return 'meiliscout-button meiliscout-button--'.$kind.($themed ? ' wp-element-button' : '');
+    }
+
+    /**
+     * A panel (UI kit): a <dialog> and the button opening it, the filters in
+     * its body, its footer always in sight. Markup only: the client opens it.
+     *
+     * @param  string  $id  The dialog's id
+     * @param  string  $title  Its title, also the button's label
+     * @param  string  $body  Its content
+     * @param  string  $footer  Its footer's buttons
+     * @param  int  $count  Shown in the button: Filters (2), none at 0
+     * @param  bool  $inline  A listing's panel: the filters stay on the page, open and
+     *                        beside the results on a wide screen; behind the button, which
+     *                        the client shows, on a small one. The count follows the state.
+     */
+    public static function panel(string $id, string $title, string $body, string $footer = '', int $count = 0, bool $inline = false): string
+    {
+        return sprintf(
+            '<button type="button" class="%1$s meiliscout-panel__open%8$s" aria-haspopup="dialog" aria-controls="%2$s" data-meiliscout-panel="%2$s"%9$s>%3$s%4$s</button>'
+            .'<dialog id="%2$s" class="meiliscout-panel%10$s" aria-labelledby="%2$s-title"%11$s>'
+            .'<div class="meiliscout-panel__header"><h2 id="%2$s-title" class="meiliscout-panel__title">%3$s</h2>'
+            .'<button type="button" class="meiliscout-panel__close" aria-label="%5$s" data-meiliscout-panel-close><span aria-hidden="true">×</span></button></div>'
+            .'<div class="meiliscout-panel__body">%6$s</div>'
+            .'%7$s</dialog>',
+            esc_attr(self::buttonClass('secondary')),
+            esc_attr($id),
+            esc_html($title),
+            $inline
+                ? ' <span class="meiliscout-button__count" data-wp-text="state.filterCountLabel" data-wp-bind--hidden="!state.hasFilters"></span>'
+                : ($count > 0 ? ' <span class="meiliscout-button__count">('.(int) $count.')</span>' : ''),
+            esc_attr__('Close', 'meiliscout'),
+            $body,
+            $footer !== '' ? '<div class="meiliscout-panel__footer">'.$footer.'</div>' : '',
+            $inline ? ' meiliscout-panel__open--inline' : '',
+            $inline ? ' hidden' : '',
+            $inline ? ' meiliscout-panel--inline' : '',
+            $inline ? ' open data-wp-init="callbacks.panel"' : ''
+        );
+    }
+
     private static function seoRegion(ListingResult $result, string $name, string $html): string
     {
         $id = self::domId($result->definition).'-'.$name;
@@ -212,14 +334,6 @@ final class Renderer
         );
     }
 
-    /**
-     * Forgets the forms printed (a new page: tests, the fragment endpoint).
-     */
-    public static function forgetForms(): void
-    {
-        self::$forms = [];
-    }
-
     private static function resetLink(string $base): string
     {
         return sprintf(
@@ -227,19 +341,6 @@ final class Renderer
             esc_url($base),
             esc_html__('Reset', 'meiliscout')
         );
-    }
-
-    public static function domId(ListingDefinition $definition): string
-    {
-        return 'meiliscout-listing-'.$definition->id;
-    }
-
-    /**
-     * The id of the listing's form, which every field names (form="…").
-     */
-    public static function formId(ListingDefinition $definition): string
-    {
-        return self::domId($definition).'-form';
     }
 
     /**
@@ -452,58 +553,6 @@ final class Renderer
     }
 
     /**
-     * The pagination's items: previous, the first and last pages and two
-     * around the current one with dots between, next. The client builds the
-     * same (resources/listings/hits.js, tests/fixtures/listings/card-cases.json).
-     *
-     * @return list<array{kind: 'previous'|'number'|'dots'|'next', page: int, current: bool}>
-     */
-    public static function pageItems(int $page, int $pages): array
-    {
-        if ($pages < 2) {
-            return [];
-        }
-
-        $current = min(max(1, $page), $pages);
-        $items = [];
-
-        if ($current > 1) {
-            $items[] = ['kind' => 'previous', 'page' => $current - 1, 'current' => false];
-        }
-
-        $previous = 0;
-        for ($n = 1; $n <= $pages; $n++) {
-            if ($n !== 1 && $n !== $pages && abs($n - $current) > 2) {
-                continue;
-            }
-            if ($n - $previous > 1) {
-                $items[] = ['kind' => 'dots', 'page' => 0, 'current' => false];
-            }
-            $items[] = ['kind' => 'number', 'page' => $n, 'current' => $n === $current];
-            $previous = $n;
-        }
-
-        if ($current < $pages) {
-            $items[] = ['kind' => 'next', 'page' => $current + 1, 'current' => false];
-        }
-
-        return $items;
-    }
-
-    /**
-     * @param  array{kind: string, page: int}  $item
-     */
-    public static function pageLabel(array $item): string
-    {
-        return match ($item['kind']) {
-            'previous' => __('Previous', 'meiliscout'),
-            'next' => __('Next', 'meiliscout'),
-            'dots' => '…',
-            default => (string) $item['page'],
-        };
-    }
-
-    /**
      * The card of the client transport: the definition's client_card, else
      * the theme's meiliscout/client-card.php, bound to context.hit with the
      * Interactivity API's directives; else a title, a date and an excerpt.
@@ -526,55 +575,6 @@ final class Renderer
         return '<article class="meiliscout-card"><h3 class="meiliscout-card__title"><a data-wp-bind--href="context.hit.url" data-wp-text="context.hit.title"></a></h3>'
             .'<p class="meiliscout-card__meta"><time data-wp-bind--datetime="context.hit.date" data-wp-text="context.hit.dateLabel"></time></p>'
             .'<div class="meiliscout-card__excerpt"><p data-wp-text="context.hit.excerpt"></p></div></article>';
-    }
-
-    /**
-     * A button's classes in the UI kit: primary, secondary or link. The primary
-     * one takes the theme's button style on a theme with theme.json.
-     */
-    public static function buttonClass(string $kind = 'primary'): string
-    {
-        $themed = $kind === 'primary' && function_exists('wp_theme_has_theme_json') && wp_theme_has_theme_json();
-
-        return 'meiliscout-button meiliscout-button--'.$kind.($themed ? ' wp-element-button' : '');
-    }
-
-    /**
-     * A panel (UI kit): a <dialog> and the button opening it, the filters in
-     * its body, its footer always in sight. Markup only: the client opens it.
-     *
-     * @param  string  $id  The dialog's id
-     * @param  string  $title  Its title, also the button's label
-     * @param  string  $body  Its content
-     * @param  string  $footer  Its footer's buttons
-     * @param  int  $count  Shown in the button: Filters (2), none at 0
-     * @param  bool  $inline  A listing's panel: the filters stay on the page, open and
-     *                        beside the results on a wide screen; behind the button, which
-     *                        the client shows, on a small one. The count follows the state.
-     */
-    public static function panel(string $id, string $title, string $body, string $footer = '', int $count = 0, bool $inline = false): string
-    {
-        return sprintf(
-            '<button type="button" class="%1$s meiliscout-panel__open%8$s" aria-haspopup="dialog" aria-controls="%2$s" data-meiliscout-panel="%2$s"%9$s>%3$s%4$s</button>'
-            .'<dialog id="%2$s" class="meiliscout-panel%10$s" aria-labelledby="%2$s-title"%11$s>'
-            .'<div class="meiliscout-panel__header"><h2 id="%2$s-title" class="meiliscout-panel__title">%3$s</h2>'
-            .'<button type="button" class="meiliscout-panel__close" aria-label="%5$s" data-meiliscout-panel-close><span aria-hidden="true">×</span></button></div>'
-            .'<div class="meiliscout-panel__body">%6$s</div>'
-            .'%7$s</dialog>',
-            esc_attr(self::buttonClass('secondary')),
-            esc_attr($id),
-            esc_html($title),
-            $inline
-                ? ' <span class="meiliscout-button__count" data-wp-text="state.filterCountLabel" data-wp-bind--hidden="!state.hasFilters"></span>'
-                : ($count > 0 ? ' <span class="meiliscout-button__count">('.(int) $count.')</span>' : ''),
-            esc_attr__('Close', 'meiliscout'),
-            $body,
-            $footer !== '' ? '<div class="meiliscout-panel__footer">'.$footer.'</div>' : '',
-            $inline ? ' meiliscout-panel__open--inline' : '',
-            $inline ? ' hidden' : '',
-            $inline ? ' meiliscout-panel--inline' : '',
-            $inline ? ' open data-wp-init="callbacks.panel"' : ''
-        );
     }
 
     private static function context(ListingDefinition $definition): string

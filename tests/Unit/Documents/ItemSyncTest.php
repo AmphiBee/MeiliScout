@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace {
     if (! function_exists('wp_next_scheduled')) {
-        function wp_next_scheduled($hook, $args = []) {
+        function wp_next_scheduled($hook, $args = [])
+        {
             foreach ($GLOBALS['cron'] ?? [] as $event) {
                 if ($event['hook'] === $hook && $event['args'] === $args) {
                     return $event['timestamp'];
@@ -16,7 +17,8 @@ namespace {
     }
 
     if (! function_exists('wp_schedule_single_event')) {
-        function wp_schedule_single_event($timestamp, $hook, $args = []) {
+        function wp_schedule_single_event($timestamp, $hook, $args = [])
+        {
             $GLOBALS['cron'][] = ['timestamp' => $timestamp, 'hook' => $hook, 'args' => $args];
 
             return true;

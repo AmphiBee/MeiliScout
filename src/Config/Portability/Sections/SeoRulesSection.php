@@ -4,14 +4,15 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Config\Portability\Sections;
 
+use function __;
+use function _n;
+
 use Pollora\MeiliScout\Config\Portability\Section;
 use Pollora\MeiliScout\Config\Portability\SectionPlan;
 use Pollora\MeiliScout\Config\Settings;
 use Pollora\MeiliScout\Listings\Seo\RulesCsv;
 use Pollora\MeiliScout\Listings\Seo\SeoRules;
 
-use function __;
-use function _n;
 use function sprintf;
 
 /**

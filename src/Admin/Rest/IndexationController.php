@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Admin\Rest;
 
+use function _get_cron_array;
+
 use Pollora\MeiliScout\Providers\Admin\IndexationServiceProvider;
 use Pollora\MeiliScout\Services\ActivityLog;
 use Pollora\MeiliScout\Services\Indexer;
@@ -13,12 +15,13 @@ use Pollora\MeiliScout\Services\IndexNames;
 use Pollora\MeiliScout\Services\MeilisearchBacklog;
 use Pollora\MeiliScout\Services\PostSingleIndexer;
 use Pollora\MeiliScout\Services\TaxonomySingleIndexer;
+
+use function spawn_cron;
+
 use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
 
-use function _get_cron_array;
-use function spawn_cron;
 use function wp_schedule_single_event;
 
 /**

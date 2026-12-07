@@ -69,14 +69,6 @@ final class ListingBench
     }
 
     /**
-     * @param  array<string, list<string>>  $values
-     */
-    private static function label(array $values): string
-    {
-        return implode(', ', array_map(fn (string $key, array $list) => $key.'='.implode(',', $list), array_keys($values), $values));
-    }
-
-    /**
      * @return list<array{state: string, target: string, url: string, ms: float, status: int, bytes: int, gzip: int}>
      */
     public static function run(ListingDefinition $definition, string $language = '', int $runs = 20): array
@@ -118,6 +110,14 @@ final class ListingBench
 
             return $rows;
         });
+    }
+
+    /**
+     * @param  array<string, list<string>>  $values
+     */
+    private static function label(array $values): string
+    {
+        return implode(', ', array_map(fn (string $key, array $list) => $key.'='.implode(',', $list), array_keys($values), $values));
     }
 
     /**

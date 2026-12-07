@@ -11,11 +11,11 @@ use Pollora\MeiliScout\Services\MissedMetaKeys;
 beforeEach(function () {
     // Reset options before each test
     $GLOBALS['wp_options'] = [];
-    
+
     // Configure indexed meta keys for tests
     update_option('meiliscout/indexed_meta_keys', [
         'price', 'description', 'event_date', 'email', 'rating', 'category_id',
-        'color', 'size', 'title'
+        'color', 'size', 'title',
     ]);
 });
 

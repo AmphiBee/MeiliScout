@@ -14,7 +14,7 @@ use Pollora\MeiliScout\Services\IndexNames;
 
 /**
  * Builder for taxonomy query filters.
- * 
+ *
  * Handles the conversion of WordPress tax_query parameters to MeiliSearch filter syntax.
  */
 class TaxQueryBuilder extends AbstractFilterBuilder
@@ -49,7 +49,7 @@ class TaxQueryBuilder extends AbstractFilterBuilder
      * outcomes of WP_Tax_Query::get_sql_for_clause(): no term to look for
      * is no post for IN, and no restriction for NOT IN and AND.
      *
-     * @param array $query The taxonomy query clause
+     * @param  array  $query  The taxonomy query clause
      * @return string The MeiliSearch filter expression
      */
     protected function buildSingleFilter(array $query): string
@@ -271,12 +271,12 @@ class TaxQueryBuilder extends AbstractFilterBuilder
             ComparisonOperator::getTaxonomyDefault()
         );
 
-        if (!in_array($operator, ComparisonOperator::getTaxonomyOperators(), true)) {
+        if (! in_array($operator, ComparisonOperator::getTaxonomyOperators(), true)) {
             return '';
         }
 
         $fieldKey = "terms.{$field}";
-        $taxonomyKey = "terms.taxonomy";
+        $taxonomyKey = 'terms.taxonomy';
 
         $taxonomyValue = $this->formatValue($taxonomy);
 
@@ -290,7 +290,7 @@ class TaxQueryBuilder extends AbstractFilterBuilder
         }
 
         // Handle cases requiring values
-        if (!array_key_exists('terms', $query)) {
+        if (! array_key_exists('terms', $query)) {
             return '';
         }
 

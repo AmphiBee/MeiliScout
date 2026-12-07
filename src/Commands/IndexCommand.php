@@ -7,8 +7,8 @@ namespace Pollora\MeiliScout\Commands;
 use Pollora\MeiliScout\Embedders\EmbedderStatus;
 use Pollora\MeiliScout\Indexables\TaxonomyIndexable;
 use Pollora\MeiliScout\Services\ClientFactory;
-use Pollora\MeiliScout\Services\IndexNames;
 use Pollora\MeiliScout\Services\Indexer;
+use Pollora\MeiliScout\Services\IndexNames;
 use WP_CLI;
 
 /**
@@ -68,6 +68,7 @@ class IndexCommand
             // Check if chunked mode is requested
             if (isset($assoc_args['chunk-size'])) {
                 $this->indexChunked($indexer, (int) $assoc_args['chunk-size'], $clearIndices);
+
                 return;
             }
 
@@ -76,6 +77,98 @@ class IndexCommand
 
             WP_CLI::success('Indexing completed successfully!');
             $this->reportLegacyIndexes();
+        } catch (\Exception $e) {
+            WP_CLI::error('Error: '.$e->getMessage());
+        }
+    }
+
+    /**
+     * Shows the indexes searches read and write, whether a migration is pending, and the embedders' documents without a vector.
+     *
+     * ## EXAMPLES
+     *
+     *     wp meiliscout status
+     */
+    public function status($args, $assoc_args): void
+    {
+        $rows = array_map(fn (string $base) => [
+            'index' => $base,
+            'searches read' => IndexNames::active($base),
+            'writes go to' => IndexNames::name($base),
+            'format' => sprintf('%d (current: %d)', IndexNames::activeSchema($base), IndexNames::schemaVersion($base)),
+        ], IndexNames::BASES);
+
+        \WP_CLI\Utils\format_items('table', $rows, ['index', 'searches read', 'writes go to', 'format']);
+
+        if (IndexNames::migrationPending()) {
+            WP_CLI::warning('Migration pending: run `wp meiliscout index` to build the new indexes and move searches to them.');
+        }
+
+        $this->reportLegacyIndexes();
+        $this->reportEmbedders();
+    }
+
+    /**
+     * Deletes the indexes searches no longer read since the last migration.
+     *
+     * ## EXAMPLES
+     *
+     *     wp meiliscout delete-legacy-indexes
+     */
+    public function delete_legacy_indexes($args, $assoc_args): void
+    {
+        try {
+            $deleted = (new Indexer)->deleteLegacyIndexes();
+
+            $deleted === []
+                ? WP_CLI::success('No legacy index to delete.')
+                : WP_CLI::success('Deleted: '.implode(', ', $deleted));
+        } catch (\Exception $e) {
+            WP_CLI::error('Error: '.$e->getMessage());
+        }
+    }
+
+    /**
+     * Indexes a specific chunk of content (internal command).
+     *
+     * ## OPTIONS
+     *
+     * --offset=<offset>
+     * : Starting offset
+     *
+     * --limit=<limit>
+     * : Number of documents to index
+     *
+     * [--clear]
+     * : Clears indices before indexing
+     *
+     * @param  array  $args  Positional arguments passed to the command
+     * @param  array  $assoc_args  Named arguments passed to the command
+     * @return void
+     *
+     * @subcommand index-chunk
+     */
+    public function index_chunk($args, $assoc_args)
+    {
+        try {
+            if (! isset($assoc_args['offset']) || ! isset($assoc_args['limit'])) {
+                WP_CLI::error('Both --offset and --limit are required');
+            }
+
+            $offset = (int) $assoc_args['offset'];
+            $limit = (int) $assoc_args['limit'];
+            $clearIndices = isset($assoc_args['clear']) && $assoc_args['clear'];
+
+            if (function_exists('wp_cache_flush_runtime')) {
+                wp_cache_flush_runtime();
+            }
+            gc_collect_cycles();
+
+            $indexer = new Indexer;
+            $indexer->indexChunk($offset, $limit, $clearIndices);
+
+            WP_CLI::success('Chunk completed!');
+
         } catch (\Exception $e) {
             WP_CLI::error('Error: '.$e->getMessage());
         }
@@ -93,9 +186,9 @@ class IndexCommand
     /**
      * Indexes content in chunks using separate processes.
      *
-     * @param Indexer $indexer The indexer instance
-     * @param int $chunkSize Number of documents per chunk
-     * @param bool $clearIndices Whether to clear indices before indexing
+     * @param  Indexer  $indexer  The indexer instance
+     * @param  int  $chunkSize  Number of documents per chunk
+     * @param  bool  $clearIndices  Whether to clear indices before indexing
      */
     private function indexChunked(Indexer $indexer, int $chunkSize, bool $clearIndices): void
     {
@@ -119,11 +212,11 @@ class IndexCommand
             $offset = $i * $chunkSize;
             $currentChunk = $i + 1;
 
-            WP_CLI::log("");
-            WP_CLI::log("========================================");
+            WP_CLI::log('');
+            WP_CLI::log('========================================');
             WP_CLI::log("Processing chunk {$currentChunk}/{$numChunks}");
             WP_CLI::log("Offset: {$offset}, Limit: {$chunkSize}");
-            WP_CLI::log("========================================");
+            WP_CLI::log('========================================');
 
             $shouldClear = $clearIndices && $i === 0;
 
@@ -142,7 +235,7 @@ class IndexCommand
             $result = WP_CLI::runcommand($command, ['launch' => true, 'exit_error' => false, 'return' => 'all']);
 
             if ($result->return_code !== 0) {
-                WP_CLI::error("Chunk {$currentChunk} failed: " . $result->stderr);
+                WP_CLI::error("Chunk {$currentChunk} failed: ".$result->stderr);
             }
 
             $chunkElapsed = microtime(true) - $chunkStartTime;
@@ -176,35 +269,9 @@ class IndexCommand
         // Every chunk is in: searches can move to these indexes
         $indexer->activate();
 
-        WP_CLI::success("All chunks completed successfully!");
+        WP_CLI::success('All chunks completed successfully!');
         WP_CLI::log("Total execution time: {$totalMinutes}m {$totalSeconds}s");
         $this->reportLegacyIndexes();
-    }
-
-    /**
-     * Shows the indexes searches read and write, whether a migration is pending, and the embedders' documents without a vector.
-     *
-     * ## EXAMPLES
-     *
-     *     wp meiliscout status
-     */
-    public function status($args, $assoc_args): void
-    {
-        $rows = array_map(fn (string $base) => [
-            'index' => $base,
-            'searches read' => IndexNames::active($base),
-            'writes go to' => IndexNames::name($base),
-            'format' => sprintf('%d (current: %d)', IndexNames::activeSchema($base), IndexNames::schemaVersion($base)),
-        ], IndexNames::BASES);
-
-        \WP_CLI\Utils\format_items('table', $rows, ['index', 'searches read', 'writes go to', 'format']);
-
-        if (IndexNames::migrationPending()) {
-            WP_CLI::warning('Migration pending: run `wp meiliscout index` to build the new indexes and move searches to them.');
-        }
-
-        $this->reportLegacyIndexes();
-        $this->reportEmbedders();
     }
 
     /**
@@ -235,26 +302,6 @@ class IndexCommand
     }
 
     /**
-     * Deletes the indexes searches no longer read since the last migration.
-     *
-     * ## EXAMPLES
-     *
-     *     wp meiliscout delete-legacy-indexes
-     */
-    public function delete_legacy_indexes($args, $assoc_args): void
-    {
-        try {
-            $deleted = (new Indexer)->deleteLegacyIndexes();
-
-            $deleted === []
-                ? WP_CLI::success('No legacy index to delete.')
-                : WP_CLI::success('Deleted: '.implode(', ', $deleted));
-        } catch (\Exception $e) {
-            WP_CLI::error('Error: '.$e->getMessage());
-        }
-    }
-
-    /**
      * Points at the legacy indexes left after a migration.
      */
     private function reportLegacyIndexes(): void
@@ -266,51 +313,6 @@ class IndexCommand
                 'Searches no longer read %s: delete them with `wp meiliscout delete-legacy-indexes`.',
                 implode(', ', $legacy)
             ));
-        }
-    }
-
-    /**
-     * Indexes a specific chunk of content (internal command).
-     *
-     * ## OPTIONS
-     *
-     * --offset=<offset>
-     * : Starting offset
-     *
-     * --limit=<limit>
-     * : Number of documents to index
-     *
-     * [--clear]
-     * : Clears indices before indexing
-     *
-     * @param  array  $args  Positional arguments passed to the command
-     * @param  array  $assoc_args  Named arguments passed to the command
-     * @return void
-     * @subcommand index-chunk
-     */
-    public function index_chunk($args, $assoc_args)
-    {
-        try {
-            if (!isset($assoc_args['offset']) || !isset($assoc_args['limit'])) {
-                WP_CLI::error('Both --offset and --limit are required');
-            }
-
-            $offset = (int) $assoc_args['offset'];
-            $limit = (int) $assoc_args['limit'];
-            $clearIndices = isset($assoc_args['clear']) && $assoc_args['clear'];
-
-            if (function_exists('wp_cache_flush_runtime')) {
-                wp_cache_flush_runtime();
-            }
-            gc_collect_cycles();
-
-            $indexer = new Indexer;
-            $indexer->indexChunk($offset, $limit, $clearIndices);
-
-            WP_CLI::success("Chunk completed!");
-
-        } catch (\Exception $e) {
-            WP_CLI::error('Error: '.$e->getMessage());
         }
     }
 }

@@ -8,7 +8,6 @@ use Pollora\MeiliScout\Search\SearchWeights;
 use Pollora\MeiliScout\Search\WeightedSearch;
 use Pollora\MeiliScout\Services\IndexNames;
 use Pollora\MeiliScout\Suggest\Definition\SuggestDefinition;
-use Pollora\MeiliScout\Suggest\Definition\SuggestSource;
 
 /**
  * What the client replays for a field: one search per source, written here

@@ -5,20 +5,32 @@ declare(strict_types=1);
 namespace {
     // The WordPress and plugin functions the providers read, answering from what a test sets
     if (! function_exists('__')) {
-        function __($text, $domain = 'default') { return $text; }
+        function __($text, $domain = 'default')
+        {
+            return $text;
+        }
     }
     if (! function_exists('acf_get_field_groups')) {
-        function acf_get_field_groups() { return $GLOBALS['acf_groups'] ?? []; }
+        function acf_get_field_groups()
+        {
+            return $GLOBALS['acf_groups'] ?? [];
+        }
     }
     if (! function_exists('acf_get_fields')) {
-        function acf_get_fields($group) { return $GLOBALS['acf_fields'][$group['key']] ?? []; }
+        function acf_get_fields($group)
+        {
+            return $GLOBALS['acf_fields'][$group['key']] ?? [];
+        }
     }
     if (! function_exists('rwmb_get_registry')) {
         function rwmb_get_registry($name)
         {
             return new class
             {
-                public function get_by_object_type($type) { return $GLOBALS['rwmb_fields'] ?? []; }
+                public function get_by_object_type($type)
+                {
+                    return $GLOBALS['rwmb_fields'] ?? [];
+                }
             };
         }
     }
@@ -51,7 +63,10 @@ namespace Pollora\MeiliScout\Tests\Unit\Fields {
         {
             public function __construct(private array $fields, private bool $available, private bool $throws) {}
 
-            public function available(): bool { return $this->available; }
+            public function available(): bool
+            {
+                return $this->available;
+            }
 
             public function fields(): array
             {

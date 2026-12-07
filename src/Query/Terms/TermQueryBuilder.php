@@ -109,6 +109,14 @@ final class TermQueryBuilder
     }
 
     /**
+     * A text folded as MySQL's collation compares it in a LIKE: lowercase, without accents, spaces kept.
+     */
+    public static function fold(string $text): string
+    {
+        return mb_strtolower(function_exists('remove_accents') ? remove_accents($text) : $text);
+    }
+
+    /**
      * object_ids: the terms of these posts, which ObjectTerms read in the posts index.
      *
      * @param  array<int, list<int>>|null  $objectTerms
@@ -341,7 +349,6 @@ final class TermQueryBuilder
     /**
      * The first-order clauses of a meta query, by name: WP_Meta_Query::get_clauses().
      *
-     * @param  mixed  $metaQuery
      * @return array<int|string, array<string, mixed>>
      */
     private static function metaClauses(mixed $metaQuery): array
@@ -361,13 +368,5 @@ final class TermQueryBuilder
         }
 
         return $clauses;
-    }
-
-    /**
-     * A text folded as MySQL's collation compares it in a LIKE: lowercase, without accents, spaces kept.
-     */
-    public static function fold(string $text): string
-    {
-        return mb_strtolower(function_exists('remove_accents') ? remove_accents($text) : $text);
     }
 }

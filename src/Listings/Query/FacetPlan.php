@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Listings\Query;
 
-use Pollora\MeiliScout\Listings\Language\Languages;
 use Pollora\MeiliScout\Listings\Definition\FacetDefinition;
 use Pollora\MeiliScout\Listings\Definition\ListingDefinition;
+use Pollora\MeiliScout\Listings\Language\Languages;
 use Pollora\MeiliScout\Listings\Render\Hits;
 use Pollora\MeiliScout\Listings\State\ListingState;
 use Pollora\MeiliScout\Query\Builders\OrderBuilder;

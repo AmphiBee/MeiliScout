@@ -18,6 +18,8 @@ use Pollora\MeiliScout\Suggest\Render\Templates;
 use Pollora\MeiliScout\Suggest\Suggest;
 use Pollora\MeiliScout\Suggest\Template\Hit;
 use Pollora\MeiliScout\Suggest\Template\SuggestTemplate;
+use Twig\Environment;
+use Twig\Loader\ArrayLoader;
 
 /*
  * How a suggestion is drawn, in every form a source's template takes: the
@@ -133,7 +135,7 @@ test('Blade views are rendered once with the binder', function () {
 });
 
 test('Twig templates are rendered once with the binder, printed as it is', function () {
-    $twig = new \Twig\Environment(new \Twig\Loader\ArrayLoader([
+    $twig = new Environment(new ArrayLoader([
         'hit.twig' => '<a {{ hit.option() }} {{ hit.href() }}><b {{ hit.text("title") }}></b> {{ suggest.id }}</a>',
     ]), ['autoescape' => 'html']);
     add_filter('meiliscout/listings/twig', fn () => $twig);

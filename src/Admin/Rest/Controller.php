@@ -4,15 +4,17 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Admin\Rest;
 
+use function current_user_can;
+
 use Meilisearch\Client;
 use Pollora\MeiliScout\Services\ClientFactory;
+
+use function register_rest_route;
+use function rest_ensure_response;
+
 use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
-
-use function current_user_can;
-use function register_rest_route;
-use function rest_ensure_response;
 
 /**
  * Base of the REST endpoints the admin app calls, under meiliscout/v1.
@@ -28,6 +30,11 @@ abstract class Controller
      */
     abstract public function registerRoutes(): void;
 
+    public function canManage(): bool
+    {
+        return current_user_can('manage_options');
+    }
+
     /**
      * Registers a route for administrators.
      *
@@ -41,11 +48,6 @@ abstract class Controller
             'permission_callback' => [$this, 'canManage'],
             'args' => $args,
         ]);
-    }
-
-    public function canManage(): bool
-    {
-        return current_user_can('manage_options');
     }
 
     /**

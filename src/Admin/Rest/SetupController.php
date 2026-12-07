@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Admin\Rest;
 
+use function __;
+
 use Pollora\MeiliScout\Admin\SetupState;
 use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
-
-use function __;
 
 /**
  * The setup assistant: its state, and what it checks first.

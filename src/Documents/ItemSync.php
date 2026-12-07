@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Documents;
 
-use Pollora\MeiliScout\Services\MeilisearchUnavailableException;
+use function apply_filters;
+
 use Pollora\MeiliScout\Config\RealtimeIndexing;
 use Pollora\MeiliScout\Contracts\Indexable;
 use Pollora\MeiliScout\Indexables\PostIndexable;
 use Pollora\MeiliScout\Indexables\TaxonomyIndexable;
 use Pollora\MeiliScout\Services\AsyncIndexingQueue;
 use Pollora\MeiliScout\Services\ClientFactory;
-
-use function apply_filters;
+use Pollora\MeiliScout\Services\MeilisearchUnavailableException;
 
 /**
  * Keeps another plugin's index up to date: what meiliscout_sync_items() and meiliscout_delete_items() do.

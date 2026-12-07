@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Query\Terms;
 
+use function apply_filters;
+
 use Pollora\MeiliScout\Query\SqlFilters;
 use WP_Term_Query;
-
-use function apply_filters;
 
 /**
  * Tells whether a plugin changed a term query's SQL through WP_Term_Query's filters, which Meilisearch never sees.
@@ -145,6 +145,14 @@ final class TermSqlFilters
     }
 
     /**
+     * Forgets the open frames. For tests.
+     */
+    public static function reset(): void
+    {
+        self::$frames = [];
+    }
+
+    /**
      * Whether a callback hooked on the filter is neither the plugin's own nor declared harmless.
      *
      * @param  list<mixed>  $ignored
@@ -168,13 +176,5 @@ final class TermSqlFilters
         }
 
         return false;
-    }
-
-    /**
-     * Forgets the open frames. For tests.
-     */
-    public static function reset(): void
-    {
-        self::$frames = [];
     }
 }

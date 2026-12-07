@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Meilisearch\Client;
+use Meilisearch\Contracts\TasksQuery;
 use Pollora\MeiliScout\Config\Config;
 use Pollora\MeiliScout\Listings\PublicFields;
 use Pollora\MeiliScout\Services\ClientFactory;
@@ -26,7 +28,7 @@ beforeEach(function () {
     // The indexes return the public fields now that a field is declared
     PublicFields::sync();
     $admin = ClientFactory::getClient();
-    for ($i = 0; $i < 40 && $admin->getTasks((new \Meilisearch\Contracts\TasksQuery)->setStatuses(['enqueued', 'processing']))->getTotal() > 0; $i++) {
+    for ($i = 0; $i < 40 && $admin->getTasks((new TasksQuery)->setStatuses(['enqueued', 'processing']))->getTotal() > 0; $i++) {
         usleep(500_000);
     }
 });
@@ -38,7 +40,7 @@ afterEach(function () {
 /**
  * A client holding the field's token.
  */
-function suggestClient(): \Meilisearch\Client
+function suggestClient(): Client
 {
     $token = SuggestTokens::forDefinition(SuggestRegistry::get('token-test'));
     expect($token)->not->toBeNull();

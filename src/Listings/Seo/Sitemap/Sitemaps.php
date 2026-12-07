@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Listings\Seo\Sitemap;
 
+use RankMath\Sitemap\Providers\Provider;
+
 /**
  * The listings' indexable views in the sitemap of the SEO plugin in use
  * (design §8.6): a provider of its own for WordPress's sitemaps, Yoast SEO
@@ -59,7 +61,7 @@ final class Sitemaps
      */
     public static function rankMath(array $providers): array
     {
-        if (interface_exists(\RankMath\Sitemap\Providers\Provider::class)) {
+        if (interface_exists(Provider::class)) {
             $providers[] = new RankMathProvider;
         }
 
@@ -67,7 +69,6 @@ final class Sitemaps
     }
 
     /**
-     * @param  mixed  $sitemaps
      * @return list<array{sitemap_url: string}>
      */
     public static function seoPress(mixed $sitemaps): array

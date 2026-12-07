@@ -7,7 +7,10 @@ use Pollora\MeiliScout\Query\DebugHeader;
 use Pollora\MeiliScout\Query\QueryLog;
 
 if (! function_exists('wp_json_encode')) {
-    function wp_json_encode($value, $flags = 0) { return json_encode($value, $flags); }
+    function wp_json_encode($value, $flags = 0)
+    {
+        return json_encode($value, $flags);
+    }
 }
 
 function mainQuery(array $vars = [], array $flags = []): WP_Query

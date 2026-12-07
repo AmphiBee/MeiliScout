@@ -16,12 +16,12 @@ use function update_option;
  */
 final class ActivityLog
 {
-    private const OPTION = 'meiliscout/activity';
-
     /**
      * Entries kept, newest first.
      */
     public const MAX_ENTRIES = 100;
+
+    private const OPTION = 'meiliscout/activity';
 
     /**
      * Entries recorded during this request, not written yet.

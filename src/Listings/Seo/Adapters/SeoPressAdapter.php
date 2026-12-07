@@ -69,14 +69,14 @@ final class SeoPressAdapter extends Adapter
         return $view === null ? $tag : sprintf('<meta property="og:url" content="%s">', esc_url($view->url))."\n";
     }
 
-    private function ogTag(mixed $tag, string $property, string $value): mixed
-    {
-        return $value === '' ? $tag : sprintf('<meta property="%s" content="%s">', esc_attr($property), esc_attr($value))."\n";
-    }
-
     public function head(): void
     {
         echo $this->relLinks(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by relLinks()
         $this->printStructuredData();
+    }
+
+    private function ogTag(mixed $tag, string $property, string $value): mixed
+    {
+        return $value === '' ? $tag : sprintf('<meta property="%s" content="%s">', esc_attr($property), esc_attr($value))."\n";
     }
 }

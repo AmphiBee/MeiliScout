@@ -47,6 +47,11 @@ final class SearchFallbacks
     private const HOURS_KEPT = 24;
 
     /**
+     * Reasons recorded before they were detailed.
+     */
+    private const LEGACY_REASONS = ['error' => self::ERROR, 'meta' => self::UNINDEXED_META];
+
+    /**
      * Fallbacks of this request, by reason.
      *
      * @var array<string, int>
@@ -148,11 +153,6 @@ final class SearchFallbacks
             'hybrid' => $hybrid,
         ];
     }
-
-    /**
-     * Reasons recorded before they were detailed.
-     */
-    private const LEGACY_REASONS = ['error' => self::ERROR, 'meta' => self::UNINDEXED_META];
 
     /**
      * Forgets the fallbacks of this request not written yet. For tests.

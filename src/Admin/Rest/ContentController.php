@@ -4,29 +4,31 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Admin\Rest;
 
+use function get_post_types;
+use function get_taxonomies;
+
 use Pollora\MeiliScout\Config\SearchableAttributes;
 use Pollora\MeiliScout\Config\Settings;
 use Pollora\MeiliScout\Embedders\Embedders;
 use Pollora\MeiliScout\Embedders\EmbedderStatus;
 use Pollora\MeiliScout\Fields\FieldRegistry;
 use Pollora\MeiliScout\Fields\MetaField;
+use Pollora\MeiliScout\Indexables\PostIndexable;
+use Pollora\MeiliScout\Indexables\TaxonomyIndexable;
 use Pollora\MeiliScout\Search\SearchWeights;
 use Pollora\MeiliScout\Search\WeightedSearch;
 use Pollora\MeiliScout\Services\ClientFactory;
-use Pollora\MeiliScout\Services\IndexNames;
-use Pollora\MeiliScout\Indexables\PostIndexable;
-use Pollora\MeiliScout\Indexables\TaxonomyIndexable;
-use Pollora\MeiliScout\Services\MissedMetaKeys;
 use Pollora\MeiliScout\Services\Indexer;
+use Pollora\MeiliScout\Services\IndexNames;
 use Pollora\MeiliScout\Services\MetaKeyCatalog;
+use Pollora\MeiliScout\Services\MissedMetaKeys;
+
+use function wp_count_posts;
+use function wp_count_terms;
+
 use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
-
-use function get_post_types;
-use function get_taxonomies;
-use function wp_count_posts;
-use function wp_count_terms;
 
 /**
  * What gets indexed: post types, taxonomies, meta keys of posts and of terms, and the fields searches look into.
@@ -133,21 +135,6 @@ final class ContentController extends Controller
     }
 
     /**
-     * Keys now indexed are no longer missed by queries.
-     *
-     * @param  list<string>  $indexed
-     */
-    private function forgetMissed(string $setting, array $indexed): void
-    {
-        $missed = (array) Settings::get($setting, []);
-        $stillMissed = array_values(array_diff($missed, $indexed));
-
-        if ($stillMissed !== $missed) {
-            Settings::save($setting, $stillMissed);
-        }
-    }
-
-    /**
      * The fields to add, matching a search: the named fields first (ACF, Meta
      * Box, WooCommerce, declared ones), then the raw meta keys of the content.
      * At most META_KEYS_LISTED, however many match: the whole list is never sent.
@@ -168,6 +155,21 @@ final class ContentController extends Controller
         $scope = $this->strings($request, 'post_types') ?: (array) Settings::get('indexed_post_types', []);
 
         return $this->respond($this->postKeys($search, $exclude, $scope, sanitize_key((string) $request->get_param('source'))));
+    }
+
+    /**
+     * Keys now indexed are no longer missed by queries.
+     *
+     * @param  list<string>  $indexed
+     */
+    private function forgetMissed(string $setting, array $indexed): void
+    {
+        $missed = (array) Settings::get($setting, []);
+        $stillMissed = array_values(array_diff($missed, $indexed));
+
+        if ($stillMissed !== $missed) {
+            Settings::save($setting, $stillMissed);
+        }
     }
 
     /**

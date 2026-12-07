@@ -26,6 +26,11 @@ final class RestController
 {
     private const NAMESPACE = 'meiliscout/v1';
 
+    /**
+     * Longest query asked for: a search box, not a document.
+     */
+    private const MAX_QUERY = 100;
+
     public static function routes(): void
     {
         register_rest_route(self::NAMESPACE, '/suggest/(?P<id>[a-z0-9][a-z0-9_-]*)/token', [
@@ -42,14 +47,14 @@ final class RestController
         ]);
     }
 
-    /**
-     * Longest query asked for: a search box, not a document.
-     */
-    private const MAX_QUERY = 100;
-
     public static function search(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
     {
         return Languages::adapter()->in((string) $request->get_param('lang'), fn () => self::searchIn($request));
+    }
+
+    public static function token(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
+    {
+        return Languages::adapter()->in((string) $request->get_param('lang'), fn () => self::tokenIn($request));
     }
 
     private static function searchIn(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
@@ -114,11 +119,6 @@ final class RestController
         $response->header('Cache-Control', 'public, max-age=60');
 
         return $response;
-    }
-
-    public static function token(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
-    {
-        return Languages::adapter()->in((string) $request->get_param('lang'), fn () => self::tokenIn($request));
     }
 
     private static function tokenIn(\WP_REST_Request $request): \WP_REST_Response|\WP_Error

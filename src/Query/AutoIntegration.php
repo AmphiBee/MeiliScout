@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Query;
 
+use function apply_filters;
+
 use Pollora\MeiliScout\Config\Settings;
 use WP_Query;
-
-use function apply_filters;
 
 /**
  * Which queries Meilisearch serves without asking: the site's search, archives, REST searches, admin lists.

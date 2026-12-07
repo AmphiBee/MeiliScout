@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * Loads the WordPress site the plugin is installed in, before the unit tests'
  * stand-ins for WordPress functions get a chance to be declared: tests/Pest.php
@@ -10,7 +12,6 @@
  *
  * WP_LOAD_PATH points at another wp-load.php.
  */
-
 $wpLoad = getenv('WP_LOAD_PATH') ?: dirname(__DIR__, 5).'/wp-load.php';
 
 if (! is_file($wpLoad)) {

@@ -6,8 +6,8 @@ namespace Pollora\MeiliScout\Providers;
 
 use Pollora\MeiliScout\Commands\BenchListingsCommand;
 use Pollora\MeiliScout\Commands\CheckListingsCommand;
-use Pollora\MeiliScout\Commands\CheckSuggestCommand;
 use Pollora\MeiliScout\Commands\CheckQueriesCommand;
+use Pollora\MeiliScout\Commands\CheckSuggestCommand;
 use Pollora\MeiliScout\Commands\ConfigCommand;
 use Pollora\MeiliScout\Commands\IndexCommand;
 use Pollora\MeiliScout\Commands\SeoRulesCommand;

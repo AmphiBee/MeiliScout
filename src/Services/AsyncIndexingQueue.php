@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Services;
 
-use Pollora\MeiliScout\Documents\ItemSync;
-
-use function add_filter;
 use function apply_filters;
 use function delete_option;
 use function get_option;
+
+use Pollora\MeiliScout\Documents\ItemSync;
+
 use function update_option;
 use function wp_next_scheduled;
 use function wp_schedule_single_event;
@@ -21,7 +21,6 @@ use function wp_schedule_single_event;
  * event after a configurable delay. Duplicate operations for the same item
  * are deduplicated, keeping only the last enqueued action.
  *
- * @package Pollora\MeiliScout\Services
  * @since 1.0.0
  */
 class AsyncIndexingQueue
@@ -46,10 +45,10 @@ class AsyncIndexingQueue
      * Deduplication is applied per (type, id) pair: if an item with the same
      * key already exists in the queue, the new action replaces the old one.
      *
-     * @param string  $type   Item type: 'post', 'term', or 'posts_for_term'
-     * @param string  $action Operation to perform: 'index', 'remove', or 'reindex'
-     * @param int     $id     Post or term ID
-     * @param mixed[] $extra  Additional data (e.g. ['taxonomy' => 'category'])
+     * @param  string  $type  Item type: 'post', 'term', or 'posts_for_term'
+     * @param  string  $action  Operation to perform: 'index', 'remove', or 'reindex'
+     * @param  int  $id  Post or term ID
+     * @param  mixed[]  $extra  Additional data (e.g. ['taxonomy' => 'category'])
      */
     public function enqueue(string $type, string $action, int $id, array $extra = []): void
     {
@@ -132,11 +131,11 @@ class AsyncIndexingQueue
          * Filters the delay (in seconds) before the async indexing queue is processed.
          *
          * @since 1.0.0
-         * @param int $delay Delay in seconds. Default 300 (5 minutes).
+         *
+         * @param  int  $delay  Delay in seconds. Default 300 (5 minutes).
          */
         return (int) apply_filters('meiliscout/async_indexing_delay', self::DEFAULT_DELAY);
     }
-
 
     /**
      * Loads the current queue from the WordPress options table.
@@ -146,6 +145,7 @@ class AsyncIndexingQueue
     private function loadQueue(): array
     {
         $queue = get_option(self::QUEUE_OPTION, []);
+
         return is_array($queue) ? $queue : [];
     }
 
@@ -154,7 +154,7 @@ class AsyncIndexingQueue
      */
     private function scheduleIfNeeded(): void
     {
-        if (!wp_next_scheduled(self::CRON_HOOK)) {
+        if (! wp_next_scheduled(self::CRON_HOOK)) {
             wp_schedule_single_event(time() + $this->getDelay(), self::CRON_HOOK);
         }
     }

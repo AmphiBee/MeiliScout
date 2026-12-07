@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Pollora\MeiliScout\Query\Terms;
 
 use Meilisearch\Client;
+use Meilisearch\Search\SearchResult;
 use Pollora\MeiliScout\Query\UnsupportedQuery;
 use Pollora\MeiliScout\Services\IndexSettings;
 use stdClass;
@@ -157,7 +158,7 @@ final class TermResults
     /**
      * @param  array<string, mixed>  $params
      */
-    private function search(array $params): \Meilisearch\Search\SearchResult
+    private function search(array $params): SearchResult
     {
         $q = (string) ($params['q'] ?? '');
         unset($params['q']);

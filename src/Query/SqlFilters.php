@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Query;
 
+use function apply_filters;
+
 use WeakMap;
 use WP_Query;
-
-use function apply_filters;
 
 /**
  * Tells whether a plugin changed a query's SQL through WP_Query's filters, which Meilisearch never sees.
@@ -134,6 +134,20 @@ final class SqlFilters
     }
 
     /**
+     * A callback's name: 'function', 'Class::method', or 'Closure'.
+     */
+    public static function name(mixed $callback): string
+    {
+        return match (true) {
+            is_string($callback) => $callback,
+            $callback instanceof \Closure => 'Closure',
+            is_array($callback) && isset($callback[0], $callback[1]) => (is_object($callback[0]) ? get_class($callback[0]) : (string) $callback[0]).'::'.(string) $callback[1],
+            is_object($callback) => get_class($callback).'::__invoke',
+            default => 'unknown',
+        };
+    }
+
+    /**
      * The callbacks hooked on a filter, but the plugin's own and the ones declared harmless.
      *
      * @param  list<mixed>  $ignored
@@ -182,19 +196,5 @@ final class SqlFilters
          * @param  list<mixed>  $ignored  Default empty.
          */
         return apply_filters('meiliscout/ignored_sql_filters', []);
-    }
-
-    /**
-     * A callback's name: 'function', 'Class::method', or 'Closure'.
-     */
-    public static function name(mixed $callback): string
-    {
-        return match (true) {
-            is_string($callback) => $callback,
-            $callback instanceof \Closure => 'Closure',
-            is_array($callback) && isset($callback[0], $callback[1]) => (is_object($callback[0]) ? get_class($callback[0]) : (string) $callback[0]).'::'.(string) $callback[1],
-            is_object($callback) => get_class($callback).'::__invoke',
-            default => 'unknown',
-        };
     }
 }

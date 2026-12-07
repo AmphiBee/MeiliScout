@@ -189,16 +189,6 @@ final class FacetClauses
     }
 
     /**
-     * A year of a date facet, as a date_query clause.
-     *
-     * @return array{year: int, column: string}
-     */
-    private static function yearClause(FacetDefinition $facet, string $year): array
-    {
-        return ['year' => (int) $year, 'column' => $facet->name];
-    }
-
-    /**
      * A user's id from their slug (user_nicename, as author archives write it), 0 for none.
      */
     public static function authorId(string $slug): int
@@ -206,6 +196,16 @@ final class FacetClauses
         $user = get_user_by('slug', $slug);
 
         return $user instanceof \WP_User ? $user->ID : 0;
+    }
+
+    /**
+     * A year of a date facet, as a date_query clause.
+     *
+     * @return array{year: int, column: string}
+     */
+    private static function yearClause(FacetDefinition $facet, string $year): array
+    {
+        return ['year' => (int) $year, 'column' => $facet->name];
     }
 
     /**

@@ -1,6 +1,9 @@
 <?php
 
 declare(strict_types=1);
+use Meilisearch\Contracts\TasksQuery;
+use Pollora\MeiliScout\Services\ClientFactory;
+use Pollora\MeiliScout\Services\IndexNames;
 
 /*
  * A term's count, and the tree counts of its ancestors, follow the posts
@@ -28,10 +31,10 @@ function runQueuedIndexing(): void
  */
 function waitForMeilisearch(): void
 {
-    $client = \Pollora\MeiliScout\Services\ClientFactory::getClient();
+    $client = ClientFactory::getClient();
 
     for ($attempt = 0; $attempt < 50; $attempt++) {
-        $pending = $client->getTasks((new \Meilisearch\Contracts\TasksQuery)->setStatuses(['enqueued', 'processing'])->setLimit(1));
+        $pending = $client->getTasks((new TasksQuery)->setStatuses(['enqueued', 'processing'])->setLimit(1));
 
         if ($pending->getTotal() === 0) {
             return;
@@ -120,7 +123,7 @@ test("an attachment's document follows its parent's status, which WordPress read
 
     $parent = wp_insert_post(['post_title' => 'Fraîcheur parent', 'post_status' => 'publish']);
     $attachment = wp_insert_attachment(['post_title' => 'Fraîcheur média', 'post_mime_type' => 'image/png', 'post_status' => 'inherit'], 'fraicheur.png', $parent);
-    $index = \Pollora\MeiliScout\Services\ClientFactory::getClient()->index(\Pollora\MeiliScout\Services\IndexNames::active('posts'));
+    $index = ClientFactory::getClient()->index(IndexNames::active('posts'));
     $parentStatus = static fn (): ?string => $index->getDocument($attachment, ['parent_status'])['parent_status'] ?? null;
 
     try {

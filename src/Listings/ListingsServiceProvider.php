@@ -9,6 +9,7 @@ use Pollora\MeiliScout\Foundation\ServiceProvider;
 use Pollora\MeiliScout\Listings\Blocks\BlockListings;
 use Pollora\MeiliScout\Listings\Template\Blade;
 use Pollora\MeiliScout\Listings\Template\TwigExtension;
+use Twig\Extension\AbstractExtension;
 
 /**
  * The front listings module: filterable listings of posts, counted by
@@ -37,7 +38,7 @@ final class ListingsServiceProvider extends ServiceProvider
         // Also when off: the templates calling them print nothing rather than break
         Blade::boot();
         BlockListings::boot();
-        if (class_exists(\Twig\Extension\AbstractExtension::class)) {
+        if (class_exists(AbstractExtension::class)) {
             TwigExtension::boot();
         }
 

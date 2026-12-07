@@ -33,28 +33,6 @@ abstract class Adapter
      */
     abstract public function name(): string;
 
-    protected function view(): ?SeoView
-    {
-        return SeoPolicy::current();
-    }
-
-    /**
-     * <link rel="prev"> and <link rel="next"> of the view.
-     */
-    protected function relLinks(): string
-    {
-        $view = $this->view();
-        $html = '';
-
-        foreach (['prev' => $view?->prev, 'next' => $view?->next] as $rel => $url) {
-            if ($url !== null) {
-                $html .= sprintf('<link rel="%s" href="%s" />'."\n", $rel, esc_url($url));
-            }
-        }
-
-        return $html;
-    }
-
     /**
      * Prints the structured data alone, for a plugin without a graph to join.
      */
@@ -96,6 +74,28 @@ abstract class Adapter
         }
 
         return $graph;
+    }
+
+    protected function view(): ?SeoView
+    {
+        return SeoPolicy::current();
+    }
+
+    /**
+     * <link rel="prev"> and <link rel="next"> of the view.
+     */
+    protected function relLinks(): string
+    {
+        $view = $this->view();
+        $html = '';
+
+        foreach (['prev' => $view?->prev, 'next' => $view?->next] as $rel => $url) {
+            if ($url !== null) {
+                $html .= sprintf('<link rel="%s" href="%s" />'."\n", $rel, esc_url($url));
+            }
+        }
+
+        return $html;
     }
 
     /**

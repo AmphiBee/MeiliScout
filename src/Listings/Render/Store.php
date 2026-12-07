@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Listings\Render;
 
-use Pollora\MeiliScout\Listings\Query\ListingResult;
 use Pollora\MeiliScout\Listings\Language\Languages;
+use Pollora\MeiliScout\Listings\Query\ListingResult;
 use Pollora\MeiliScout\Listings\Seo\SeoPolicy;
 use Pollora\MeiliScout\Listings\State\UrlCodec;
 use Pollora\MeiliScout\Listings\Transport\TenantTokens;
@@ -116,6 +116,34 @@ final class Store
         ]);
 
         self::derived();
+    }
+
+    /**
+     * The pagination's links as the client transport binds them.
+     *
+     * @param  list<array{kind: string, page: int, current: bool}>  $items
+     * @param  callable(int): string  $url
+     * @return list<array{key: string, label: string, url: string|null, current: string|null, hidden: string|null, className: string}>
+     */
+    public static function pageLinks(array $items, callable $url): array
+    {
+        return array_map(fn (array $item, int $i) => [
+            'key' => $item['kind'].'-'.($item['kind'] === 'dots' ? $i : $item['page']),
+            'label' => Renderer::pageLabel($item),
+            'url' => $item['kind'] === 'dots' || $item['current'] ? null : $url($item['page']),
+            'current' => $item['current'] ? 'page' : null,
+            'hidden' => $item['kind'] === 'dots' ? 'true' : null,
+            'className' => 'meiliscout-pagination__link meiliscout-pagination__'.$item['kind'],
+        ], $items, array_keys($items));
+    }
+
+    public static function rangeLabel(string $min, string $max): string
+    {
+        return match (true) {
+            $min !== '' && $max !== '' => $min.' – '.$max,
+            $min !== '' => '≥ '.$min,
+            default => '≤ '.$max,
+        };
     }
 
     /**
@@ -257,25 +285,6 @@ final class Store
     }
 
     /**
-     * The pagination's links as the client transport binds them.
-     *
-     * @param  list<array{kind: string, page: int, current: bool}>  $items
-     * @param  callable(int): string  $url
-     * @return list<array{key: string, label: string, url: string|null, current: string|null, hidden: string|null, className: string}>
-     */
-    public static function pageLinks(array $items, callable $url): array
-    {
-        return array_map(fn (array $item, int $i) => [
-            'key' => $item['kind'].'-'.($item['kind'] === 'dots' ? $i : $item['page']),
-            'label' => Renderer::pageLabel($item),
-            'url' => $item['kind'] === 'dots' || $item['current'] ? null : $url($item['page']),
-            'current' => $item['current'] ? 'page' : null,
-            'hidden' => $item['kind'] === 'dots' ? 'true' : null,
-            'className' => 'meiliscout-pagination__link meiliscout-pagination__'.$item['kind'],
-        ], $items, array_keys($items));
-    }
-
-    /**
      * 1000 – 5000, ≥ 1000, ≤ 5000.
      */
     /**
@@ -298,14 +307,5 @@ final class Store
         }
 
         return $date ? gmdate('Y-m-d', (int) $stats[$bound]) : (string) $stats[$bound];
-    }
-
-    public static function rangeLabel(string $min, string $max): string
-    {
-        return match (true) {
-            $min !== '' && $max !== '' => $min.' – '.$max,
-            $min !== '' => '≥ '.$min,
-            default => '≤ '.$max,
-        };
     }
 }

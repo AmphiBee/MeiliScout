@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Listings\Template;
 
+use Twig\Environment;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
 
@@ -29,7 +30,7 @@ final class TwigExtension extends AbstractExtension
 
     public static function addTo(mixed $twig): mixed
     {
-        if ($twig instanceof \Twig\Environment && ! $twig->hasExtension(self::class)) {
+        if ($twig instanceof Environment && ! $twig->hasExtension(self::class)) {
             $twig->addExtension(new self);
         }
 

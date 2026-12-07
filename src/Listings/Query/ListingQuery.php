@@ -98,6 +98,88 @@ final class ListingQuery
     }
 
     /**
+     * A facet's value as the store shows it. In an OR list with a selection,
+     * the count of a value not selected is what it adds: +3 (the client
+     * writes the same, resources/listings/view.js).
+     *
+     * @param  array{value: string, label: string, depth: int}  $value
+     * @param  int|null  $added  What it adds to its facet's selection, null without one
+     * @return array{value: string, label: string, count: int, selected: bool, depth: int, added: int|null, countLabel: string}
+     */
+    public static function option(array $value, int $count, bool $selected, ?int $added): array
+    {
+        $added = $selected ? null : $added;
+
+        return [
+            'value' => $value['value'],
+            'label' => $value['label'],
+            'count' => $count,
+            'selected' => $selected,
+            'depth' => $value['depth'],
+            'added' => $added,
+            'countLabel' => $added === null ? (string) $count : '+'.$added,
+        ];
+    }
+
+    /**
+     * Marks the values shown past a facet's limit, which the client folds
+     * (resources/listings/view.js withOverflow()). A selected value never is.
+     *
+     * @param  list<array{value: string, label: string, count: int, selected: bool, depth: int}>  $options
+     * @return list<array{value: string, label: string, count: int, selected: bool, depth: int, overflow: bool}>
+     */
+    public static function withOverflow(array $options, int $limit): array
+    {
+        $shown = 0;
+
+        foreach ($options as $i => $option) {
+            $visible = $option['count'] > 0 || $option['selected'];
+            $options[$i]['overflow'] = $limit > 0 && $visible && ! $option['selected'] && $shown >= $limit;
+            $shown += $visible ? 1 : 0;
+        }
+
+        return $options;
+    }
+
+    /**
+     * @param  array<string, mixed>  $search
+     */
+    public static function searchQuery(array $search): SearchQuery
+    {
+        $query = (new SearchQuery)->setIndexUid((string) $search['indexUid']);
+
+        if (isset($search['q'])) {
+            $query->setQuery((string) $search['q']);
+        }
+        if (isset($search['filter'])) {
+            $query->setFilter([(string) $search['filter']]);
+        }
+        if (isset($search['facets'])) {
+            $query->setFacets($search['facets']);
+        }
+        if (array_key_exists('limit', $search)) {
+            $query->setLimit((int) $search['limit']);
+        }
+        if (isset($search['offset'])) {
+            $query->setOffset((int) $search['offset']);
+        }
+        if (isset($search['sort'])) {
+            $query->setSort($search['sort']);
+        }
+        if (isset($search['attributesToRetrieve'])) {
+            $query->setAttributesToRetrieve($search['attributesToRetrieve']);
+        }
+        if (isset($search['attributesToCrop'])) {
+            $query->setAttributesToCrop($search['attributesToCrop']);
+        }
+        if (isset($search['cropLength'])) {
+            $query->setCropLength((int) $search['cropLength']);
+        }
+
+        return $query;
+    }
+
+    /**
      * The facets' values with their counts, the client's template, and a page
      * of results when asked (the client transport).
      *
@@ -180,50 +262,6 @@ final class ListingQuery
         }
 
         return [$facets, $definition->transport === 'page' ? null : PlanTemplate::build($definition, $template, $universe), null, $page];
-    }
-
-    /**
-     * A facet's value as the store shows it. In an OR list with a selection,
-     * the count of a value not selected is what it adds: +3 (the client
-     * writes the same, resources/listings/view.js).
-     *
-     * @param  array{value: string, label: string, depth: int}  $value
-     * @param  int|null  $added  What it adds to its facet's selection, null without one
-     * @return array{value: string, label: string, count: int, selected: bool, depth: int, added: int|null, countLabel: string}
-     */
-    public static function option(array $value, int $count, bool $selected, ?int $added): array
-    {
-        $added = $selected ? null : $added;
-
-        return [
-            'value' => $value['value'],
-            'label' => $value['label'],
-            'count' => $count,
-            'selected' => $selected,
-            'depth' => $value['depth'],
-            'added' => $added,
-            'countLabel' => $added === null ? (string) $count : '+'.$added,
-        ];
-    }
-
-    /**
-     * Marks the values shown past a facet's limit, which the client folds
-     * (resources/listings/view.js withOverflow()). A selected value never is.
-     *
-     * @param  list<array{value: string, label: string, count: int, selected: bool, depth: int}>  $options
-     * @return list<array{value: string, label: string, count: int, selected: bool, depth: int, overflow: bool}>
-     */
-    public static function withOverflow(array $options, int $limit): array
-    {
-        $shown = 0;
-
-        foreach ($options as $i => $option) {
-            $visible = $option['count'] > 0 || $option['selected'];
-            $options[$i]['overflow'] = $limit > 0 && $visible && ! $option['selected'] && $shown >= $limit;
-            $shown += $visible ? 1 : 0;
-        }
-
-        return $options;
     }
 
     /**
@@ -356,43 +394,5 @@ final class ListingQuery
     private static function compare(string $a, string $b): int
     {
         return strnatcasecmp(remove_accents($a), remove_accents($b)) ?: strcmp($a, $b);
-    }
-
-    /**
-     * @param  array<string, mixed>  $search
-     */
-    public static function searchQuery(array $search): SearchQuery
-    {
-        $query = (new SearchQuery)->setIndexUid((string) $search['indexUid']);
-
-        if (isset($search['q'])) {
-            $query->setQuery((string) $search['q']);
-        }
-        if (isset($search['filter'])) {
-            $query->setFilter([(string) $search['filter']]);
-        }
-        if (isset($search['facets'])) {
-            $query->setFacets($search['facets']);
-        }
-        if (array_key_exists('limit', $search)) {
-            $query->setLimit((int) $search['limit']);
-        }
-        if (isset($search['offset'])) {
-            $query->setOffset((int) $search['offset']);
-        }
-        if (isset($search['sort'])) {
-            $query->setSort($search['sort']);
-        }
-        if (isset($search['attributesToRetrieve'])) {
-            $query->setAttributesToRetrieve($search['attributesToRetrieve']);
-        }
-        if (isset($search['attributesToCrop'])) {
-            $query->setAttributesToCrop($search['attributesToCrop']);
-        }
-        if (isset($search['cropLength'])) {
-            $query->setCropLength((int) $search['cropLength']);
-        }
-
-        return $query;
     }
 }

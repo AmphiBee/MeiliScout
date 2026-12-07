@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Query\Terms;
 
+use function apply_filters;
+
 use Pollora\MeiliScout\Config\Settings;
 use WP_Term_Query;
-
-use function apply_filters;
 
 /**
  * Which term queries Meilisearch serves without asking: the editor's term searches, REST searches, admin term lists.

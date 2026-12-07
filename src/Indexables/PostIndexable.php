@@ -4,44 +4,66 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Indexables;
 
-use Pollora\MeiliScout\Config\SearchableAttributes;
-use Pollora\MeiliScout\Config\Settings;
-use Pollora\MeiliScout\Contracts\Indexable;
-use Pollora\MeiliScout\Services\IndexNames;
-use Pollora\MeiliScout\Services\IndexSettings;
-use Pollora\MeiliScout\Services\MetaValueFlags;
-use WP_Post;
-use WP_Term;
-
 use function apply_filters;
 use function get_ancestors;
 use function get_object_taxonomies;
 use function get_option;
 use function get_permalink;
 use function get_post_meta;
-use function get_post_thumbnail_id;
-use function wp_get_attachment_image_src;
 use function get_post_status;
+use function get_post_thumbnail_id;
 use function get_posts;
 use function get_term;
 use function is_taxonomy_hierarchical;
 use function is_wp_error;
-use function maybe_unserialize;
+
+use Pollora\MeiliScout\Config\SearchableAttributes;
+use Pollora\MeiliScout\Config\Settings;
+use Pollora\MeiliScout\Contracts\Indexable;
+use Pollora\MeiliScout\Services\IndexNames;
+use Pollora\MeiliScout\Services\IndexSettings;
+use Pollora\MeiliScout\Services\MetaValueFlags;
+
 use function strip_shortcodes;
 use function update_meta_cache;
 use function update_object_term_cache;
 use function wp_cache_get;
+use function wp_get_attachment_image_src;
 use function wp_get_post_terms;
+
+use WP_Post;
+
 use function wp_strip_all_tags;
+
+use WP_Term;
 
 class PostIndexable implements Indexable
 {
-    private array $metaKeys = [];
-
     /**
      * Setting that adds private posts to the index (Content screen).
      */
     public const INDEX_PRIVATE = 'index_private';
+
+    private array $metaKeys = [];
+
+    /**
+     * Preloaded terms cache indexed by post ID.
+     *
+     * @var array<int, array<array<string, mixed>>>
+     */
+    private array $preloadedTerms = [];
+
+    /**
+     * Preloaded meta cache indexed by post ID.
+     *
+     * @var array<int, array<string, mixed>>
+     */
+    private array $preloadedMeta = [];
+
+    /**
+     * Whether batch data has been preloaded.
+     */
+    private bool $batchPreloaded = false;
 
     /**
      * The statuses of the posts sent to the index: published ones, and private ones when the admin chose to.
@@ -75,23 +97,6 @@ class PostIndexable implements Indexable
 
         return array_values(array_intersect(self::indexableStatuses(), $indexed));
     }
-
-    /**
-     * Preloaded terms cache indexed by post ID.
-     * @var array<int, array<array<string, mixed>>>
-     */
-    private array $preloadedTerms = [];
-
-    /**
-     * Preloaded meta cache indexed by post ID.
-     * @var array<int, array<string, mixed>>
-     */
-    private array $preloadedMeta = [];
-
-    /**
-     * Whether batch data has been preloaded.
-     */
-    private bool $batchPreloaded = false;
 
     public function getIndexName(): string
     {
@@ -161,7 +166,7 @@ class PostIndexable implements Indexable
                 'menu_order',
                 'comment_count',
                 'post_title_sort',
-                ...array_map(fn($key) => "metas.{$key}", $filterableMetaKeys),
+                ...array_map(fn ($key) => "metas.{$key}", $filterableMetaKeys),
             ])),
             'displayedAttributes' => apply_filters(
                 'meiliscout/post/displayed_attributes',
@@ -263,31 +268,13 @@ class PostIndexable implements Indexable
         }
     }
 
-    private function gatherMetaKeys(array $postTypes): array
-    {
-        global $wpdb;
-
-        if (empty($postTypes)) {
-            return [];
-        }
-
-        $placeholders = implode(', ', array_fill(0, count($postTypes), '%s'));
-
-        return $wpdb->get_col($wpdb->prepare("
-            SELECT DISTINCT meta_key
-            FROM {$wpdb->postmeta} pm
-            JOIN {$wpdb->posts} p ON p.ID = pm.post_id
-            WHERE p.post_type IN ({$placeholders})
-        ", array_map('strval', array_values($postTypes))));
-    }
-
     /**
      * Preloads batch data for multiple posts to avoid N+1 queries.
      *
      * This method should be called before formatting a batch of posts.
      * It preloads all meta and terms in bulk queries.
      *
-     * @param WP_Post[] $posts Array of posts to preload data for
+     * @param  WP_Post[]  $posts  Array of posts to preload data for
      */
     public function preloadBatchData(array $posts): void
     {
@@ -295,8 +282,8 @@ class PostIndexable implements Indexable
             return;
         }
 
-        $postIds = array_map(fn($post) => $post->ID, $posts);
-        $postTypes = array_unique(array_map(fn($post) => $post->post_type, $posts));
+        $postIds = array_map(fn ($post) => $post->ID, $posts);
+        $postTypes = array_unique(array_map(fn ($post) => $post->post_type, $posts));
 
         // Ensure meta keys are set from settings or gathered from DB
         if (empty($this->metaKeys)) {
@@ -336,9 +323,116 @@ class PostIndexable implements Indexable
     }
 
     /**
+     * What a document holds for a meta key, from every value the post has (schema 4).
+     *
+     * One value as it is, several as a list, as MySQL has one row per value;
+     * numbers as numbers; an empty value too, since MySQL has its row. What
+     * the values are like is noted for queries (MetaValueFlags).
+     *
+     * @param  list<mixed>  $values  Unserialized
+     * @param  'post'|'term'  $objectType  Whose meta
+     */
+    public static function documentValue(string $key, array $values, string $objectType = 'post'): mixed
+    {
+        MetaValueFlags::note($key, $values, $objectType);
+
+        // INF, -INF and NAN cannot be JSON encoded: kept as text
+        $values = array_map(static fn (mixed $value) => is_numeric($value) && is_finite((float) $value) ? $value + 0 : $value, $values);
+
+        return count($values) === 1 ? $values[0] : $values;
+    }
+
+    /**
+     * Clears the preloaded batch data.
+     *
+     * Call this after processing a batch to free memory.
+     */
+    public function clearBatchData(): void
+    {
+        $this->preloadedTerms = [];
+        $this->preloadedMeta = [];
+        $this->batchPreloaded = false;
+    }
+
+    /**
+     * Sets the meta keys to use for indexing.
+     *
+     * @param  array  $metaKeys  Array of meta key names
+     */
+    public function setMetaKeys(array $metaKeys): void
+    {
+        $this->metaKeys = $metaKeys;
+    }
+
+    /**
+     * Gets the current meta keys.
+     *
+     * @return array Array of meta key names
+     */
+    public function getMetaKeys(): array
+    {
+        return $this->metaKeys;
+    }
+
+    public function formatForIndexing(mixed $item): array
+    {
+        if (! $item instanceof WP_Post) {
+            throw new \InvalidArgumentException('Item must be instance of WP_Post');
+        }
+
+        $document = $this->withoutProtectedText(get_object_vars($item));
+        $document = [...$document, ...$this->queryFields($item)];
+
+        $document['url'] = get_permalink($item);
+        $document['thumbnail'] = $this->thumbnail($item);
+        $document['content_text'] = $this->plainText((string) $document['post_content']);
+        $document['terms'] = $this->getFlattenedTerms($item);
+        $document['taxonomies'] = $this->groupedByTaxonomy($document['terms']);
+        $document['metas'] = $this->getMetaData($item);
+
+        $filtered = apply_filters('meiliscout/post/document', $document, $item);
+        MetaValueFlags::noteAltered($document['metas'], is_array($filtered) ? (array) ($filtered['metas'] ?? []) : []);
+
+        return $filtered;
+    }
+
+    /**
+     * A title folded for sorting: lowercase and without accents, close to how MySQL's collations order titles.
+     */
+    public static function titleSortKey(string $title): string
+    {
+        $title = function_exists('remove_accents') ? remove_accents($title) : $title;
+
+        return mb_strtolower(trim($title));
+    }
+
+    public function formatForSearch(array $hit): mixed
+    {
+        return new WP_Post((object) $hit);
+    }
+
+    private function gatherMetaKeys(array $postTypes): array
+    {
+        global $wpdb;
+
+        if (empty($postTypes)) {
+            return [];
+        }
+
+        $placeholders = implode(', ', array_fill(0, count($postTypes), '%s'));
+
+        return $wpdb->get_col($wpdb->prepare("
+            SELECT DISTINCT meta_key
+            FROM {$wpdb->postmeta} pm
+            JOIN {$wpdb->posts} p ON p.ID = pm.post_id
+            WHERE p.post_type IN ({$placeholders})
+        ", array_map('strval', array_values($postTypes))));
+    }
+
+    /**
      * Builds terms array from WordPress cache.
      *
-     * @param WP_Post $post The post
+     * @param  WP_Post  $post  The post
      * @return array<array<string, mixed>> Flattened terms array
      */
     private function buildTermsFromCache(WP_Post $post): array
@@ -380,7 +474,7 @@ class PostIndexable implements Indexable
     /**
      * Builds meta array from WordPress cache.
      *
-     * @param int $postId The post ID
+     * @param  int  $postId  The post ID
      * @return array<string, mixed> Meta data array
      */
     private function buildMetaFromCache(int $postId): array
@@ -422,80 +516,6 @@ class PostIndexable implements Indexable
         }
 
         return $meta;
-    }
-
-    /**
-     * What a document holds for a meta key, from every value the post has (schema 4).
-     *
-     * One value as it is, several as a list, as MySQL has one row per value;
-     * numbers as numbers; an empty value too, since MySQL has its row. What
-     * the values are like is noted for queries (MetaValueFlags).
-     *
-     * @param  list<mixed>  $values  Unserialized
-     * @param  'post'|'term'  $objectType  Whose meta
-     */
-    public static function documentValue(string $key, array $values, string $objectType = 'post'): mixed
-    {
-        MetaValueFlags::note($key, $values, $objectType);
-
-        // INF, -INF and NAN cannot be JSON encoded: kept as text
-        $values = array_map(static fn (mixed $value) => is_numeric($value) && is_finite((float) $value) ? $value + 0 : $value, $values);
-
-        return count($values) === 1 ? $values[0] : $values;
-    }
-
-    /**
-     * Clears the preloaded batch data.
-     *
-     * Call this after processing a batch to free memory.
-     */
-    public function clearBatchData(): void
-    {
-        $this->preloadedTerms = [];
-        $this->preloadedMeta = [];
-        $this->batchPreloaded = false;
-    }
-
-    /**
-     * Sets the meta keys to use for indexing.
-     *
-     * @param array $metaKeys Array of meta key names
-     */
-    public function setMetaKeys(array $metaKeys): void
-    {
-        $this->metaKeys = $metaKeys;
-    }
-
-    /**
-     * Gets the current meta keys.
-     *
-     * @return array Array of meta key names
-     */
-    public function getMetaKeys(): array
-    {
-        return $this->metaKeys;
-    }
-
-    public function formatForIndexing(mixed $item): array
-    {
-        if (! $item instanceof WP_Post) {
-            throw new \InvalidArgumentException('Item must be instance of WP_Post');
-        }
-
-        $document = $this->withoutProtectedText(get_object_vars($item));
-        $document = [...$document, ...$this->queryFields($item)];
-
-        $document['url'] = get_permalink($item);
-        $document['thumbnail'] = $this->thumbnail($item);
-        $document['content_text'] = $this->plainText((string) $document['post_content']);
-        $document['terms'] = $this->getFlattenedTerms($item);
-        $document['taxonomies'] = $this->groupedByTaxonomy($document['terms']);
-        $document['metas'] = $this->getMetaData($item);
-
-        $filtered = apply_filters('meiliscout/post/document', $document, $item);
-        MetaValueFlags::noteAltered($document['metas'], is_array($filtered) ? (array) ($filtered['metas'] ?? []) : []);
-
-        return $filtered;
     }
 
     /**
@@ -603,16 +623,6 @@ class PostIndexable implements Indexable
     }
 
     /**
-     * A title folded for sorting: lowercase and without accents, close to how MySQL's collations order titles.
-     */
-    public static function titleSortKey(string $title): string
-    {
-        $title = function_exists('remove_accents') ? remove_accents($title) : $title;
-
-        return mb_strtolower(trim($title));
-    }
-
-    /**
      * The terms, one list per taxonomy.
      *
      * Meilisearch flattens a list of objects into one list per field: filtering
@@ -660,11 +670,6 @@ class PostIndexable implements Indexable
         }
 
         return [...$document, 'post_content' => '', 'post_content_filtered' => '', 'post_excerpt' => ''];
-    }
-
-    public function formatForSearch(array $hit): mixed
-    {
-        return new WP_Post((object) $hit);
     }
 
     /**

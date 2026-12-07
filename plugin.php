@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * Plugin Name: MeiliScout
  * Plugin URI: https://github.com/Pollora/MeiliScout
@@ -13,6 +15,9 @@
  * Text Domain: meiliscout
  * Domain Path: /languages
  */
+
+use Pollora\MeiliScout\Foundation\Application;
+
 if (! defined('ABSPATH')) {
     exit; // Security: prevent direct access
 }
@@ -28,7 +33,7 @@ if (file_exists(__DIR__.'/vendor/autoload.php')) {
     require_once __DIR__.'/vendor/autoload.php';
 }
 
-if (! class_exists(Pollora\MeiliScout\Foundation\Application::class)) {
+if (! class_exists(Application::class)) {
     add_action('admin_notices', static function (): void {
         echo '<div class="notice notice-error"><p>'
             .esc_html__('MeiliScout cannot start: its dependencies are missing. Install the release zip, or run composer install.', 'meiliscout')
@@ -37,8 +42,6 @@ if (! class_exists(Pollora\MeiliScout\Foundation\Application::class)) {
 
     return;
 }
-
-use Pollora\MeiliScout\Foundation\Application;
 
 // Initialize and boot the application
 $app = new Application;
