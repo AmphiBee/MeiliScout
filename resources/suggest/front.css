@@ -115,6 +115,10 @@
 	cursor: pointer;
 }
 
+:where(.meiliscout-suggest__submit--text) {
+	padding-inline: 1rem;
+}
+
 :where(.meiliscout-suggest__submit:focus-visible) {
 	outline: 2px solid var(--meiliscout-focus);
 	outline-offset: 2px;

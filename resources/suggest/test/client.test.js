@@ -11,6 +11,7 @@ import {
 	mergeHits,
 	recentSuggestions,
 	normalize,
+	optionOf,
 	readAnswers,
 	step,
 	suggestionFromDocument,
@@ -170,6 +171,194 @@ describe( 'suggestionFromDocument', () => {
 				'f'
 			).meta
 		).toBe( 'event' );
+	} );
+} );
+
+describe( "another plugin's index", () => {
+	const communes = {
+		key: 'communes',
+		type: 'index',
+		limit: 5,
+		search: { indexUid: 'c', limit: 5 },
+		fields: { id: 'code', title: 'label', url: null },
+	};
+	const shops = {
+		...communes,
+		key: 'shops',
+		fields: { id: 'id', title: 'name', url: 'link' },
+	};
+
+	test( 'a document without an address completes the field with its title', () => {
+		const hit = suggestionFromDocument(
+			communes,
+			{
+				code: '13400 aubagne',
+				label: '13400 Aubagne',
+				_formatted: {
+					label: `${ MARK_OPEN }134${ MARK_CLOSE }00 Aubagne`,
+				},
+				agency_id: 7,
+			},
+			labels,
+			'f-0'
+		);
+
+		expect( hit ).toMatchObject( {
+			optionId: 'f-0-13400-aubagne',
+			id: '13400 aubagne',
+			url: null,
+			title: '13400 Aubagne',
+			type: 'communes',
+			meta: '',
+			completes: true,
+		} );
+		expect( hit.doc.agency_id ).toBe( 7 );
+		expect( optionOf( hit ) ).toEqual( {
+			id: 'f-0-13400-aubagne',
+			url: '',
+			value: '13400 Aubagne',
+		} );
+	} );
+
+	test( 'a document with an address leads there', () => {
+		const hit = suggestionFromDocument(
+			shops,
+			{ id: 4, name: 'Shop', link: '/shop/' },
+			labels,
+			'f-1'
+		);
+
+		expect( hit.completes ).toBeUndefined();
+		expect( optionOf( hit ) ).toEqual( { id: 'f-1-4', url: '/shop/' } );
+		// A document whose address field is empty completes the field
+		expect(
+			suggestionFromDocument( shops, { id: 5, name: 'X' }, labels, 'f' )
+				.completes
+		).toBe( true );
+	} );
+
+	test.each( [
+		'javascript:alert(1)',
+		' JavaScript:alert(1)',
+		'java\tscript:alert(1)',
+		'data:text/html,x',
+		'vbscript:x',
+	] )( 'an address that is not a web one is not followed: %j', ( link ) => {
+		const hit = suggestionFromDocument(
+			shops,
+			{ id: 6, name: 'X', link },
+			labels,
+			'f'
+		);
+
+		expect( hit.url ).toBeNull();
+		expect( hit.completes ).toBe( true );
+	} );
+
+	test.each( [
+		'https://example.com/shop/',
+		'http://example.com/',
+		'//example.com/shop/',
+		'/shop/?id=1',
+		'shop/',
+	] )( 'a web address is kept: %s', ( link ) => {
+		expect(
+			suggestionFromDocument(
+				shops,
+				{ id: 7, name: 'X', link },
+				labels,
+				'f'
+			).url
+		).toBe( link );
+	} );
+
+	test( 'posts and terms keep their options, even without an address', () => {
+		const post = suggestionFromDocument(
+			plan.sources[ 0 ],
+			{ ID: 3, post_title: 'No link', post_type: 'post' },
+			labels,
+			'f'
+		);
+		const noId = suggestionFromDocument(
+			plan.sources[ 1 ],
+			{ name: 'No id', taxonomy: 'category', url: '/t/' },
+			labels,
+			'f'
+		);
+
+		expect( post.completes ).toBeUndefined();
+		expect(
+			readAnswers(
+				plan,
+				[
+					{
+						hits: [
+							{ ID: 3, post_title: 'No link', post_type: 'post' },
+						],
+					},
+					{
+						hits: [
+							{ term_id: 4, name: 'T', taxonomy: 'category' },
+						],
+					},
+				],
+				labels,
+				'f'
+			).options
+		).toEqual( [
+			{ id: 'f-0-3', url: '' },
+			{ id: 'f-1-4', url: '' },
+		] );
+		expect( noId.optionId ).toBe( 'f-undefined' );
+		expect( noId.id ).toBe( 0 );
+		// A link template still gets the (empty) address, as before
+		expect(
+			optionFrom(
+				( h, { html: t } ) => t`<a>${ h.title }</a>`,
+				post,
+				'',
+				document
+			).getAttribute( 'href' )
+		).toBe( '' );
+	} );
+
+	test( 'a completing suggestion drawn as a link gets no address', () => {
+		const hit = suggestionFromDocument(
+			communes,
+			{ code: 1, label: 'One' },
+			labels,
+			'f'
+		);
+		const link = optionFrom( () => 'One', hit, '', document );
+
+		expect( link.tagName ).toBe( 'A' );
+		expect( link.hasAttribute( 'href' ) ).toBe( false );
+	} );
+
+	test( 'the answers of an index source are options completing the field', () => {
+		const { options } = readAnswers(
+			{ version: 2, sources: [ communes ] },
+			[ { hits: [ { code: 'a', label: 'A' } ] } ],
+			labels,
+			'f'
+		);
+
+		expect( options ).toEqual( [ { id: 'f-0-a', url: '', value: 'A' } ] );
+		expect(
+			limitAnswer(
+				readAnswers(
+					{ version: 2, sources: [ communes ] },
+					[ { hits: [ { code: 'a', label: 'A' } ] } ],
+					labels,
+					'f'
+				),
+				1
+			).options
+		).toEqual( options );
+		// No filter of its own: the token's applies
+		expect(
+			buildSearches( { version: 2, sources: [ communes ] }, 'a' )[ 0 ]
+		).not.toHaveProperty( 'filter' );
 	} );
 } );
 

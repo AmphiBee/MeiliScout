@@ -84,17 +84,25 @@ final class RestController
         ];
         $queries = [];
 
-        foreach (Plan::forDefinition($definition)['sources'] as $source) {
+        foreach (Plan::forDefinition($definition)['sources'] as $position => $source) {
+            $declared = array_values($definition->sources)[$position];
+            $tokenFilter = $declared->isIndex() ? SuggestTokens::indexFilter($definition, $declared->indexBase()) : $base[$declared->type];
+
             foreach (Plan::searches($source) as $search) {
+                $filters = array_filter([$tokenFilter, (string) ($search['filter'] ?? '')], static fn (string $filter): bool => $filter !== '');
+
                 $built = (new SearchQuery)
                     ->setIndexUid((string) $search['indexUid'])
                     ->setQuery($query)
-                    ->setFilter(['('.$base[(string) $source['type']].') AND ('.$search['filter'].')'])
                     ->setLimit((int) $search['limit'])
                     ->setAttributesToRetrieve($search['attributesToRetrieve'])
                     ->setAttributesToHighlight($search['attributesToHighlight'])
                     ->setHighlightPreTag(Plan::MARK_OPEN)
                     ->setHighlightPostTag(Plan::MARK_CLOSE);
+
+                if ($filters !== []) {
+                    $built->setFilter(['('.implode(') AND (', $filters).')']);
+                }
 
                 if (isset($search['attributesToSearchOn'])) {
                     $built->setAttributesToSearchOn($search['attributesToSearchOn']);

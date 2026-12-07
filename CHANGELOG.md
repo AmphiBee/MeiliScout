@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Search fields with suggestions
+
+- **Sources reading another plugin's index**: `'type' => 'index'` suggests the documents of an index declared through `meiliscout/indexables` (`index`, `title`, optional `url`, `filter`, `fields`). The browser still asks Meilisearch directly: the suggest key covers these indexes, and a field's token opens only the ones it reads, with its sources' filter. See [docs/AUTOSUGGEST.md](docs/AUTOSUGGEST.md#another-plugins-index).
+- **A suggestion without an address completes the field**: choosing it puts its title in the field and submits the form, after `meiliscout-suggest:choose` (cancelable, with the suggestion and its document) on the input. A JavaScript template's link no longer gets an empty `href`.
+- A field with its own `search_param` shows that parameter's value when its page opens; without it in the address, WordPress's search as before.
+- `submit_text` (`meiliscout_get_suggest()`): a visible text for the submit button instead of the magnifier.
+- Diagnostics: an index source's documents are counted, an empty index is reported, and a note says browsers read its documents whole.
+- The suggest key searches another plugin's index only once a field reading it is printed, and keeps it while it is declared: sites whose fields read none keep their key (and the tokens of their cached pages).
+
 ## [3.0.0](https://github.com/Pollora/MeiliScout/releases/tag/3.0.0) - 2026-12-07
 
 **Upgrading from 2.x:** move the site to PHP 8.3 or later first, then run `composer require pollora/meiliscout:^3.0`. Settings and indexes are kept. A site that extends MeiliScout's classes should read the two notes on types below.

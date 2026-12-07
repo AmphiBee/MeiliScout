@@ -6,6 +6,7 @@ namespace Pollora\MeiliScout\Suggest\Render;
 
 use Illuminate\Contracts\View\Factory;
 use Pollora\MeiliScout\Listings\Template\Engines;
+use Pollora\MeiliScout\Suggest\Definition\IndexSource;
 use Pollora\MeiliScout\Suggest\Definition\SuggestDefinition;
 use Pollora\MeiliScout\Suggest\Definition\SuggestSource;
 use Pollora\MeiliScout\Suggest\Template\Hit;
@@ -111,6 +112,10 @@ final class Templates
      */
     public static function defaultFields(SuggestSource $source): array
     {
+        if ($source->index instanceof IndexSource) {
+            return array_values(array_filter([$source->index->primaryKey, $source->index->title, $source->index->url]));
+        }
+
         return $source->isPosts()
             ? ['ID', 'post_title', 'url', 'post_type', 'thumbnail']
             : ['term_id', 'name', 'url', 'taxonomy', 'count'];
