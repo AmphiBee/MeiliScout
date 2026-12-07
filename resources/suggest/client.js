@@ -125,6 +125,24 @@ const scalar = ( value ) => {
 };
 
 /**
+ * An address read in another plugin's document, kept only when it is a web
+ * one (relative, http or https): MeiliScout does not know where it comes
+ * from, and a `javascript:` one would run when followed.
+ *
+ * @param {*} value The document's field.
+ * @return {string} The address, or ''.
+ */
+const webAddress = ( value ) => {
+	const address = String( value ?? '' );
+	try {
+		const { protocol } = new URL( address, 'https://relative.invalid/' );
+		return protocol === 'http:' || protocol === 'https:' ? address : '';
+	} catch {
+		return '';
+	}
+};
+
+/**
  * What a suggestion of another plugin's index reads in its document: the
  * fields its source names (Suggest\Render\Plan, `fields`).
  *
@@ -137,7 +155,7 @@ const indexParts = ( source, doc ) => ( {
 	formatted: doc._formatted?.[ source.fields.title ],
 	id: doc[ source.fields.id ],
 	kind: source.key,
-	url: source.fields.url ? doc[ source.fields.url ] : '',
+	url: source.fields.url ? webAddress( doc[ source.fields.url ] ) : '',
 } );
 
 /**

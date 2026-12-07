@@ -237,6 +237,41 @@ describe( "another plugin's index", () => {
 		).toBe( true );
 	} );
 
+	test.each( [
+		'javascript:alert(1)',
+		' JavaScript:alert(1)',
+		'java\tscript:alert(1)',
+		'data:text/html,x',
+		'vbscript:x',
+	] )( 'an address that is not a web one is not followed: %j', ( link ) => {
+		const hit = suggestionFromDocument(
+			shops,
+			{ id: 6, name: 'X', link },
+			labels,
+			'f'
+		);
+
+		expect( hit.url ).toBeNull();
+		expect( hit.completes ).toBe( true );
+	} );
+
+	test.each( [
+		'https://example.com/shop/',
+		'http://example.com/',
+		'//example.com/shop/',
+		'/shop/?id=1',
+		'shop/',
+	] )( 'a web address is kept: %s', ( link ) => {
+		expect(
+			suggestionFromDocument(
+				shops,
+				{ id: 7, name: 'X', link },
+				labels,
+				'f'
+			).url
+		).toBe( link );
+	} );
+
 	test( 'posts and terms keep their options, even without an address', () => {
 		const post = suggestionFromDocument(
 			plan.sources[ 0 ],
