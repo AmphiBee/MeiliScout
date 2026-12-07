@@ -27,6 +27,7 @@ Declare it from `functions.php` or a plugin, at any time before `wp_loaded`. A d
 | `search_param` | `s` | Parameter of the results page's address |
 | `results_url` | the site's search page | Where "all results" leads |
 | `recent` | `true` | Recent searches, kept in the visitor's browser only |
+| `see_all` | `true` | The *See all results* link under the suggestions; `false` for a field whose results page lists nothing more than its suggestions (a place to pick, say) |
 | `public_metas` | `[]` | Meta keys browsers may read (a template shows them); they must be indexed |
 | `transport` | `direct` | `direct`: the browser asks Meilisearch. `rest`: it asks WordPress ([below](#a-meilisearch-browsers-cannot-reach)) |
 

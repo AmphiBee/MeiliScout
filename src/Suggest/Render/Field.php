@@ -132,7 +132,7 @@ final class Field
             .'<div class="meiliscout-suggest__list" id="%2$s-list" role="listbox" aria-label="%10$s">%14$s%11$s</div>'
             .'%15$s'
             .'<p class="meiliscout-suggest__empty" data-wp-bind--hidden="!context.empty" hidden data-wp-text="context.emptyText"></p>'
-            .'<a class="meiliscout-suggest__all" data-wp-bind--hidden="!context.canSeeAll" data-wp-bind--href="context.allUrl" hidden>%12$s</a>'
+            .'%12$s'
             .'</div>'
             .'<p class="screen-reader-text" role="status" aria-live="polite" data-wp-text="context.announce"></p>'
             .'</div>'
@@ -148,7 +148,7 @@ final class Field
             self::submitButton($args),
             esc_attr__('Suggestions', 'meiliscout'),
             $groups,
-            esc_html__('See all results', 'meiliscout'),
+            self::seeAllLink($definition),
             esc_html__('Close', 'meiliscout'),
             $recent,
             $forget
@@ -168,6 +168,21 @@ final class Field
         }
 
         return sanitize_text_field(wp_unslash($value));
+    }
+
+    /**
+     * The link to the results page of what is typed, unless the field turns it off (see_all).
+     */
+    private static function seeAllLink(SuggestDefinition $definition): string
+    {
+        if (! $definition->seeAll) {
+            return '';
+        }
+
+        return sprintf(
+            '<a class="meiliscout-suggest__all" data-wp-bind--hidden="!context.canSeeAll" data-wp-bind--href="context.allUrl" hidden>%s</a>',
+            esc_html__('See all results', 'meiliscout')
+        );
     }
 
     /**
