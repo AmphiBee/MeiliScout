@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## [2.8.0](https://github.com/Pollora/MeiliScout/releases/tag/2.8.0) - 2026-12-07
 
 ### MeiliScout moves to Pollora
 
