@@ -2,16 +2,18 @@
 
 ## Unreleased
 
-### Fixed
-
-- **Search weights now apply to `WP_Query` searches.** Since 2.6.0 they only ranked the suggestion fields and the admin preview: a site search ignored them, a field at 0 was still searched, and `$query->meiliscout['weighted']` was never set. Sites that saved weights will see their search results change.
-
 ### Changed
 
 - **PHP 8.3 or later is required** (8.2 is no longer supported).
 - Development: the repository follows the [Pollora harness](https://github.com/Pollora/harness).
 - The `RuntimeException`s MeiliScout throws now have a class of their own, which extends it: catching `RuntimeException` works as before.
 - **Class constants are typed.** A class that extends one of MeiliScout's and redeclares a constant must repeat its type.
+
+## [2.8.1](https://github.com/Pollora/MeiliScout/releases/tag/2.8.1) - 2026-12-07
+
+### Fixed
+
+- **Search weights now apply to `WP_Query` searches.** Since 2.6.0 they only ranked the suggestion fields and the admin preview: a site search ignored them, a field at 0 was still searched, and `$query->meiliscout['weighted']` was never set. Sites that saved weights will see their search results change.
 
 ## [2.8.0](https://github.com/Pollora/MeiliScout/releases/tag/2.8.0) - 2026-12-07
 
