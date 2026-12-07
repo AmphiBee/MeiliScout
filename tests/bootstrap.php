@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace {
     if (! function_exists('get_option')) {
         function get_option($option, $default = false)

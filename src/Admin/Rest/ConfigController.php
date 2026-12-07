@@ -4,18 +4,20 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Admin\Rest;
 
-use Pollora\MeiliScout\Config\Portability\ImportException;
-use Pollora\MeiliScout\Config\Portability\ImportSession;
-use Pollora\MeiliScout\Config\Portability\Transfer;
-use WP_Error;
-use WP_REST_Request;
-use WP_REST_Response;
-
 use function __;
 use function gmdate;
 use function home_url;
 use function parse_url;
+
+use Pollora\MeiliScout\Config\Portability\ImportException;
+use Pollora\MeiliScout\Config\Portability\ImportSession;
+use Pollora\MeiliScout\Config\Portability\Transfer;
+
 use function sanitize_file_name;
+
+use WP_Error;
+use WP_REST_Request;
+use WP_REST_Response;
 
 /**
  * Settings › Export / Import: what the configuration carries, the file of an

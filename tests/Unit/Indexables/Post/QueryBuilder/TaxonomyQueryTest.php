@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace {
     if (! function_exists('is_taxonomy_hierarchical')) {
-        function is_taxonomy_hierarchical($taxonomy) { return in_array($taxonomy, $GLOBALS['hierarchical'] ?? [], true); }
+        function is_taxonomy_hierarchical($taxonomy)
+        {
+            return in_array($taxonomy, $GLOBALS['hierarchical'] ?? [], true);
+        }
     }
     if (! function_exists('get_term_by')) {
         function get_term_by($field, $value, $taxonomy)
@@ -19,7 +22,10 @@ namespace {
         }
     }
     if (! function_exists('get_term_children')) {
-        function get_term_children($termId, $taxonomy) { return $GLOBALS['term_children'][$termId] ?? []; }
+        function get_term_children($termId, $taxonomy)
+        {
+            return $GLOBALS['term_children'][$termId] ?? [];
+        }
     }
 }
 
@@ -119,7 +125,7 @@ namespace Pollora\MeiliScout\Tests\Unit\Indexables\Post\QueryBuilder {
     });
 
     test('a taxonomy name that could not be an attribute name sends the query to MySQL', function () {
-        expect(fn () => (new MeiliQueryBuilder)->build(new MockWPQuery(['tax_query' => [['taxonomy' => "category = 1 OR x", 'terms' => [1]]]])))
+        expect(fn () => (new MeiliQueryBuilder)->build(new MockWPQuery(['tax_query' => [['taxonomy' => 'category = 1 OR x', 'terms' => [1]]]])))
             ->toThrow(UnsupportedQuery::class, 'unsupported_tax_query:taxonomy');
     });
 

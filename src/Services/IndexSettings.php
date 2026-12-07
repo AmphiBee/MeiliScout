@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Services;
 
-use Meilisearch\Endpoints\Indexes;
-use Pollora\MeiliScout\Embedders\Embedders;
-
 use function apply_filters;
 use function get_option;
+
+use Meilisearch\Endpoints\Indexes;
+use Pollora\MeiliScout\Config\Settings;
+use Pollora\MeiliScout\Embedders\Embedders;
+
 use function update_option;
 
 /**
@@ -20,6 +22,11 @@ use function update_option;
  */
 final class IndexSettings
 {
+    /**
+     * Results a search can reach, by default: Meilisearch's own default is 1000.
+     */
+    public const DEFAULT_MAX_TOTAL_HITS = 10000;
+
     /**
      * Option prefix under which the fingerprint of the last pushed settings is kept.
      */
@@ -36,18 +43,13 @@ final class IndexSettings
     private const RECORDED = ['displayedAttributes', 'searchableAttributes', 'pagination'];
 
     /**
-     * Results a search can reach, by default: Meilisearch's own default is 1000.
-     */
-    public const DEFAULT_MAX_TOTAL_HITS = 10000;
-
-    /**
      * The most results a search can reach: posts_per_page -1 stops there, and so does paging.
      *
      * Set in the admin (Settings, Advanced); the meiliscout/max_total_hits filter has the last word.
      */
     public static function maxTotalHits(): int
     {
-        $value = (int) \Pollora\MeiliScout\Config\Settings::get('max_total_hits', self::DEFAULT_MAX_TOTAL_HITS);
+        $value = (int) Settings::get('max_total_hits', self::DEFAULT_MAX_TOTAL_HITS);
 
         return max(1, (int) apply_filters('meiliscout/max_total_hits', $value > 0 ? $value : self::DEFAULT_MAX_TOTAL_HITS));
     }
@@ -169,17 +171,6 @@ final class IndexSettings
     }
 
     /**
-     * @return list<string>|null
-     */
-    private static function recorded(string $indexName, string $setting): ?array
-    {
-        $attributes = get_option(self::ATTRIBUTES_OPTION_PREFIX.$indexName, []);
-        $list = is_array($attributes) ? ($attributes[$setting] ?? null) : null;
-
-        return is_array($list) ? array_values(array_filter($list, 'is_string')) : null;
-    }
-
-    /**
      * Pushes the settings only when they differ from the last ones pushed.
      *
      * @param  array<string, mixed>  $settings
@@ -196,6 +187,17 @@ final class IndexSettings
         self::send($index, $indexName, $settings);
 
         return true;
+    }
+
+    /**
+     * @return list<string>|null
+     */
+    private static function recorded(string $indexName, string $setting): ?array
+    {
+        $attributes = get_option(self::ATTRIBUTES_OPTION_PREFIX.$indexName, []);
+        $list = is_array($attributes) ? ($attributes[$setting] ?? null) : null;
+
+        return is_array($list) ? array_values(array_filter($list, 'is_string')) : null;
     }
 
     /**

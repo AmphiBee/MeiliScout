@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Pollora\MeiliScout\Tests\Unit\Listings;
 
 use Pollora\MeiliScout\Listings\Query\FacetPlan;
-use Pollora\MeiliScout\Listings\State\ListingState;
 use Pollora\MeiliScout\Listings\State\UrlCodec;
 
 require_once __DIR__.'/cases.php';

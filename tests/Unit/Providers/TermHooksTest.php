@@ -4,7 +4,12 @@ declare(strict_types=1);
 
 namespace {
     if (! function_exists('add_action')) {
-        function add_action($hook, $callback, $priority = 10, $args = 1) { $GLOBALS['actions'][$hook][] = ['callback' => $callback, 'priority' => $priority]; return true; }
+        function add_action($hook, $callback, $priority = 10, $args = 1)
+        {
+            $GLOBALS['actions'][$hook][] = ['callback' => $callback, 'priority' => $priority];
+
+            return true;
+        }
     }
 }
 

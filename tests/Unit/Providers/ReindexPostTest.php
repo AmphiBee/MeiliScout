@@ -4,11 +4,17 @@ declare(strict_types=1);
 
 namespace {
     if (! function_exists('get_post')) {
-        function get_post($post) { return $GLOBALS['posts'][$post] ?? null; }
+        function get_post($post)
+        {
+            return $GLOBALS['posts'][$post] ?? null;
+        }
     }
 
     if (! function_exists('wp_is_post_revision')) {
-        function wp_is_post_revision($post) { return $GLOBALS['revisions'][$post] ?? false; }
+        function wp_is_post_revision($post)
+        {
+            return $GLOBALS['revisions'][$post] ?? false;
+        }
     }
 }
 

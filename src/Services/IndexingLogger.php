@@ -79,23 +79,23 @@ class IndexingLogger
     private static ?self $instance = null;
 
     /**
-     * Gets the singleton instance.
-     */
-    public static function getInstance(): self
-    {
-        if (self::$instance === null) {
-            self::$instance = new self();
-        }
-
-        return self::$instance;
-    }
-
-    /**
      * Private constructor for singleton pattern.
      */
     private function __construct()
     {
         $this->lastFlushTime = time();
+    }
+
+    /**
+     * Gets the singleton instance.
+     */
+    public static function getInstance(): self
+    {
+        if (self::$instance === null) {
+            self::$instance = new self;
+        }
+
+        return self::$instance;
     }
 
     /**
@@ -119,7 +119,7 @@ class IndexingLogger
         $this->cleanupOldLogs($logDir);
 
         // Create the log file path
-        $this->logFilePath = $logDir . '/indexation-' . $this->token . '.json';
+        $this->logFilePath = $logDir.'/indexation-'.$this->token.'.json';
 
         // Initialize log data structure
         $this->logData = [
@@ -143,9 +143,9 @@ class IndexingLogger
     /**
      * Adds a log entry.
      *
-     * @param string $type The log type (info, success, error, warning)
-     * @param string $message The log message
-     * @param bool $forceFlush Force immediate write to file
+     * @param  string  $type  The log type (info, success, error, warning)
+     * @param  string  $message  The log message
+     * @param  bool  $forceFlush  Force immediate write to file
      */
     public function log(string $type, string $message, bool $forceFlush = false): void
     {
@@ -198,7 +198,7 @@ class IndexingLogger
     /**
      * Marks the logging session as completed.
      *
-     * @param string $status Final status (completed, error)
+     * @param  string  $status  Final status (completed, error)
      */
     public function complete(string $status = 'completed'): void
     {
@@ -224,7 +224,7 @@ class IndexingLogger
     /**
      * Gets log data by token.
      *
-     * @param string $token The session token
+     * @param  string  $token  The session token
      * @return array<string, mixed>|null Log data or null if invalid/not found
      */
     public function getLogByToken(string $token): ?array
@@ -289,6 +289,25 @@ class IndexingLogger
     }
 
     /**
+     * Validates a token without retrieving log data.
+     *
+     * @param  string  $token  The token to validate
+     * @return bool True if valid, false otherwise
+     */
+    public function isValidToken(string $token): bool
+    {
+        // Validate format
+        if (! preg_match('/^[a-zA-Z0-9]{32}\z/', $token)) {
+            return false;
+        }
+
+        // Check against current session token
+        $currentToken = get_transient(self::TOKEN_TRANSIENT_KEY);
+
+        return is_string($currentToken) && hash_equals($currentToken, $token);
+    }
+
+    /**
      * Gets the log directory path.
      *
      * @return string The log directory path
@@ -296,7 +315,7 @@ class IndexingLogger
     private function getLogDirectory(): string
     {
         $uploadDir = wp_upload_dir();
-        $defaultDir = $uploadDir['basedir'] . '/meiliscout/logs';
+        $defaultDir = $uploadDir['basedir'].'/meiliscout/logs';
 
         return apply_filters('meiliscout/log_directory', $defaultDir);
     }
@@ -304,24 +323,24 @@ class IndexingLogger
     /**
      * Protects the log directory from direct web access.
      *
-     * @param string $directory The directory path
+     * @param  string  $directory  The directory path
      */
     private function protectLogDirectory(string $directory): void
     {
         // Create .htaccess to deny direct access
-        $htaccess = $directory . '/.htaccess';
+        $htaccess = $directory.'/.htaccess';
         if (! file_exists($htaccess)) {
             file_put_contents($htaccess, "Order deny,allow\nDeny from all\n");
         }
 
         // Create index.php to prevent directory listing
-        $indexFile = $directory . '/index.php';
+        $indexFile = $directory.'/index.php';
         if (! file_exists($indexFile)) {
             file_put_contents($indexFile, "<?php\n// Silence is golden.\n");
         }
 
         // Create .gitignore to exclude logs from version control
-        $gitignore = $directory . '/.gitignore';
+        $gitignore = $directory.'/.gitignore';
         if (! file_exists($gitignore)) {
             file_put_contents($gitignore, "*\n!.htaccess\n!index.php\n!.gitignore\n");
         }
@@ -345,12 +364,12 @@ class IndexingLogger
     /**
      * Cleans up old log files.
      *
-     * @param string $directory The log directory
-     * @param int $maxAge Maximum age in seconds (default: 24 hours)
+     * @param  string  $directory  The log directory
+     * @param  int  $maxAge  Maximum age in seconds (default: 24 hours)
      */
     private function cleanupOldLogs(string $directory, int $maxAge = 86400): void
     {
-        $files = glob($directory . '/indexation-*.json');
+        $files = glob($directory.'/indexation-*.json');
         if ($files === false) {
             return;
         }
@@ -361,24 +380,5 @@ class IndexingLogger
                 @unlink($file);
             }
         }
-    }
-
-    /**
-     * Validates a token without retrieving log data.
-     *
-     * @param string $token The token to validate
-     * @return bool True if valid, false otherwise
-     */
-    public function isValidToken(string $token): bool
-    {
-        // Validate format
-        if (! preg_match('/^[a-zA-Z0-9]{32}\z/', $token)) {
-            return false;
-        }
-
-        // Check against current session token
-        $currentToken = get_transient(self::TOKEN_TRANSIENT_KEY);
-
-        return is_string($currentToken) && hash_equals($currentToken, $token);
     }
 }

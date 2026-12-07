@@ -53,7 +53,7 @@ final class OrphanDocuments
         $offset = 0;
 
         do {
-            $page = $index->getDocuments((new DocumentsQuery())->setFields([$primaryKey])->setLimit(self::PAGE)->setOffset($offset));
+            $page = $index->getDocuments((new DocumentsQuery)->setFields([$primaryKey])->setLimit(self::PAGE)->setOffset($offset));
             $ids = array_values(array_map(fn (array $document) => (int) $document[$primaryKey], $page->getResults()));
             $offset += self::PAGE;
 

@@ -135,6 +135,25 @@ final class SuggestChecks
     }
 
     /**
+     * How a source's suggestions are drawn, in a word.
+     */
+    public static function templateKind(SuggestSource $source): string
+    {
+        $template = $source->template;
+
+        return match (true) {
+            $template === null => 'default',
+            $template instanceof SuggestTemplate => 'class',
+            is_string($template) && str_starts_with($template, 'js:') => 'js',
+            is_string($template) && str_starts_with($template, 'blade:') => 'blade',
+            is_string($template) && str_starts_with($template, 'twig:') => 'twig',
+            is_string($template) && str_starts_with(ltrim($template), '<') => 'html',
+            is_string($template) => 'part',
+            default => 'callable',
+        };
+    }
+
+    /**
      * @param  array<string, int>|null  $documents
      * @param  array<string, int>|null  $terms
      * @return list<array<string, mixed>>
@@ -158,25 +177,6 @@ final class SuggestChecks
         }
 
         return $rows;
-    }
-
-    /**
-     * How a source's suggestions are drawn, in a word.
-     */
-    public static function templateKind(SuggestSource $source): string
-    {
-        $template = $source->template;
-
-        return match (true) {
-            $template === null => 'default',
-            $template instanceof SuggestTemplate => 'class',
-            is_string($template) && str_starts_with($template, 'js:') => 'js',
-            is_string($template) && str_starts_with($template, 'blade:') => 'blade',
-            is_string($template) && str_starts_with($template, 'twig:') => 'twig',
-            is_string($template) && str_starts_with(ltrim($template), '<') => 'html',
-            is_string($template) => 'part',
-            default => 'callable',
-        };
     }
 
     /**

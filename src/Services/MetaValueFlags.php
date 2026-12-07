@@ -102,18 +102,6 @@ final class MetaValueFlags
     }
 
     /**
-     * @param  'post'|'term'  $objectType
-     */
-    private static function flag(string $key, string $flag, string $objectType): void
-    {
-        if (self::$pending === [] && function_exists('add_action')) {
-            add_action('shutdown', [self::class, 'flush']);
-        }
-
-        self::$pending[$objectType][$key][$flag] = true;
-    }
-
-    /**
      * Whether Meilisearch sorts on a key as MySQL does: one value per post, not serialized,
      * not numbers mixed with text (MySQL orders them all as text), none empty.
      *
@@ -215,6 +203,26 @@ final class MetaValueFlags
         }
     }
 
+    /**
+     * Forgets the flags noted and not written. For tests.
+     */
+    public static function reset(): void
+    {
+        self::$pending = [];
+    }
+
+    /**
+     * @param  'post'|'term'  $objectType
+     */
+    private static function flag(string $key, string $flag, string $objectType): void
+    {
+        if (self::$pending === [] && function_exists('add_action')) {
+            add_action('shutdown', [self::class, 'flush']);
+        }
+
+        self::$pending[$objectType][$key][$flag] = true;
+    }
+
     private static function option(string $objectType): string
     {
         return self::OPTIONS[$objectType] ?? self::OPTIONS['post'];
@@ -236,13 +244,5 @@ final class MetaValueFlags
         if ($merged !== $saved) {
             update_option($option, $merged, $autoload);
         }
-    }
-
-    /**
-     * Forgets the flags noted and not written. For tests.
-     */
-    public static function reset(): void
-    {
-        self::$pending = [];
     }
 }

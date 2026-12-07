@@ -32,7 +32,7 @@ final class SecretGuard
 
     /**
      * @param  array<mixed>  $value
-     * @return list<string>  The paths of the names that look like secrets
+     * @return list<string> The paths of the names that look like secrets
      */
     public static function offending(array $value, string $path = ''): array
     {

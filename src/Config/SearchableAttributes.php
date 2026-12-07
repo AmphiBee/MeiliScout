@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Config;
 
+use Pollora\MeiliScout\Search\SearchWeights;
+
 /**
  * The fields of the posts index a search looks into, most important first.
  *
@@ -33,8 +35,8 @@ final class SearchableAttributes
     public static function configured(): ?array
     {
         // Weights decide the fields and their order once they are set
-        if (\Pollora\MeiliScout\Search\SearchWeights::isActive()) {
-            return \Pollora\MeiliScout\Search\SearchWeights::enabledFields() ?: null;
+        if (SearchWeights::isActive()) {
+            return SearchWeights::enabledFields() ?: null;
         }
 
         $attributes = Settings::get(self::SETTING, null);

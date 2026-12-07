@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Services;
 
+use function get_transient;
+
 use Pollora\MeiliScout\Indexables\PostIndexable;
 use Pollora\MeiliScout\Providers\SingleIndexingServiceProvider;
 
-use function get_transient;
 use function set_transient;
 
 /**

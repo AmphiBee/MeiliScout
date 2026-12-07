@@ -4,11 +4,17 @@ declare(strict_types=1);
 
 namespace {
     if (! function_exists('current_time')) {
-        function current_time($type) { return '2026-10-05 12:00:00'; }
+        function current_time($type)
+        {
+            return '2026-10-05 12:00:00';
+        }
     }
 
     if (! function_exists('update_option')) {
-        function update_option($option, $value) { return true; }
+        function update_option($option, $value)
+        {
+            return true;
+        }
     }
 }
 
@@ -102,17 +108,35 @@ namespace Pollora\MeiliScout\Tests\Unit\Services {
     /** Items whose document is all they bring. */
     class Lotions implements Indexable
     {
-        public function getIndexName(): string { return 'posts'; }
+        public function getIndexName(): string
+        {
+            return 'posts';
+        }
 
-        public function getPrimaryKey(): string { return 'ID'; }
+        public function getPrimaryKey(): string
+        {
+            return 'ID';
+        }
 
-        public function getIndexSettings(): array { return []; }
+        public function getIndexSettings(): array
+        {
+            return [];
+        }
 
-        public function getItems(?int $offset = null, ?int $limit = null): iterable { return []; }
+        public function getItems(?int $offset = null, ?int $limit = null): iterable
+        {
+            return [];
+        }
 
-        public function formatForIndexing(mixed $item): array { return ['ID' => $item['id'], 'title' => 'Lotion']; }
+        public function formatForIndexing(mixed $item): array
+        {
+            return ['ID' => $item['id'], 'title' => 'Lotion'];
+        }
 
-        public function formatForSearch(array $hit): mixed { return $hit; }
+        public function formatForSearch(array $hit): mixed
+        {
+            return $hit;
+        }
     }
 
     final class LotionsWithVariants extends Lotions implements HasDependentDocuments

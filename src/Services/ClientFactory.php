@@ -4,17 +4,19 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Services;
 
+use function apply_filters;
+use function error_log;
+use function get_transient;
+
 use Meilisearch\Client;
 use Nyholm\Psr7\Factory\Psr17Factory;
 use Pollora\MeiliScout\Config\Config;
 use Pollora\MeiliScout\Config\Settings;
+
+use function set_transient;
+
 use Symfony\Component\HttpClient\HttpClient;
 use Symfony\Component\HttpClient\Psr18Client;
-
-use function apply_filters;
-use function error_log;
-use function get_transient;
-use function set_transient;
 
 /**
  * Factory for creating and managing the Meilisearch client instances.
@@ -144,6 +146,16 @@ class ClientFactory
     }
 
     /**
+     * Seconds to wait for Meilisearch: the admin's setting, else TIMEOUT.
+     */
+    public static function timeout(): int
+    {
+        $timeout = (int) Settings::get('http_timeout', self::TIMEOUT);
+
+        return $timeout > 0 ? $timeout : self::TIMEOUT;
+    }
+
+    /**
      * Builds a client from the configured host and the given key setting.
      */
     private static function makeClient(string $keySetting): ?Client
@@ -190,16 +202,6 @@ class ClientFactory
         }
 
         return self::$httpClient;
-    }
-
-    /**
-     * Seconds to wait for Meilisearch: the admin's setting, else TIMEOUT.
-     */
-    public static function timeout(): int
-    {
-        $timeout = (int) Settings::get('http_timeout', self::TIMEOUT);
-
-        return $timeout > 0 ? $timeout : self::TIMEOUT;
     }
 
     /**

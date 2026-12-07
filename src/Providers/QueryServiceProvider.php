@@ -7,11 +7,12 @@ namespace Pollora\MeiliScout\Providers;
 use Pollora\MeiliScout\Config\Settings;
 use Pollora\MeiliScout\Foundation\Container;
 use Pollora\MeiliScout\Foundation\ServiceProvider;
-use Pollora\MeiliScout\Integrations\QueryMonitor\QueryMonitor;
 use Pollora\MeiliScout\Integrations\Polylang;
+use Pollora\MeiliScout\Integrations\QueryMonitor\QueryMonitor;
 use Pollora\MeiliScout\Integrations\Wpml;
 use Pollora\MeiliScout\Query\AutoIntegration;
 use Pollora\MeiliScout\Query\DebugHeader;
+use Pollora\MeiliScout\Query\MeiliQueryBuilder;
 use Pollora\MeiliScout\Query\QueryIntegration;
 use Pollora\MeiliScout\Query\Terms\TermAutoIntegration;
 use Pollora\MeiliScout\Query\Terms\TermQueryIntegration;
@@ -41,7 +42,7 @@ class QueryServiceProvider extends ServiceProvider
             $this->container->get(QueryIntegration::class);
         } else {
             // Fallback: create QueryIntegration directly
-            $queryBuilder = new \Pollora\MeiliScout\Query\MeiliQueryBuilder();
+            $queryBuilder = new MeiliQueryBuilder;
             new QueryIntegration($queryBuilder);
         }
 

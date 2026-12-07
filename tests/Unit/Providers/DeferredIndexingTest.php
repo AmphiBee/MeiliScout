@@ -4,13 +4,24 @@ declare(strict_types=1);
 
 namespace {
     if (! function_exists('add_action')) {
-        function add_action($hook, $callback, $priority = 10, $args = 1) { $GLOBALS['actions'][$hook][] = ['callback' => $callback, 'priority' => $priority]; return true; }
+        function add_action($hook, $callback, $priority = 10, $args = 1)
+        {
+            $GLOBALS['actions'][$hook][] = ['callback' => $callback, 'priority' => $priority];
+
+            return true;
+        }
     }
     if (! function_exists('get_post')) {
-        function get_post($post) { return $GLOBALS['posts'][$post] ?? null; }
+        function get_post($post)
+        {
+            return $GLOBALS['posts'][$post] ?? null;
+        }
     }
     if (! function_exists('wp_is_post_revision')) {
-        function wp_is_post_revision($post) { return $GLOBALS['revisions'][$post] ?? false; }
+        function wp_is_post_revision($post)
+        {
+            return $GLOBALS['revisions'][$post] ?? false;
+        }
     }
 }
 
@@ -163,9 +174,12 @@ namespace Pollora\MeiliScout\Tests\Unit\Providers {
     });
 
     test('a task that fails does not stop the others', function () {
-        $indexer = new class extends PostSingleIndexer {
+        $indexer = new class extends PostSingleIndexer
+        {
             public array $operations = [];
+
             public function __construct() {}
+
             public function indexPost(int|\WP_Post $post): bool
             {
                 $id = $post instanceof \WP_Post ? $post->ID : $post;

@@ -5,14 +5,15 @@ declare(strict_types=1);
 namespace Pollora\MeiliScout\Services;
 
 use Exception;
-use Pollora\MeiliScout\Config\Settings;
-use Pollora\MeiliScout\Contracts\Indexable;
-use Pollora\MeiliScout\Indexables\PostIndexable;
-use WP_Post;
 
 use function get_post;
 use function get_posts;
 use function in_array;
+
+use Pollora\MeiliScout\Config\Settings;
+use Pollora\MeiliScout\Contracts\Indexable;
+use Pollora\MeiliScout\Indexables\PostIndexable;
+use WP_Post;
 
 /**
  * Service for managing single post indexing operations in Meilisearch.
@@ -21,7 +22,6 @@ use function in_array;
  * when they are created, updated, or deleted. It extends the abstract
  * single indexer to provide post-specific functionality.
  *
- * @package Pollora\MeiliScout\Services
  * @since 1.0.0
  */
 class PostSingleIndexer extends AbstractSingleIndexer
@@ -32,74 +32,9 @@ class PostSingleIndexer extends AbstractSingleIndexer
     private const TERM_REINDEX_BATCH_SIZE = 100;
 
     /**
-     * Creates the PostIndexable instance for formatting post data.
-     *
-     * @return Indexable The post indexable instance
+     * Ensures the index exists, but only checks once per session.
      */
-    protected function createIndexable(): Indexable
-    {
-        return $this->resolveIndexable(new PostIndexable());
-    }
-
-    /**
-     * Gets the WordPress option key for storing post indexing operation logs.
-     *
-     * @return string The option key for post operation logs
-     */
-    protected function getLogOptionKey(): string
-    {
-        return 'meiliscout/post_single_indexer_log';
-    }
-
-    /**
-     * Checks if a post should be indexed based on plugin configuration.
-     *
-     * This method verifies that the post type is configured for indexing
-     * and that the post status allows for indexing.
-     *
-     * @param mixed $item The post to check (WP_Post object or post ID)
-     * @return bool True if the post should be indexed, false otherwise
-     */
-    protected function shouldIndex(mixed $item): bool
-    {
-        $post = $this->normalizePost($item);
-
-        if (!$post instanceof WP_Post) {
-            return false;
-        }
-
-        // Check if post type should be indexed
-        if (!$this->shouldIndexPostType($post->post_type)) {
-            return false;
-        }
-
-        // Check if post status allows indexing
-        return $this->shouldIndexPostStatus($post->post_status);
-    }
-
-    /**
-     * Gets the unique identifier for a post.
-     *
-     * @param mixed $item The post (WP_Post object or post ID)
-     * @return int|string The post ID
-     */
-    protected function getItemId(mixed $item): int|string
-    {
-        $post = $this->normalizePost($item);
-        return $post instanceof WP_Post ? $post->ID : (int) $item;
-    }
-
-    /**
-     * Gets a human-readable name for a post for logging purposes.
-     *
-     * @param mixed $item The post (WP_Post object or post ID)
-     * @return string The post title or a default description
-     */
-    protected function getItemName(mixed $item): string
-    {
-        $post = $this->normalizePost($item);
-        return $post instanceof WP_Post ? $post->post_title : "Post ID: {$item}";
-    }
+    private bool $indexChecked = false;
 
     /**
      * Indexes or updates a single post in Meilisearch.
@@ -107,7 +42,7 @@ class PostSingleIndexer extends AbstractSingleIndexer
      * This method extends the parent indexItem method to handle post-specific
      * logic, including automatic removal of posts that should no longer be indexed.
      *
-     * @param int|WP_Post $post The post ID or WP_Post object to index
+     * @param  int|WP_Post  $post  The post ID or WP_Post object to index
      * @return bool True if the post was successfully processed, false otherwise
      *
      * @throws Exception If there's an error during the indexing process
@@ -116,19 +51,21 @@ class PostSingleIndexer extends AbstractSingleIndexer
     {
         $postObject = $this->normalizePost($post);
 
-        if (!$postObject instanceof WP_Post) {
+        if (! $postObject instanceof WP_Post) {
             $this->logOperation('error', "Post with ID {$post} not found");
+
             return false;
         }
 
         // If post should not be indexed (wrong type or status), remove it from index
-        if (!$this->shouldIndex($postObject)) {
-            if (!$this->shouldIndexPostType($postObject->post_type)) {
+        if (! $this->shouldIndex($postObject)) {
+            if (! $this->shouldIndexPostType($postObject->post_type)) {
                 $this->logOperation('info', "Post type '{$postObject->post_type}' is not configured for indexing");
+
                 return true; // Not an error
             }
 
-            if (!$this->shouldIndexPostStatus($postObject->post_status)) {
+            if (! $this->shouldIndexPostStatus($postObject->post_status)) {
                 // Remove from index if it exists there
                 return $this->removePost($postObject->ID);
             }
@@ -143,7 +80,7 @@ class PostSingleIndexer extends AbstractSingleIndexer
      * This method provides a post-specific interface for removing posts
      * from the search index.
      *
-     * @param int $postId The ID of the post to remove
+     * @param  int  $postId  The ID of the post to remove
      * @return bool True if the post was successfully removed, false otherwise
      */
     public function removePost(int $postId): bool
@@ -158,8 +95,8 @@ class PostSingleIndexer extends AbstractSingleIndexer
      * that all posts using that term have their search index updated with
      * the new term information.
      *
-     * @param int $termId The ID of the term whose associated posts should be re-indexed
-     * @param string $taxonomy The taxonomy of the term
+     * @param  int  $termId  The ID of the term whose associated posts should be re-indexed
+     * @param  string  $taxonomy  The taxonomy of the term
      * @return int The number of posts that were re-indexed
      */
     public function reindexPostsForTerm(int $termId, string $taxonomy): int
@@ -185,8 +122,8 @@ class PostSingleIndexer extends AbstractSingleIndexer
                         'tax_query' => [
                             [
                                 'taxonomy' => $taxonomy,
-                                'field'    => 'term_id',
-                                'terms'    => $termId,
+                                'field' => 'term_id',
+                                'terms' => $termId,
                             ],
                         ],
                     ]);
@@ -208,63 +145,10 @@ class PostSingleIndexer extends AbstractSingleIndexer
             $this->logOperation('success', "Re-indexed {$reindexedCount} posts for term {$termId} in taxonomy {$taxonomy}");
 
         } catch (Exception $e) {
-            $this->logOperation('error', "Failed to re-index posts for term {$termId}: " . $e->getMessage());
+            $this->logOperation('error', "Failed to re-index posts for term {$termId}: ".$e->getMessage());
         }
 
         return $reindexedCount;
-    }
-
-    /**
-     * Normalizes input to a WP_Post object.
-     *
-     * @param int|WP_Post $post The post ID or WP_Post object
-     * @return WP_Post|null The WP_Post object or null if not found
-     */
-    private function normalizePost(int|WP_Post $post): ?WP_Post
-    {
-        if ($post instanceof WP_Post) {
-            return $post;
-        }
-
-        $postObject = get_post($post);
-        return $postObject instanceof WP_Post ? $postObject : null;
-    }
-
-    /**
-     * Checks if a post type should be indexed based on plugin settings.
-     *
-     * @param string $postType The post type to check
-     * @return bool True if the post type should be indexed, false otherwise
-     */
-    private function shouldIndexPostType(string $postType): bool
-    {
-        $indexedPostTypes = Settings::get('indexed_post_types', []);
-        return in_array($postType, $indexedPostTypes, true);
-    }
-
-    /**
-     * Checks if a post status allows indexing.
-     *
-     * Only certain post statuses are indexed (typically 'publish').
-     * This can be extended through WordPress filters.
-     *
-     * @param string $postStatus The post status to check
-     * @return bool True if posts with this status should be indexed, false otherwise
-     */
-    private function shouldIndexPostStatus(string $postStatus): bool
-    {
-        $indexableStatuses = PostIndexable::indexableStatuses();
-        return in_array($postStatus, $indexableStatuses, true);
-    }
-
-    /**
-     * Gets the list of post types that are configured for indexing.
-     *
-     * @return string[] Array of indexed post types
-     */
-    private function getIndexedPostTypes(): array
-    {
-        return Settings::get('indexed_post_types', []);
     }
 
     /**
@@ -273,7 +157,7 @@ class PostSingleIndexer extends AbstractSingleIndexer
      * This method uses bulk preloading and sends all documents to Meilisearch
      * in a single API call for maximum efficiency.
      *
-     * @param WP_Post[]|int[] $posts Array of post objects or post IDs
+     * @param  WP_Post[]|int[]  $posts  Array of post objects or post IDs
      * @return array{indexed: int, skipped: int, errors: int} Statistics about the batch operation
      */
     public function indexPosts(array $posts, ?Indexable $indexable): array
@@ -300,6 +184,7 @@ class PostSingleIndexer extends AbstractSingleIndexer
             $postObject = $this->normalizePost($post);
             if (! $postObject instanceof WP_Post) {
                 $statistics['errors']++;
+
                 continue;
             }
 
@@ -322,7 +207,7 @@ class PostSingleIndexer extends AbstractSingleIndexer
             $this->ensureIndexExistsOnce();
 
             // Get the indexable
-            /** @var \Pollora\MeiliScout\Indexables\PostIndexable $indexable */
+            /** @var PostIndexable $indexable */
             $indexable = $this->indexable();
             $indexable->preloadBatchData($postsToIndex);
 
@@ -336,7 +221,7 @@ class PostSingleIndexer extends AbstractSingleIndexer
                     $formattedIds[] = $post->ID;
                 } catch (Exception $e) {
                     $statistics['errors']++;
-                    $this->logOperation('error', "Failed to format post {$post->ID}: " . $e->getMessage());
+                    $this->logOperation('error', "Failed to format post {$post->ID}: ".$e->getMessage());
                 }
             }
 
@@ -353,16 +238,139 @@ class PostSingleIndexer extends AbstractSingleIndexer
 
         } catch (Exception $e) {
             $statistics['errors'] += count($postsToIndex) - $statistics['indexed'];
-            $this->logOperation('error', "Batch indexing failed: " . $e->getMessage());
+            $this->logOperation('error', 'Batch indexing failed: '.$e->getMessage());
         }
 
         return $statistics;
     }
 
     /**
-     * Ensures the index exists, but only checks once per session.
+     * Creates the PostIndexable instance for formatting post data.
+     *
+     * @return Indexable The post indexable instance
      */
-    private bool $indexChecked = false;
+    protected function createIndexable(): Indexable
+    {
+        return $this->resolveIndexable(new PostIndexable);
+    }
+
+    /**
+     * Gets the WordPress option key for storing post indexing operation logs.
+     *
+     * @return string The option key for post operation logs
+     */
+    protected function getLogOptionKey(): string
+    {
+        return 'meiliscout/post_single_indexer_log';
+    }
+
+    /**
+     * Checks if a post should be indexed based on plugin configuration.
+     *
+     * This method verifies that the post type is configured for indexing
+     * and that the post status allows for indexing.
+     *
+     * @param  mixed  $item  The post to check (WP_Post object or post ID)
+     * @return bool True if the post should be indexed, false otherwise
+     */
+    protected function shouldIndex(mixed $item): bool
+    {
+        $post = $this->normalizePost($item);
+
+        if (! $post instanceof WP_Post) {
+            return false;
+        }
+
+        // Check if post type should be indexed
+        if (! $this->shouldIndexPostType($post->post_type)) {
+            return false;
+        }
+
+        // Check if post status allows indexing
+        return $this->shouldIndexPostStatus($post->post_status);
+    }
+
+    /**
+     * Gets the unique identifier for a post.
+     *
+     * @param  mixed  $item  The post (WP_Post object or post ID)
+     * @return int|string The post ID
+     */
+    protected function getItemId(mixed $item): int|string
+    {
+        $post = $this->normalizePost($item);
+
+        return $post instanceof WP_Post ? $post->ID : (int) $item;
+    }
+
+    /**
+     * Gets a human-readable name for a post for logging purposes.
+     *
+     * @param  mixed  $item  The post (WP_Post object or post ID)
+     * @return string The post title or a default description
+     */
+    protected function getItemName(mixed $item): string
+    {
+        $post = $this->normalizePost($item);
+
+        return $post instanceof WP_Post ? $post->post_title : "Post ID: {$item}";
+    }
+
+    /**
+     * Normalizes input to a WP_Post object.
+     *
+     * @param  int|WP_Post  $post  The post ID or WP_Post object
+     * @return WP_Post|null The WP_Post object or null if not found
+     */
+    private function normalizePost(int|WP_Post $post): ?WP_Post
+    {
+        if ($post instanceof WP_Post) {
+            return $post;
+        }
+
+        $postObject = get_post($post);
+
+        return $postObject instanceof WP_Post ? $postObject : null;
+    }
+
+    /**
+     * Checks if a post type should be indexed based on plugin settings.
+     *
+     * @param  string  $postType  The post type to check
+     * @return bool True if the post type should be indexed, false otherwise
+     */
+    private function shouldIndexPostType(string $postType): bool
+    {
+        $indexedPostTypes = Settings::get('indexed_post_types', []);
+
+        return in_array($postType, $indexedPostTypes, true);
+    }
+
+    /**
+     * Checks if a post status allows indexing.
+     *
+     * Only certain post statuses are indexed (typically 'publish').
+     * This can be extended through WordPress filters.
+     *
+     * @param  string  $postStatus  The post status to check
+     * @return bool True if posts with this status should be indexed, false otherwise
+     */
+    private function shouldIndexPostStatus(string $postStatus): bool
+    {
+        $indexableStatuses = PostIndexable::indexableStatuses();
+
+        return in_array($postStatus, $indexableStatuses, true);
+    }
+
+    /**
+     * Gets the list of post types that are configured for indexing.
+     *
+     * @return string[] Array of indexed post types
+     */
+    private function getIndexedPostTypes(): array
+    {
+        return Settings::get('indexed_post_types', []);
+    }
 
     private function ensureIndexExistsOnce(): void
     {

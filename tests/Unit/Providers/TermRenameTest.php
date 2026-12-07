@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace {
     if (! function_exists('get_term')) {
-        function get_term($id, $taxonomy = '') { return $GLOBALS['terms'][$id] ?? null; }
+        function get_term($id, $taxonomy = '')
+        {
+            return $GLOBALS['terms'][$id] ?? null;
+        }
     }
 }
 

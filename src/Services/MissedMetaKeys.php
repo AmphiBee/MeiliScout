@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Services;
 
-use Pollora\MeiliScout\Config\Settings;
-
 use function add_action;
+
+use Pollora\MeiliScout\Config\Settings;
 
 /**
  * Remembers the meta keys queries filtered on that are not indexed, for the admin to offer them.

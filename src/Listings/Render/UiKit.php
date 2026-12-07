@@ -89,7 +89,7 @@ echo $scheme === 'dark' ? 'body.meiliscout-kit-body { color-scheme: dark; --wp--
 	<section>
 		<h2><?php echo esc_html($title); ?></h2>
 		<?php if ($note !== '') { ?><p class="meiliscout-kit__note"><?php echo esc_html($note); ?></p><?php } ?>
-		<?php echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The Renderer's markup ?>
+		<?php echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The Renderer's markup?>
 	</section>
 	<?php } ?>
 </main>

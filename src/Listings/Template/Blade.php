@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Listings\Template;
 
+use Illuminate\View\Compilers\BladeCompiler;
+
 /**
  * The listings' Blade components, under the meiliscout namespace:
  *
@@ -45,7 +47,7 @@ final class Blade
         }
     }
 
-    public static function register(\Illuminate\View\Compilers\BladeCompiler $compiler): void
+    public static function register(BladeCompiler $compiler): void
     {
         $compiler->anonymousComponentPath(self::path(), self::NAMESPACE);
     }

@@ -6,6 +6,7 @@ namespace Pollora\MeiliScout\Query\Builders;
 
 use Pollora\MeiliScout\Contracts\QueryInterface;
 use Pollora\MeiliScout\Query\Builders\Concerns\FormatsValues;
+use Pollora\MeiliScout\Query\UnsupportedQuery;
 
 /**
  * Translates a nested query (tax_query, meta_query) into a Meilisearch filter.
@@ -26,6 +27,22 @@ abstract class AbstractFilterBuilder implements QueryBuilderInterface
     protected const MATCH_NOTHING = 'post_type IN []';
 
     /**
+     * Builds filter parameters from a query.
+     *
+     * @param  QueryInterface  $query  The query to build from
+     * @param  array<string, mixed>  $searchParams  The search parameters to modify
+     */
+    public function build(QueryInterface $query, array &$searchParams): void
+    {
+        $filter = $this->buildGroup($this->queries($query));
+
+        if ($filter !== '') {
+            $searchParams['filter'] = $searchParams['filter'] ?? [];
+            $searchParams['filter'][] = "($filter)";
+        }
+    }
+
+    /**
      * The clauses to translate.
      *
      * @return array<int|string, mixed>
@@ -44,25 +61,9 @@ abstract class AbstractFilterBuilder implements QueryBuilderInterface
      *
      * @param  array<string, mixed>  $clause
      *
-     * @throws \Pollora\MeiliScout\Query\UnsupportedQuery
+     * @throws UnsupportedQuery
      */
     abstract protected function buildSingleFilter(array $clause): string;
-
-    /**
-     * Builds filter parameters from a query.
-     *
-     * @param  QueryInterface  $query  The query to build from
-     * @param  array<string, mixed>  $searchParams  The search parameters to modify
-     */
-    public function build(QueryInterface $query, array &$searchParams): void
-    {
-        $filter = $this->buildGroup($this->queries($query));
-
-        if ($filter !== '') {
-            $searchParams['filter'] = $searchParams['filter'] ?? [];
-            $searchParams['filter'][] = "($filter)";
-        }
-    }
 
     /**
      * The filter of a group of clauses, or '' when none of them restricts anything.

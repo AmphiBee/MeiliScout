@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Documents;
 
+use function apply_filters;
+
 use Meilisearch\Client;
 use Meilisearch\Exceptions\ApiException;
 use Pollora\MeiliScout\Contracts\Indexable;
-use Pollora\MeiliScout\Services\IndexSettings;
 use Pollora\MeiliScout\Services\Indexer;
-
-use function apply_filters;
+use Pollora\MeiliScout\Services\IndexSettings;
 
 /**
  * Writes and deletes some documents of an indexable's index, outside a full indexation.

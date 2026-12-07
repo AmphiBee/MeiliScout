@@ -4,6 +4,13 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Admin\Rest;
 
+use function esc_html;
+use function get_edit_post_link;
+use function get_object_taxonomies;
+use function get_post_type_object;
+use function get_taxonomy;
+use function get_terms;
+
 use Pollora\MeiliScout\Config\Settings;
 use Pollora\MeiliScout\Diagnostics\QueryParity;
 use Pollora\MeiliScout\Diagnostics\TermQueryParity;
@@ -13,13 +20,6 @@ use Pollora\MeiliScout\Services\IndexNames;
 use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
-
-use function esc_html;
-use function get_edit_post_link;
-use function get_object_taxonomies;
-use function get_post_type_object;
-use function get_taxonomy;
-use function get_terms;
 
 /**
  * Searches the index searches read, as the site does, and shows what came back.
@@ -83,42 +83,6 @@ final class SearchPreviewController extends Controller
             'notes' => $result['notes'],
             'mysql' => ['found' => $result['mysql_found'] ?? null, 'posts' => $posts($result['mysql_ids'] ?? [])],
             'meilisearch' => ['found' => $result['meili_found'] ?? null, 'posts' => $posts($result['meili_ids'] ?? [])],
-            'params' => $result['params'] ?? null,
-        ]);
-    }
-
-    /**
-     * Runs get_terms() arguments on both engines; each side lists what get_terms() returned, by key.
-     *
-     * @param  array<string, mixed>  $args
-     */
-    private function termQuery(array $args, string $mode): WP_REST_Response
-    {
-        $result = TermQueryParity::compare($args, $mode);
-
-        $items = static function (array $values): array {
-            $items = [];
-
-            foreach ($values as $key => $value) {
-                $term = is_int($value) ? get_term($value) : null;
-
-                $items[] = [
-                    'id' => $key,
-                    'title' => $term instanceof \WP_Term ? $term->name.' (#'.$term->term_id.')' : (is_scalar($value) ? (string) $value : (string) wp_json_encode($value)),
-                    'type' => $term instanceof \WP_Term ? $term->taxonomy : '',
-                    'status' => '',
-                ];
-            }
-
-            return $items;
-        };
-
-        return $this->respond([
-            'outcome' => $result['outcome'],
-            'reason' => $result['reason'] ?? null,
-            'notes' => $result['notes'],
-            'mysql' => ['found' => $result['mysql_found'] ?? null, 'posts' => $items($result['mysql_ids'] ?? [])],
-            'meilisearch' => ['found' => $result['meili_found'] ?? null, 'posts' => $items($result['meili_ids'] ?? [])],
             'params' => $result['params'] ?? null,
         ]);
     }
@@ -197,6 +161,42 @@ final class SearchPreviewController extends Controller
             ],
             // What the app shows under "Request sent to Meilisearch"
             'request' => ['index' => $indexName, 'q' => $query, ...array_intersect_key($params, array_flip(['filter', 'facets', 'limit']))],
+        ]);
+    }
+
+    /**
+     * Runs get_terms() arguments on both engines; each side lists what get_terms() returned, by key.
+     *
+     * @param  array<string, mixed>  $args
+     */
+    private function termQuery(array $args, string $mode): WP_REST_Response
+    {
+        $result = TermQueryParity::compare($args, $mode);
+
+        $items = static function (array $values): array {
+            $items = [];
+
+            foreach ($values as $key => $value) {
+                $term = is_int($value) ? get_term($value) : null;
+
+                $items[] = [
+                    'id' => $key,
+                    'title' => $term instanceof \WP_Term ? $term->name.' (#'.$term->term_id.')' : (is_scalar($value) ? (string) $value : (string) wp_json_encode($value)),
+                    'type' => $term instanceof \WP_Term ? $term->taxonomy : '',
+                    'status' => '',
+                ];
+            }
+
+            return $items;
+        };
+
+        return $this->respond([
+            'outcome' => $result['outcome'],
+            'reason' => $result['reason'] ?? null,
+            'notes' => $result['notes'],
+            'mysql' => ['found' => $result['mysql_found'] ?? null, 'posts' => $items($result['mysql_ids'] ?? [])],
+            'meilisearch' => ['found' => $result['meili_found'] ?? null, 'posts' => $items($result['meili_ids'] ?? [])],
+            'params' => $result['params'] ?? null,
         ]);
     }
 

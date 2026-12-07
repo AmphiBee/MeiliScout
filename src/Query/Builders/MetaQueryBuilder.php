@@ -64,14 +64,6 @@ class MetaQueryBuilder extends AbstractFilterBuilder
         return array_values(array_filter((array) Settings::get($setting, []), 'is_string'));
     }
 
-    /**
-     * A filter no document of the index matches.
-     */
-    private function matchNothing(): string
-    {
-        return $this->objectType === 'term' ? 'taxonomy IN []' : self::MATCH_NOTHING;
-    }
-
     protected function queries(QueryInterface $query): array
     {
         return QueryVars::metaQuery($query);
@@ -162,6 +154,14 @@ class MetaQueryBuilder extends AbstractFilterBuilder
             'NOT BETWEEN' => "({$attribute} < {$literal($value[0] ?? '')} OR {$attribute} > {$literal($value[1] ?? '')})",
             default => throw new UnsupportedQuery('unsupported_compare:'.$compare),
         };
+    }
+
+    /**
+     * A filter no document of the index matches.
+     */
+    private function matchNothing(): string
+    {
+        return $this->objectType === 'term' ? 'taxonomy IN []' : self::MATCH_NOTHING;
     }
 
     /**

@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Config\Portability\Sections;
 
+use function __;
+use function _n;
+
 use Pollora\MeiliScout\Config\Portability\Normalize;
 use Pollora\MeiliScout\Config\Portability\Section;
 use Pollora\MeiliScout\Config\Portability\SectionPlan;
@@ -13,8 +16,6 @@ use Pollora\MeiliScout\Query\Terms\TermAutoIntegration;
 use Pollora\MeiliScout\Services\ClientFactory;
 use Pollora\MeiliScout\Services\IndexSettings;
 
-use function __;
-use function _n;
 use function sprintf;
 
 /**
@@ -88,6 +89,7 @@ final class QueriesSection implements Section
                     __('“%s” must be a list of switches, each true or false.', 'meiliscout'),
                     $label
                 ));
+
                 continue;
             }
 
@@ -116,6 +118,7 @@ final class QueriesSection implements Section
                     __('“%s” must be a positive whole number.', 'meiliscout'),
                     $label
                 ));
+
                 continue;
             }
 

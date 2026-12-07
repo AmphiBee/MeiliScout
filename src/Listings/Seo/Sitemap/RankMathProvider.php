@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Listings\Seo\Sitemap;
 
+use RankMath\Sitemap\Providers\Provider;
+use RankMath\Sitemap\Router;
+
 /**
  * The listings' views in Rank Math's sitemaps: meiliscout-listing-sitemap.xml.
  * Loaded only when Rank Math is (Sitemaps::rankMath()).
  */
-final class RankMathProvider implements \RankMath\Sitemap\Providers\Provider
+final class RankMathProvider implements Provider
 {
     /**
      * @param  string  $type
@@ -30,7 +33,7 @@ final class RankMathProvider implements \RankMath\Sitemap\Providers\Provider
 
         for ($page = 1; $page <= $pages; $page++) {
             $links[] = [
-                'loc' => \RankMath\Sitemap\Router::get_base_url(Sitemaps::TYPE.'-sitemap'.($page > 1 ? $page : '').'.xml'),
+                'loc' => Router::get_base_url(Sitemaps::TYPE.'-sitemap'.($page > 1 ? $page : '').'.xml'),
                 'lastmod' => gmdate(DATE_W3C),
             ];
         }

@@ -314,7 +314,6 @@ class QueryIntegration
             return (int) $results->getTotalHits();
         }
 
-
         if (! empty($query->get('no_found_rows'))) {
             return 0;
         }

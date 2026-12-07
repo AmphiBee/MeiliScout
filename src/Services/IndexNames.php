@@ -4,14 +4,15 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Services;
 
-use Pollora\MeiliScout\Config\Config;
-
 use function apply_filters;
 use function delete_option;
 use function get_current_blog_id;
 use function get_option;
 use function home_url;
 use function is_multisite;
+
+use Pollora\MeiliScout\Config\Config;
+
 use function update_option;
 
 /**

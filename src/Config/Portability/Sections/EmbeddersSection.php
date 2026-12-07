@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Config\Portability\Sections;
 
+use function __;
+use function _n;
+
 use Pollora\MeiliScout\Config\Portability\Section;
 use Pollora\MeiliScout\Config\Portability\SectionPlan;
 use Pollora\MeiliScout\Embedders\Embedders;
 
-use function __;
-use function _n;
 use function sprintf;
 
 /**

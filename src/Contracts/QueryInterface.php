@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Pollora\MeiliScout\Contracts;
 
 interface QueryInterface
@@ -7,7 +9,6 @@ interface QueryInterface
     /**
      * Retrieve a value from the query.
      *
-     * @param string $key
      * @param  mixed  $default
      * @return mixed
      */

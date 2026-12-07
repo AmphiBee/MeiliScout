@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace {
     if (! function_exists('get_taxonomies')) {
-        function get_taxonomies($args = [], $output = 'names') { return ['category' => 'category']; }
+        function get_taxonomies($args = [], $output = 'names')
+        {
+            return ['category' => 'category'];
+        }
     }
     if (! function_exists('wp_cache_add_non_persistent_groups')) {
         function wp_cache_add_non_persistent_groups($groups)
@@ -14,7 +17,12 @@ namespace {
         }
     }
     if (! function_exists('wp_cache_flush_runtime')) {
-        function wp_cache_flush_runtime() { $GLOBALS['runtime_flushes'] = ($GLOBALS['runtime_flushes'] ?? 0) + 1; return true; }
+        function wp_cache_flush_runtime()
+        {
+            $GLOBALS['runtime_flushes'] = ($GLOBALS['runtime_flushes'] ?? 0) + 1;
+
+            return true;
+        }
     }
 }
 
@@ -27,11 +35,16 @@ namespace Pollora\MeiliScout\Tests\Unit\Services {
      */
     function redisLikeCache(): object
     {
-        return new class {
+        return new class
+        {
             public array $ignored_groups = ['counts'];
+
             private array $group_type = ['counts' => 'ignored'];
 
-            public function groupTypes(): array { return $this->group_type; }
+            public function groupTypes(): array
+            {
+                return $this->group_type;
+            }
         };
     }
 

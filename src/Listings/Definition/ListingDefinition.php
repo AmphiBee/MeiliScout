@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Listings\Definition;
 
-use Pollora\MeiliScout\Fields\FieldRegistry;
 use Pollora\MeiliScout\Config\Settings;
+use Pollora\MeiliScout\Fields\FieldRegistry;
 use Pollora\MeiliScout\Listings\Render\Cards;
 use Pollora\MeiliScout\Listings\State\ReservedParameters;
 

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Pollora\MeiliScout\Tests\Unit\Embedders {
 
     use Meilisearch\Endpoints\Indexes;
-    use Pollora\MeiliScout\Config\Portability\Sections\EmbeddersSection;
     use Pollora\MeiliScout\Config\Portability\SectionPlan;
+    use Pollora\MeiliScout\Config\Portability\Sections\EmbeddersSection;
     use Pollora\MeiliScout\Embedders\Embedders;
     use Pollora\MeiliScout\Services\IndexSettings;
 

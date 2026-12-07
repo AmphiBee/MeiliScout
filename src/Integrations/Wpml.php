@@ -23,12 +23,12 @@ use Pollora\MeiliScout\Query\QueryVars;
  */
 final class Wpml
 {
+    public const FIELD = 'language';
+
     /**
      * The option recording that the active posts index has the language.
      */
     private const INDEXED = 'meiliscout_wpml_language_indexed';
-
-    public const FIELD = 'language';
 
     private const CALLBACKS = [
         'WPML_Query_Filter::posts_join_filter',

@@ -10,7 +10,7 @@ namespace Pollora\MeiliScout\Config\Portability;
 final class Normalize
 {
     /**
-     * @return list<string>|null  Null when it is not a list of non-empty strings
+     * @return list<string>|null Null when it is not a list of non-empty strings
      */
     public static function strings(mixed $value): ?array
     {
@@ -30,7 +30,7 @@ final class Normalize
     }
 
     /**
-     * @return int|null  Null when it is not a positive whole number
+     * @return int|null Null when it is not a positive whole number
      */
     public static function positiveInt(mixed $value): ?int
     {
@@ -43,7 +43,7 @@ final class Normalize
 
     /**
      * @param  array<string, bool>  $known  The switches there can be, with their defaults
-     * @return array{values: array<string, bool>, unknown: list<string>}|null  Null when it is not a map of booleans
+     * @return array{values: array<string, bool>, unknown: list<string>}|null Null when it is not a map of booleans
      */
     public static function switches(mixed $value, array $known): ?array
     {

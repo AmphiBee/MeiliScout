@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Suggest\Template;
 
+use Illuminate\Contracts\Support\Htmlable;
+
 /**
  * What a suggestion's template binds: the attributes and elements that bind a
  * suggestion's data in the browser. A template is rendered once, when the
@@ -131,6 +133,6 @@ final class Hit
             return ($this->wrap)($html);
         }
 
-        return interface_exists(\Illuminate\Contracts\Support\Htmlable::class) ? new HtmlableAttributes($html) : new Attributes($html);
+        return interface_exists(Htmlable::class) ? new HtmlableAttributes($html) : new Attributes($html);
     }
 }

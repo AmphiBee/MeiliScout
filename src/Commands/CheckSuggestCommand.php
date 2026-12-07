@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Commands;
 
+use Pollora\MeiliScout\Listings\Diagnostics\ListingChecks;
 use Pollora\MeiliScout\Suggest\Definition\SuggestRegistry;
 use Pollora\MeiliScout\Suggest\Diagnostics\SuggestChecks;
 use WP_CLI;
@@ -52,7 +53,7 @@ class CheckSuggestCommand
             return;
         }
 
-        $documents = \Pollora\MeiliScout\Listings\Diagnostics\ListingChecks::documents() ?? false;
+        $documents = ListingChecks::documents() ?? false;
         $terms = SuggestChecks::termDocuments() ?? false;
         $reports = [];
         $failed = false;

@@ -60,6 +60,24 @@ final class MetaBoxProvider implements FieldProvider
     }
 
     /**
+     * The meta type a Meta Box field type stores.
+     *
+     * @param  array<string, mixed>  $field
+     */
+    public static function typeOf(string $type, array $field = []): ?string
+    {
+        return match ($type) {
+            'number', 'range', 'slider' => MetaKeyCatalog::TYPE_NUMBER,
+            'date', 'datetime' => ! empty($field['timestamp']) ? MetaKeyCatalog::TYPE_NUMBER : MetaKeyCatalog::TYPE_DATE,
+            'checkbox', 'switch' => MetaKeyCatalog::TYPE_BOOLEAN,
+            'checkbox_list', 'file', 'file_advanced', 'file_upload', 'image', 'image_advanced', 'image_upload', 'single_image', 'video' => MetaKeyCatalog::TYPE_LIST,
+            'select', 'select_advanced', 'post', 'taxonomy', 'taxonomy_advanced', 'user' => ! empty($field['multiple']) ? MetaKeyCatalog::TYPE_LIST : MetaKeyCatalog::TYPE_TEXT,
+            'text', 'textarea', 'wysiwyg', 'email', 'url', 'password', 'radio', 'button_group', 'color', 'time', 'oembed' => MetaKeyCatalog::TYPE_TEXT,
+            default => null,
+        };
+    }
+
+    /**
      * The same field on one more post type (a meta box can be on several).
      */
     private function withPostType(MetaField $field, string $postType): MetaField
@@ -83,23 +101,5 @@ final class MetaBoxProvider implements FieldProvider
         $storage = $field['storage'] ?? null;
 
         return is_object($storage) && ! str_contains(strtolower($storage::class), 'post_storage');
-    }
-
-    /**
-     * The meta type a Meta Box field type stores.
-     *
-     * @param  array<string, mixed>  $field
-     */
-    public static function typeOf(string $type, array $field = []): ?string
-    {
-        return match ($type) {
-            'number', 'range', 'slider' => MetaKeyCatalog::TYPE_NUMBER,
-            'date', 'datetime' => ! empty($field['timestamp']) ? MetaKeyCatalog::TYPE_NUMBER : MetaKeyCatalog::TYPE_DATE,
-            'checkbox', 'switch' => MetaKeyCatalog::TYPE_BOOLEAN,
-            'checkbox_list', 'file', 'file_advanced', 'file_upload', 'image', 'image_advanced', 'image_upload', 'single_image', 'video' => MetaKeyCatalog::TYPE_LIST,
-            'select', 'select_advanced', 'post', 'taxonomy', 'taxonomy_advanced', 'user' => ! empty($field['multiple']) ? MetaKeyCatalog::TYPE_LIST : MetaKeyCatalog::TYPE_TEXT,
-            'text', 'textarea', 'wysiwyg', 'email', 'url', 'password', 'radio', 'button_group', 'color', 'time', 'oembed' => MetaKeyCatalog::TYPE_TEXT,
-            default => null,
-        };
     }
 }

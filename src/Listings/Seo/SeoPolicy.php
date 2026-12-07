@@ -36,6 +36,13 @@ final class SeoPolicy
      */
     private static ?array $current = null;
 
+    /**
+     * Views computed for results other than the request's (a fragment, a part).
+     *
+     * @var \WeakMap<ListingResult, SeoView>|null
+     */
+    private static ?\WeakMap $views = null;
+
     public static function boot(): void
     {
         add_action('wp', [self::class, 'resolve'], 0);
@@ -86,13 +93,6 @@ final class SeoPolicy
             return;
         }
     }
-
-    /**
-     * Views computed for results other than the request's (a fragment, a part).
-     *
-     * @var \WeakMap<ListingResult, SeoView>|null
-     */
-    private static ?\WeakMap $views = null;
 
     /**
      * The view of a result: the request's, or computed once.

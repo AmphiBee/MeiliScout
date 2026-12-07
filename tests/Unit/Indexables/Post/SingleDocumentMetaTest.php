@@ -4,22 +4,40 @@ declare(strict_types=1);
 
 namespace {
     if (! function_exists('get_permalink')) {
-        function get_permalink($post) { return 'https://example.test/?p='.$post->ID; }
+        function get_permalink($post)
+        {
+            return 'https://example.test/?p='.$post->ID;
+        }
     }
     if (! function_exists('get_object_taxonomies')) {
-        function get_object_taxonomies($type) { return []; }
+        function get_object_taxonomies($type)
+        {
+            return [];
+        }
     }
     if (! function_exists('wp_get_post_terms')) {
-        function wp_get_post_terms($id, $taxonomy) { return []; }
+        function wp_get_post_terms($id, $taxonomy)
+        {
+            return [];
+        }
     }
     if (! function_exists('maybe_unserialize')) {
-        function maybe_unserialize($value) { return $value; }
+        function maybe_unserialize($value)
+        {
+            return $value;
+        }
     }
     if (! function_exists('get_post_thumbnail_id')) {
-        function get_post_thumbnail_id($post) { return (int) (($GLOBALS['meta']['_thumbnail_id'] ?? [0])[0] ?? 0); }
+        function get_post_thumbnail_id($post)
+        {
+            return (int) (($GLOBALS['meta']['_thumbnail_id'] ?? [0])[0] ?? 0);
+        }
     }
     if (! function_exists('wp_get_attachment_image_src')) {
-        function wp_get_attachment_image_src($id, $size) { return $GLOBALS['images'][$id] ?? false; }
+        function wp_get_attachment_image_src($id, $size)
+        {
+            return $GLOBALS['images'][$id] ?? false;
+        }
     }
     if (! function_exists('get_post_meta')) {
         function get_post_meta($id, $key, $single = false)
@@ -35,6 +53,7 @@ namespace Pollora\MeiliScout\Tests\Unit\Indexables\Post {
 
     use Pollora\MeiliScout\Config\SearchableAttributes;
     use Pollora\MeiliScout\Indexables\PostIndexable;
+    use Pollora\MeiliScout\Services\MetaValueFlags;
 
     beforeEach(function () {
         $GLOBALS['wp_options'] = [];
@@ -56,15 +75,15 @@ namespace Pollora\MeiliScout\Tests\Unit\Indexables\Post {
     test('a document carries every value of a meta key, the empty ones too, and notes what they are like', function () {
         update_option('meiliscout/indexed_meta_keys', ['color', 'note', 'size']);
         $GLOBALS['meta'] = ['color' => ['red', 'blue'], 'note' => [''], 'size' => ['12']];
-        \Pollora\MeiliScout\Services\MetaValueFlags::reset();
+        MetaValueFlags::reset();
 
         $document = (new PostIndexable)->formatForIndexing(new \WP_Post(7, 'post', 'Colors'));
-        \Pollora\MeiliScout\Services\MetaValueFlags::flush();
+        MetaValueFlags::flush();
 
         expect($document['metas'])->toBe(['color' => ['red', 'blue'], 'note' => '', 'size' => 12])
-            ->and(\Pollora\MeiliScout\Services\MetaValueFlags::of('color'))->toBe(['multiple' => true, 'non_numeric' => true])
-            ->and(\Pollora\MeiliScout\Services\MetaValueFlags::of('note'))->toBe(['non_numeric' => true, 'empty' => true])
-            ->and(\Pollora\MeiliScout\Services\MetaValueFlags::of('size'))->toBe(['numeric' => true]);
+            ->and(MetaValueFlags::of('color'))->toBe(['multiple' => true, 'non_numeric' => true])
+            ->and(MetaValueFlags::of('note'))->toBe(['non_numeric' => true, 'empty' => true])
+            ->and(MetaValueFlags::of('size'))->toBe(['numeric' => true]);
     });
 
     test('a document never carries a password, nor the text it protects', function () {

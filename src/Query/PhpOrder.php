@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Query;
 
-use Pollora\MeiliScout\Contracts\QueryInterface;
-
 use function apply_filters;
+
+use Pollora\MeiliScout\Contracts\QueryInterface;
 
 /**
  * An order Meilisearch cannot sort on, applied in PHP: random, or the order of a list.

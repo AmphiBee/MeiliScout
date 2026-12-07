@@ -15,7 +15,7 @@ interface HasDependentDocuments
     /**
      * The documents an item's document brings along, once that document is complete.
      *
-     * @param array<string, mixed> $document
+     * @param  array<string, mixed>  $document
      * @return list<array<string, mixed>>
      */
     public function dependentDocuments(array $document, mixed $item): array;
@@ -24,7 +24,7 @@ interface HasDependentDocuments
      * A Meilisearch filter matching every dependent document of the given items, or null when none of them can bring
      * any: no deletion is then sent.
      *
-     * @param non-empty-list<int|string> $itemIds
+     * @param  non-empty-list<int|string>  $itemIds
      */
     public function dependentDocumentsFilter(array $itemIds): ?string;
 }
