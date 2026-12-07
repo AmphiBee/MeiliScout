@@ -156,18 +156,18 @@ final class Field
     }
 
     /**
-     * What the field's results page was asked for: WordPress's search, or the
-     * field's own parameter (`search_param`).
+     * What the field's results page was asked for: the field's own parameter
+     * (`search_param`) when the request has it, else WordPress's search.
      */
     private static function currentSearch(SuggestDefinition $definition): string
     {
-        if ($definition->searchParam === 's') {
+        $value = $definition->searchParam === 's' ? null : ($_GET[$definition->searchParam] ?? null); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- A search shown back, escaped when printed
+
+        if (! is_string($value)) {
             return (string) get_search_query(false);
         }
 
-        $value = $_GET[$definition->searchParam] ?? ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- A search shown back, escaped when printed
-
-        return is_string($value) ? sanitize_text_field(wp_unslash($value)) : '';
+        return sanitize_text_field(wp_unslash($value));
     }
 
     /**
