@@ -33,7 +33,7 @@ final class SuggestTokens
      */
     public static function forDefinition(SuggestDefinition $definition): ?array
     {
-        $key = SuggestKey::get();
+        $key = SuggestKey::get($definition->indexes());
 
         if ($key === null) {
             return null;
