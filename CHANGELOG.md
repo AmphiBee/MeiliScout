@@ -8,6 +8,7 @@
 
 - **PHP 8.3 or later is required** (8.2 is no longer supported).
 - Development: the repository follows the [Pollora harness](https://github.com/Pollora/harness).
+- npm dependencies updated for their advisories; the built assets are unchanged.
 - The `RuntimeException`s MeiliScout throws now have a class of their own, which extends it: catching `RuntimeException` works as before.
 - **Class constants are typed.** A class that extends one of MeiliScout's and redeclares a constant must repeat its type.
 - **Some methods now declare types** (`IndexCommand`, `Settings::save()`, `Application::boot()`, `ArrayQuery::set()`, the sitemap providers and the service providers' `register()`/`processIndexation()`). A class that extends one of them and overrides such a method must declare a compatible signature.
