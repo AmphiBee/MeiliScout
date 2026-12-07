@@ -30,23 +30,8 @@ final class Field
     private static int $printed = 0;
 
     /**
-     * What the field's results page was asked for: WordPress's search, or the
-     * field's own parameter (`search_param`).
-     */
-    private static function currentSearch(SuggestDefinition $definition): string
-    {
-        if ($definition->searchParam === 's') {
-            return (string) get_search_query(false);
-        }
-
-        $value = $_GET[$definition->searchParam] ?? ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- A search shown back, escaped when printed
-
-        return is_string($value) ? sanitize_text_field(wp_unslash($value)) : '';
-    }
-
-    /**
      * @param  array<string, mixed>  $token  Its tenant token and the public host: {value, exp, host}
-     * @param  array<string, mixed>  $args  placeholder, label, value, class
+     * @param  array<string, mixed>  $args  placeholder, label, value, class, submit_text
      */
     public static function render(SuggestDefinition $definition, ?array $token, array $args = []): string
     {
@@ -140,8 +125,7 @@ final class Field
             .' autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" inputmode="search" enterkeyhint="search"'
             .' data-wp-bind--value="context.query" data-wp-bind--aria-expanded="context.open" data-wp-bind--aria-activedescendant="context.activeId"'
             .' data-wp-on--input="actions.input" data-wp-on--keydown="actions.keydown" data-wp-on--focus="actions.focus">'
-            .'<button class="meiliscout-suggest__submit" type="submit"><span class="screen-reader-text">%9$s</span>'
-            .'<svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm9 16-4.2-4.2"/></svg></button>'
+            .'%9$s'
             .'<button class="meiliscout-suggest__close" type="button" hidden data-wp-bind--hidden="!context.sheet" data-wp-on--click="actions.closeSheet">%13$s</button>'
             .'</form>'
             .'<div class="meiliscout-suggest__panel" id="%2$s-panel" hidden data-wp-bind--hidden="!context.open" data-wp-on--mousedown="actions.keepFocus" data-wp-on--click="actions.panelClick" data-wp-on--touchmove="actions.touchScroll">'
@@ -161,13 +145,48 @@ final class Field
             esc_attr($definition->searchParam),
             esc_attr($value),
             esc_attr($placeholder),
-            esc_html__('Search', 'meiliscout'),
+            self::submitButton($args),
             esc_attr__('Suggestions', 'meiliscout'),
             $groups,
             esc_html__('See all results', 'meiliscout'),
             esc_html__('Close', 'meiliscout'),
             $recent,
             $forget
+        );
+    }
+
+    /**
+     * What the field's results page was asked for: WordPress's search, or the
+     * field's own parameter (`search_param`).
+     */
+    private static function currentSearch(SuggestDefinition $definition): string
+    {
+        if ($definition->searchParam === 's') {
+            return (string) get_search_query(false);
+        }
+
+        $value = $_GET[$definition->searchParam] ?? ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- A search shown back, escaped when printed
+
+        return is_string($value) ? sanitize_text_field(wp_unslash($value)) : '';
+    }
+
+    /**
+     * The submit button: a magnifier, or the text the theme gives (submit_text).
+     *
+     * @param  array<string, mixed>  $args
+     */
+    private static function submitButton(array $args): string
+    {
+        $text = trim((string) ($args['submit_text'] ?? ''));
+
+        if ($text !== '') {
+            return sprintf('<button class="meiliscout-suggest__submit meiliscout-suggest__submit--text" type="submit">%s</button>', esc_html($text));
+        }
+
+        return sprintf(
+            '<button class="meiliscout-suggest__submit" type="submit"><span class="screen-reader-text">%s</span>'
+            .'<svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm9 16-4.2-4.2"/></svg></button>',
+            esc_html__('Search', 'meiliscout')
         );
     }
 }

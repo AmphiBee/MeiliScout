@@ -41,6 +41,13 @@ test('a field is a search form with a combobox over a list box', function () {
         ->toContain('Posts')->toContain('Topics');
 });
 
+test('a field\'s submit button is a magnifier, or the text it is given', function () {
+    expect(Suggest::render('field-test'))->toContain('<svg aria-hidden="true"')
+        ->not->toContain('meiliscout-suggest__submit--text')
+        ->and(Suggest::render('field-test', ['submit_text' => 'Find <my> agency']))
+        ->toContain('<button class="meiliscout-suggest__submit meiliscout-suggest__submit--text" type="submit">Find &lt;my&gt; agency</button>');
+});
+
 test('a field has a phone sheet, and recent searches unless it turns them off', function () {
     $html = Suggest::render('field-test');
 
