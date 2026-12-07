@@ -484,6 +484,9 @@ function showRecent( context ) {
  */
 function complete( context, option ) {
 	const input = document.getElementById( `${ context.id }-input` );
+	if ( ! input ) {
+		return;
+	}
 	const suggestion = context.groups
 		.flatMap( ( group ) => group.hits )
 		.find( ( hit ) => hit.optionId === option.id );
@@ -504,7 +507,12 @@ function complete( context, option ) {
 	);
 
 	if ( proceed && input.form ) {
-		input.form.requestSubmit();
+		// requestSubmit() runs the form's submit handlers; older browsers lack it
+		if ( typeof input.form.requestSubmit === 'function' ) {
+			input.form.requestSubmit();
+		} else {
+			input.form.submit();
+		}
 		return;
 	}
 
