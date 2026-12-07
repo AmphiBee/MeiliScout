@@ -29,7 +29,7 @@ use function untrailingslashit;
  */
 final class ListingsSection implements Section
 {
-    private const COLORS = ['accent', 'accent-contrast', 'text', 'background'];
+    private const array COLORS = ['accent', 'accent-contrast', 'text', 'background'];
 
     public function key(): string
     {
@@ -58,7 +58,7 @@ final class ListingsSection implements Section
         $data = [
             'enabled' => (bool) Settings::get('listings_enabled', false),
             'styles' => (bool) Settings::get('listings_styles', true),
-            'colors' => (object) array_filter((array) Settings::get('listings_colors', []), 'is_string'),
+            'colors' => (object) array_filter((array) Settings::get('listings_colors', []), is_string(...)),
         ];
 
         if ($includeEnvironment) {

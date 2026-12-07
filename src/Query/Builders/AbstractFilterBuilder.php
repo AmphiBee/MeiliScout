@@ -37,7 +37,7 @@ abstract class AbstractFilterBuilder implements QueryBuilderInterface
         $filter = $this->buildGroup($this->queries($query));
 
         if ($filter !== '') {
-            $searchParams['filter'] = $searchParams['filter'] ?? [];
+            $searchParams['filter'] ??= [];
             $searchParams['filter'][] = "($filter)";
         }
     }

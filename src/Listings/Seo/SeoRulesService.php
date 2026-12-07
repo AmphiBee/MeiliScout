@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Pollora\MeiliScout\Listings\Seo;
 
 use Pollora\MeiliScout\Listings\Definition\DefinitionRegistry;
+use Pollora\MeiliScout\Listings\Definition\FacetDefinition;
 use Pollora\MeiliScout\Listings\Definition\InvalidListing;
 use Pollora\MeiliScout\Listings\Definition\ListingDefinition;
 use Pollora\MeiliScout\Listings\Language\Languages;
 use Pollora\MeiliScout\Listings\Listings;
 use Pollora\MeiliScout\Listings\Query\ListingQuery;
 use Pollora\MeiliScout\Listings\Seo\Adapters\Adapters;
+use Pollora\MeiliScout\Listings\State\ListingState;
 use Pollora\MeiliScout\Listings\State\UrlCodec;
 
 /**
@@ -87,10 +89,10 @@ final class SeoRulesService
             $parts = [];
             foreach (RuleKey::parse($rule->key) as $facetKey => $value) {
                 $facet = $definition->facet($facetKey);
-                $term = $value === RuleKey::ANY || $facet === null ? null : get_term((int) $value, $facet->name);
+                $term = $value === RuleKey::ANY || ! $facet instanceof FacetDefinition ? null : get_term((int) $value, $facet->name);
                 $translated = $term instanceof \WP_Term ? $adapter->translateTerm($term, $language) : null;
 
-                if ($value !== RuleKey::ANY && $translated === null) {
+                if ($value !== RuleKey::ANY && ! $translated instanceof \WP_Term) {
                     /* translators: %s: a term's id */
                     $report['skipped'][$locale] = sprintf(__('The term %s has no translation.', 'meiliscout'), $value);
 
@@ -140,7 +142,7 @@ final class SeoRulesService
             $base = Listings::baseUrl($definition);
             // Its first page, then its facets in the path and a page
             $state = UrlCodec::fromRequest($definition, $path, $query, $base);
-            if ($state === null) {
+            if (! $state instanceof ListingState) {
                 continue;
             }
 
@@ -153,7 +155,7 @@ final class SeoRulesService
                 'canonical_url' => UrlCodec::canonicalUrl($definition, $path, $query, $base),
                 'seo' => $definition->seo,
                 'rule_key' => $view->rule?->key,
-                'rule_label' => $view->rule !== null ? RuleKey::label($definition, $view->rule->key) : null,
+                'rule_label' => $view->rule instanceof SeoRule ? RuleKey::label($definition, $view->rule->key) : null,
                 'locale' => SeoPolicy::locale(),
                 'adapter' => Adapters::current()->name(),
                 'structured_data' => StructuredData::graph($view, $result, true),

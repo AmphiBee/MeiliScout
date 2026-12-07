@@ -21,7 +21,7 @@ use Pollora\MeiliScout\Services\IndexNames;
  */
 final class PlanTemplate
 {
-    public const VERSION = 4;
+    public const int VERSION = 4;
 
     /**
      * @param  array<string, list<array{value: string, id: string, label: string, depth: int, parent: string}>>  $values  Each facet's values

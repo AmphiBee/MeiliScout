@@ -11,6 +11,7 @@ use function get_post_type_object;
 use function get_taxonomy;
 use function get_terms;
 
+use Meilisearch\Client;
 use Pollora\MeiliScout\Config\Settings;
 use Pollora\MeiliScout\Diagnostics\QueryParity;
 use Pollora\MeiliScout\Diagnostics\TermQueryParity;
@@ -26,14 +27,14 @@ use WP_REST_Response;
  */
 final class SearchPreviewController extends Controller
 {
-    private const LIMIT = 20;
+    private const int LIMIT = 20;
 
     /**
      * Highlight markers Meilisearch puts around matches, replaced by <mark> once the text is escaped.
      */
-    private const MARK_START = "\u{E000}";
+    private const string MARK_START = "\u{E000}";
 
-    private const MARK_END = "\u{E001}";
+    private const string MARK_END = "\u{E001}";
 
     public function registerRoutes(): void
     {
@@ -92,7 +93,7 @@ final class SearchPreviewController extends Controller
         // The key the site searches with
         $client = ClientFactory::getReadClient();
 
-        if ($client === null) {
+        if (! $client instanceof Client) {
             return $this->unreachable();
         }
 
@@ -112,13 +113,13 @@ final class SearchPreviewController extends Controller
         foreach ($terms as $taxonomy => $slugs) {
             if (in_array($taxonomy, $taxonomies, true) && is_array($slugs) && $slugs !== []) {
                 $attribute = $legacy ? 'terms.slug' : "taxonomies.{$taxonomy}.slug";
-                $filters[$attribute] = $this->in($attribute, array_map('strval', $slugs));
+                $filters[$attribute] = $this->in($attribute, array_map(strval(...), $slugs));
             }
         }
 
         $params = [
             'filter' => $this->filter($filters),
-            'facets' => ['post_type', ...($legacy ? [] : array_map(static fn ($taxonomy) => "taxonomies.{$taxonomy}.slug", $taxonomies))],
+            'facets' => ['post_type', ...($legacy ? [] : array_map(static fn (string $taxonomy): string => "taxonomies.{$taxonomy}.slug", $taxonomies))],
             'limit' => self::LIMIT,
             'attributesToRetrieve' => ['ID', 'post_type', 'post_title', 'post_excerpt', 'content_text', 'terms', 'url'],
             'attributesToHighlight' => ['post_title', 'post_excerpt', 'content_text'],
@@ -131,8 +132,8 @@ final class SearchPreviewController extends Controller
 
         try {
             $results = $client->index($indexName)->search($query, $params);
-        } catch (\Throwable $e) {
-            return new WP_Error('meiliscout_search_failed', $e->getMessage(), ['status' => 502]);
+        } catch (\Throwable $throwable) {
+            return new WP_Error('meiliscout_search_failed', $throwable->getMessage(), ['status' => 502]);
         }
 
         $facets = $results->getFacetDistribution();
@@ -154,7 +155,7 @@ final class SearchPreviewController extends Controller
             'index' => $indexName,
             'total' => $results->getEstimatedTotalHits() ?? $results->getTotalHits() ?? $results->getHitsCount(),
             'processing_time_ms' => $results->getProcessingTimeMs(),
-            'hits' => array_map(fn (array $hit) => $this->hit($hit), $results->getHits()),
+            'hits' => array_map($this->hit(...), $results->getHits()),
             'facets' => [
                 'post_type' => $this->typeFacet($facets['post_type'] ?? []),
                 'taxonomies' => $this->termFacets($taxonomies, $facets),
@@ -239,8 +240,8 @@ final class SearchPreviewController extends Controller
             'title' => $this->marked((string) ($formatted['post_title'] ?? $hit['post_title'] ?? '')),
             'excerpt' => $this->marked($excerpt),
             'terms' => array_values(array_unique(array_map(
-                static fn ($term) => (string) ($term['name'] ?? ''),
-                array_filter((array) ($hit['terms'] ?? []), 'is_array')
+                static fn (array $term): string => (string) ($term['name'] ?? ''),
+                array_filter((array) ($hit['terms'] ?? []), is_array(...))
             ))),
             'url' => (string) ($hit['url'] ?? ''),
             'edit_url' => (string) get_edit_post_link((int) ($hit['ID'] ?? 0), 'raw'),
@@ -262,7 +263,7 @@ final class SearchPreviewController extends Controller
     private function typeFacet(array $counts): array
     {
         return array_map(
-            fn (string $type, int $count) => ['value' => $type, 'label' => $this->typeLabel($type), 'count' => $count],
+            fn (string $type, int $count): array => ['value' => $type, 'label' => $this->typeLabel($type), 'count' => $count],
             array_keys($counts),
             array_values($counts)
         );
@@ -297,8 +298,8 @@ final class SearchPreviewController extends Controller
                 'taxonomy' => $taxonomy,
                 'label' => (string) (get_taxonomy($taxonomy)->labels->name ?? $taxonomy),
                 'values' => array_map(
-                    static fn (string $slug, int $count) => ['value' => $slug, 'label' => $names[$slug] ?? $slug, 'count' => $count],
-                    array_map('strval', array_keys($counts)),
+                    static fn (string $slug, int $count): array => ['value' => $slug, 'label' => $names[$slug] ?? $slug, 'count' => $count],
+                    array_map(strval(...), array_keys($counts)),
                     array_values($counts)
                 ),
             ];
@@ -327,7 +328,7 @@ final class SearchPreviewController extends Controller
      */
     private function in(string $attribute, array $values): string
     {
-        $quoted = array_map(static fn (string $value) => "'".addslashes($value)."'", $values);
+        $quoted = array_map(static fn (string $value): string => "'".addslashes($value)."'", $values);
 
         return sprintf('%s IN [%s]', $attribute, implode(', ', $quoted));
     }

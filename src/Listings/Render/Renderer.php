@@ -28,7 +28,7 @@ use Pollora\MeiliScout\Listings\Seo\SeoPolicy;
  */
 final class Renderer
 {
-    public const PARTS = ['intro', 'search', 'facet', 'facets', 'sort', 'total', 'active', 'apply', 'reset', 'results', 'pagination', 'faq'];
+    public const array PARTS = ['intro', 'search', 'facet', 'facets', 'sort', 'total', 'active', 'apply', 'reset', 'results', 'pagination', 'faq'];
 
     /**
      * Listings whose form was printed on this page, by id.
@@ -70,7 +70,7 @@ final class Renderer
             // Above the results, in their column, not the filters': the sort is of the form by its form attribute, its change heard here
             '<div class="meiliscout-listing__toolbar" data-wp-on--change="actions.change">'.self::total().self::sort($result).self::active().self::resetLink($base).'</div>'
                 .self::region($result),
-            self::pagination($result),
+            self::pagination(),
             self::intro($result, $base),
             self::faq($result, $base)
         );
@@ -92,14 +92,14 @@ final class Renderer
             'faq' => self::faq($result, $base),
             'search' => self::search($result),
             'facet' => self::facet($definition->facet((string) ($args['facet'] ?? '')) ?? throw new \InvalidArgumentException(sprintf('The listing "%s" has no facet "%s".', $definition->id, (string) ($args['facet'] ?? ''))), $result),
-            'facets' => implode('', array_map(fn (FacetDefinition $facet) => self::facet($facet, $result), $definition->facets)),
+            'facets' => implode('', array_map(fn (FacetDefinition $facet): string => self::facet($facet, $result), $definition->facets)),
             'sort' => self::sort($result),
             'total' => self::total(),
             'active' => self::active(),
             'apply' => self::apply($result),
             'reset' => self::resetLink($base),
             'results' => self::region($result),
-            'pagination' => self::pagination($result),
+            'pagination' => self::pagination(),
             default => throw new \InvalidArgumentException(sprintf('Unknown listing part "%s": %s.', $part, implode(', ', self::PARTS))),
         };
 
@@ -509,7 +509,7 @@ final class Renderer
     {
         $query = $result->query;
 
-        if ($query === null || ! $query->have_posts()) {
+        if (! $query instanceof \WP_Query || ! $query->have_posts()) {
             return sprintf('<p class="meiliscout-results__empty">%s</p>', esc_html__('No results match these filters.', 'meiliscout'));
         }
 
@@ -542,7 +542,7 @@ final class Renderer
      * The pagination, from the store (Store::pageLinks()): real links to each
      * page's canonical URL, which the client loads in place.
      */
-    private static function pagination(ListingResult $result): string
+    private static function pagination(): string
     {
         return sprintf(
             '<nav class="meiliscout-pagination" data-meiliscout="pagination" aria-label="%s" data-wp-bind--hidden="!state.pageLinks.length"><template data-wp-each--link="state.pageLinks" data-wp-each-key="context.link.key">'

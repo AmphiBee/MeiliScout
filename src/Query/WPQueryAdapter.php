@@ -17,7 +17,7 @@ class WPQueryAdapter implements QueryInterface
     /**
      * The WordPress query instance.
      */
-    private WP_Query $wpQuery;
+    private readonly WP_Query $wpQuery;
 
     /**
      * Constructor.

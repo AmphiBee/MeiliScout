@@ -25,16 +25,14 @@ class MeiliScoutServiceProvider extends ServiceProvider
 
     /**
      * Registers the service provider's bindings and loads configuration.
-     *
-     * @return void
      */
-    public function register()
+    public function register(): void
     {
         // Load plugin configuration
         $this->loadConfig();
 
         // Register bindings
-        if ($this->container !== null) {
+        if ($this->container instanceof Container) {
             // $this->container->bind(SomeService::class, fn() => new SomeService());
         }
     }

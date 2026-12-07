@@ -18,12 +18,12 @@ final class Sitemaps
     /**
      * The path of MeiliScout's own sitemap.
      */
-    public const PATH = '/meiliscout-listings-sitemap.xml';
+    public const string PATH = '/meiliscout-listings-sitemap.xml';
 
     /**
      * Their name in WordPress's, Yoast's and Rank Math's sitemaps.
      */
-    public const TYPE = 'meiliscout-listing';
+    public const string TYPE = 'meiliscout-listing';
 
     public static function boot(): void
     {

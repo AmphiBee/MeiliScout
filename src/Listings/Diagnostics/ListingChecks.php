@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Listings\Diagnostics;
 
+use Meilisearch\Client;
 use Pollora\MeiliScout\Fields\FieldRegistry;
 use Pollora\MeiliScout\Indexables\PostIndexable;
 use Pollora\MeiliScout\Listings\Blocks\BlockListings;
@@ -32,16 +33,16 @@ use Pollora\MeiliScout\Services\IndexNames;
  */
 final class ListingChecks
 {
-    public const ERROR = 'error';
+    public const string ERROR = 'error';
 
-    public const WARNING = 'warning';
+    public const string WARNING = 'warning';
 
-    public const INFO = 'info';
+    public const string INFO = 'info';
 
     /**
      * A segment WordPress writes after a page's path: comment-page-2.
      */
-    private const WORDPRESS_PREFIXES = ['comment'];
+    private const array WORDPRESS_PREFIXES = ['comment'];
 
     /**
      * Every declared listing's report.
@@ -52,7 +53,7 @@ final class ListingChecks
     {
         $documents = self::documents();
 
-        return array_map(fn (string $id) => self::report($id, $documents), DefinitionRegistry::ids());
+        return array_map(fn (string $id): array => self::report($id, $documents), DefinitionRegistry::ids());
     }
 
     /**
@@ -75,9 +76,9 @@ final class ListingChecks
 
         try {
             $definition = DefinitionRegistry::get($id);
-        } catch (InvalidListing $e) {
+        } catch (InvalidListing $invalidListing) {
             $report['valid'] = false;
-            $report['checks'] = array_map(fn (string $error) => self::check(self::ERROR, 'definition', $error), $e->errors);
+            $report['checks'] = array_map(fn (string $error): array => self::check(self::ERROR, 'definition', $error), $invalidListing->errors);
 
             return $report;
         }
@@ -86,15 +87,15 @@ final class ListingChecks
 
         return [
             ...$report,
-            'post_types' => array_map(fn (string $type) => ['name' => $type, 'label' => (string) (get_post_type_object($type)->labels->name ?? $type)], $definition->postTypes),
+            'post_types' => array_map(fn (string $type): array => ['name' => $type, 'label' => (string) (get_post_type_object($type)->labels->name ?? $type)], $definition->postTypes),
             'per_page' => $definition->perPage,
             'transport' => $definition->transport,
             'apply' => $definition->apply,
             'personalised' => $definition->personalised,
             'route' => self::routeLabel($definition),
             'routes' => $routes,
-            'facets' => array_map(fn (FacetDefinition $facet) => self::facet($facet, array_column($routes, 'language')), $definition->facets),
-            'sorts' => array_map(fn (string $key, array $sort) => ['key' => $key, 'label' => $sort['label'], 'orderby' => $sort['orderby'], 'order' => $sort['order']], array_keys($definition->sorts), $definition->sorts),
+            'facets' => array_map(fn (FacetDefinition $facet): array => self::facet($facet, array_column($routes, 'language')), $definition->facets),
+            'sorts' => array_map(fn (string $key, array $sort): array => ['key' => $key, 'label' => $sort['label'], 'orderby' => $sort['orderby'], 'order' => $sort['order']], array_keys($definition->sorts), $definition->sorts),
             'default_sort' => $definition->defaultSort,
             'parameters' => self::parameters($definition),
             'seo' => [
@@ -140,7 +141,7 @@ final class ListingChecks
     {
         $client = ClientFactory::getClient();
 
-        if ($client === null) {
+        if (! $client instanceof Client) {
             return null;
         }
 
@@ -154,7 +155,7 @@ final class ListingChecks
             return null;
         }
 
-        return array_map('intval', (array) ($result->getFacetDistribution()['post_type'] ?? []));
+        return array_map(intval(...), (array) ($result->getFacetDistribution()['post_type'] ?? []));
     }
 
     /**
@@ -206,7 +207,7 @@ final class ListingChecks
         $routes = [];
 
         foreach ($adapter->languages() ?: [''] as $language) {
-            $route = $adapter->in($language, function () use ($definition) {
+            $route = $adapter->in($language, function () use ($definition): array {
                 $post = Listings::routePost($definition);
                 $url = $definition->route === [] ? '' : Listings::baseUrl($definition);
 
@@ -265,7 +266,7 @@ final class ListingChecks
             $parameters[] = ['name' => $facet->param, 'role' => 'facet:'.$facet->key];
         }
 
-        return array_map(fn (array $parameter) => $parameter + ['reserved' => self::isReserved($parameter['name'])], $parameters);
+        return array_map(fn (array $parameter): array => $parameter + ['reserved' => self::isReserved($parameter['name'])], $parameters);
     }
 
     /**
@@ -307,7 +308,7 @@ final class ListingChecks
             }
         }
 
-        $hierarchical = array_filter($definition->facets, fn (FacetDefinition $facet) => $facet->hierarchical);
+        $hierarchical = array_filter($definition->facets, fn (FacetDefinition $facet): bool => $facet->hierarchical);
         if ($hierarchical !== [] && IndexNames::activeSchema('posts') < 5) {
             $checks[] = self::check(self::ERROR, 'schema', __('The posts index predates the terms’ ancestors its hierarchical facets count on: run a full indexation.', 'meiliscout'));
         }
@@ -353,9 +354,9 @@ final class ListingChecks
     private static function truncated(ListingDefinition $definition): array
     {
         $client = ClientFactory::getClient();
-        $lists = array_filter($definition->facets, fn (FacetDefinition $facet) => $facet->type === FacetDefinition::LIST);
+        $lists = array_filter($definition->facets, fn (FacetDefinition $facet): bool => $facet->type === FacetDefinition::LIST);
 
-        if ($client === null || $lists === []) {
+        if (! $client instanceof Client || $lists === []) {
             return [];
         }
 
@@ -532,7 +533,7 @@ final class ListingChecks
         }
 
         // nosemgrep: pollora.sec-03.wpdb-unprepared-query -- $sql comes from $wpdb->prepare() in both branches above
-        return array_map('intval', $wpdb->get_col($sql));
+        return array_map(intval(...), $wpdb->get_col($sql));
     }
 
     /**

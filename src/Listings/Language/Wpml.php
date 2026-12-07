@@ -33,7 +33,7 @@ final class Wpml implements LanguageAdapter
 
     public function languages(): array
     {
-        return array_map('strval', array_keys((array) apply_filters('wpml_active_languages', [], ['skip_missing' => 0])));
+        return array_map(strval(...), array_keys((array) apply_filters('wpml_active_languages', [], ['skip_missing' => 0])));
     }
 
     public function locale(string $language): string

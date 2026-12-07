@@ -25,14 +25,14 @@ use Pollora\MeiliScout\Indexables\TaxonomyIndexable;
  */
 final class OrphanDocuments
 {
-    private const PAGE = 1000;
+    private const int PAGE = 1000;
 
     /**
      * @var callable(Indexable, list<int>): list<int> Which of these ids the database still has, as indexable
      */
     private $existing;
 
-    public function __construct(private Client $client, ?callable $existing = null)
+    public function __construct(private readonly Client $client, ?callable $existing = null)
     {
         $this->existing = $existing ?? [self::class, 'existingInDatabase'];
     }
@@ -54,7 +54,7 @@ final class OrphanDocuments
 
         do {
             $page = $index->getDocuments((new DocumentsQuery)->setFields([$primaryKey])->setLimit(self::PAGE)->setOffset($offset));
-            $ids = array_values(array_map(fn (array $document) => (int) $document[$primaryKey], $page->getResults()));
+            $ids = array_values(array_map(fn (array $document): int => (int) $document[$primaryKey], $page->getResults()));
             $offset += self::PAGE;
 
             if ($ids !== []) {
@@ -81,7 +81,7 @@ final class OrphanDocuments
     {
         global $wpdb;
 
-        $in = static fn (array $values, string $format) => implode(', ', array_fill(0, count($values), $format));
+        $in = static fn (array $values, string $format): string => implode(', ', array_fill(0, count($values), $format));
 
         if ($indexable instanceof PostIndexable) {
             $types = array_values((array) Settings::get('indexed_post_types', []));
@@ -93,7 +93,7 @@ final class OrphanDocuments
 
             $sql = "SELECT ID FROM {$wpdb->posts} WHERE ID IN ({$in($ids, '%d')}) AND post_type IN ({$in($types, '%s')}) AND post_status IN ({$in($statuses, '%s')})";
 
-            return array_map('intval', $wpdb->get_col($wpdb->prepare($sql, ...$ids, ...$types, ...$statuses)));
+            return array_map(intval(...), $wpdb->get_col($wpdb->prepare($sql, ...$ids, ...$types, ...$statuses)));
         }
 
         $taxonomies = array_values((array) Settings::get('indexed_taxonomies', []));
@@ -104,6 +104,6 @@ final class OrphanDocuments
 
         $sql = "SELECT term_id FROM {$wpdb->term_taxonomy} WHERE term_id IN ({$in($ids, '%d')}) AND taxonomy IN ({$in($taxonomies, '%s')})";
 
-        return array_map('intval', $wpdb->get_col($wpdb->prepare($sql, ...$ids, ...$taxonomies)));
+        return array_map(intval(...), $wpdb->get_col($wpdb->prepare($sql, ...$ids, ...$taxonomies)));
     }
 }

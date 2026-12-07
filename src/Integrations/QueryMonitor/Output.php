@@ -29,7 +29,7 @@ final class Output extends \QM_Output_Html
     public function admin_menu(array $menu)
     {
         $queries = $this->collector->get_data()->queries;
-        $fallbacks = count(array_filter($queries, static fn (array $query) => ! $query['served']));
+        $fallbacks = count(array_filter($queries, static fn (array $query): bool => ! $query['served']));
 
         $title = $fallbacks > 0
             /* translators: 1: queries, 2: queries MySQL served */

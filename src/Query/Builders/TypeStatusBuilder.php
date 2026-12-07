@@ -37,7 +37,7 @@ class TypeStatusBuilder implements QueryBuilderInterface
      */
     public function build(QueryInterface $query, array &$searchParams): void
     {
-        $searchParams['filter'] = $searchParams['filter'] ?? [];
+        $searchParams['filter'] ??= [];
 
         $types = QueryVars::postTypes($query);
         $requested = QuerySupport::requestedStatuses($query);
@@ -100,7 +100,7 @@ class TypeStatusBuilder implements QueryBuilderInterface
     {
         $wp = QueryVars::wp($query);
 
-        if ($wp === null || ! $wp->is_tax) {
+        if (! $wp instanceof \WP_Query || ! $wp->is_tax) {
             return false;
         }
 
@@ -161,6 +161,6 @@ class TypeStatusBuilder implements QueryBuilderInterface
 
         return count($values) === 1
             ? "{$attribute} = {$this->quote($values[0])}"
-            : "{$attribute} IN [".implode(', ', array_map(fn (string $value) => $this->quote($value), $values)).']';
+            : "{$attribute} IN [".implode(', ', array_map($this->quote(...), $values)).']';
     }
 }

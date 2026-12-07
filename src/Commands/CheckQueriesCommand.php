@@ -113,6 +113,6 @@ class CheckQueriesCommand
         }
 
         WP_CLI::line('');
-        WP_CLI::line(implode('  ', array_map(static fn ($outcome, $count) => "{$outcome} {$count}", array_keys($tally), $tally)));
+        WP_CLI::line(implode('  ', array_map(static fn ($outcome, $count): string => "{$outcome} {$count}", array_keys($tally), $tally)));
     }
 }

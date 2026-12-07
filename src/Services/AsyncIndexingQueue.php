@@ -25,11 +25,11 @@ use function wp_schedule_single_event;
  */
 class AsyncIndexingQueue
 {
-    private const QUEUE_OPTION = 'meiliscout/async_queue';
+    private const string QUEUE_OPTION = 'meiliscout/async_queue';
 
-    private const CRON_HOOK = 'meiliscout_process_async_queue';
+    private const string CRON_HOOK = 'meiliscout_process_async_queue';
 
-    private const DEFAULT_DELAY = 300;
+    private const int DEFAULT_DELAY = 300;
 
     /**
      * Indexers are needed to process the queue only: adding to it needs none.
@@ -92,7 +92,7 @@ class AsyncIndexingQueue
     {
         $queue = $this->loadQueue();
 
-        if (empty($queue)) {
+        if ($queue === []) {
             return;
         }
 

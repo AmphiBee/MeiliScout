@@ -76,7 +76,7 @@ final class TermQueryPlan
         $params = [];
 
         if ($this->filters !== []) {
-            $params['filter'] = implode(' AND ', array_map(static fn (string $filter) => str_contains($filter, ' OR ') ? "({$filter})" : $filter, $this->filters));
+            $params['filter'] = implode(' AND ', array_map(static fn (string $filter): string => str_contains($filter, ' OR ') ? "({$filter})" : $filter, $this->filters));
         }
 
         if ($this->sort !== []) {

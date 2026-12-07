@@ -20,7 +20,7 @@ final class PhpOrder
     /**
      * Results put in order in PHP at most, by default.
      */
-    public const DEFAULT_LIMIT = 1000;
+    public const int DEFAULT_LIMIT = 1000;
 
     /**
      * @param  'rand'|'post__in'|'post_name__in'|'post_parent__in'  $kind
@@ -68,7 +68,7 @@ final class PhpOrder
 
         $list = $orderby === 'post_name__in'
             ? array_map(static fn ($name) => function_exists('sanitize_title_for_query') ? sanitize_title_for_query((string) $name) : (string) $name, $list)
-            : array_map(static fn ($id) => abs((int) $id), $list);
+            : array_map(static fn ($id): int => abs((int) $id), $list);
 
         return new self($orderby, array_values($list));
     }
@@ -123,7 +123,7 @@ final class PhpOrder
         }
 
         // As MySQL's FIELD(): by position in the list; the sort is stable for equal positions
-        usort($hits, static fn (array $a, array $b) => ($positions[(string) ($a[$field] ?? '')] ?? PHP_INT_MAX) <=> ($positions[(string) ($b[$field] ?? '')] ?? PHP_INT_MAX));
+        usort($hits, static fn (array $a, array $b): int => ($positions[(string) ($a[$field] ?? '')] ?? PHP_INT_MAX) <=> ($positions[(string) ($b[$field] ?? '')] ?? PHP_INT_MAX));
 
         return $hits;
     }

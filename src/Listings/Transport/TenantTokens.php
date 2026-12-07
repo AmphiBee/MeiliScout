@@ -46,8 +46,8 @@ final class TenantTokens
         try {
             $value = ClientFactory::build((string) Config::get('meili_host'), $key['key'])
                 ->generateTenantToken($key['uid'], $rules, ['apiKey' => $key['key'], 'expiresAt' => new \DateTimeImmutable('@'.$exp)]);
-        } catch (\Throwable $e) {
-            error_log('MeiliScout: could not sign a listing token: '.$e->getMessage());
+        } catch (\Throwable $throwable) {
+            error_log('MeiliScout: could not sign a listing token: '.$throwable->getMessage());
 
             return null;
         }

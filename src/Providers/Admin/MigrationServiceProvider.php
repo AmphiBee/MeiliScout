@@ -32,7 +32,7 @@ use function wp_verify_nonce;
  */
 class MigrationServiceProvider extends ServiceProvider
 {
-    private const DELETE_ACTION = 'meiliscout_delete_legacy_indexes';
+    private const string DELETE_ACTION = 'meiliscout_delete_legacy_indexes';
 
     /**
      * Registers the notices and the deletion handler.
@@ -92,8 +92,8 @@ class MigrationServiceProvider extends ServiceProvider
         try {
             (new Indexer)->deleteLegacyIndexes();
             $redirect = add_query_arg('meiliscout_legacy_deleted', '1', wp_get_referer() ?: admin_url());
-        } catch (\Exception $e) {
-            error_log('MeiliScout: failed to delete the legacy indexes: '.$e->getMessage());
+        } catch (\Exception $exception) {
+            error_log('MeiliScout: failed to delete the legacy indexes: '.$exception->getMessage());
             $redirect = wp_get_referer() ?: admin_url();
         }
 

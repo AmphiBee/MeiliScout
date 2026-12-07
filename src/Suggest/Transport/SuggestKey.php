@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Suggest\Transport;
 
+use Meilisearch\Client;
 use Pollora\MeiliScout\Config\Settings;
 use Pollora\MeiliScout\Services\ClientFactory;
 use Pollora\MeiliScout\Services\IndexNames;
@@ -20,7 +21,7 @@ use Pollora\MeiliScout\Services\IndexNames;
  */
 final class SuggestKey
 {
-    private const SETTING = 'suggest_key';
+    private const string SETTING = 'suggest_key';
 
     /**
      * After a failed creation, how long before trying again.
@@ -67,7 +68,7 @@ final class SuggestKey
         $saved = Settings::get(self::SETTING);
 
         return is_array($saved) && isset($saved['uid'], $saved['indexes'])
-            ? ['uid' => (string) $saved['uid'], 'indexes' => array_values(array_map('strval', (array) $saved['indexes']))]
+            ? ['uid' => (string) $saved['uid'], 'indexes' => array_values(array_map(strval(...), (array) $saved['indexes']))]
             : null;
     }
 
@@ -92,7 +93,7 @@ final class SuggestKey
     {
         $admin = ClientFactory::getClient();
 
-        if ($admin === null) {
+        if (! $admin instanceof Client) {
             return null;
         }
 
@@ -107,8 +108,8 @@ final class SuggestKey
                 'expiresAt' => null,
             ]);
             $key = $admin->getKey($uid)->getKey();
-        } catch (\Throwable $e) {
-            error_log('MeiliScout: could not create the suggest key: '.$e->getMessage());
+        } catch (\Throwable $throwable) {
+            error_log('MeiliScout: could not create the suggest key: '.$throwable->getMessage());
             set_transient('meiliscout_suggest_key_failed', 1, self::RETRY);
 
             return null;

@@ -7,6 +7,7 @@ namespace Pollora\MeiliScout\Listings\Render;
 use Pollora\MeiliScout\Listings\Language\Languages;
 use Pollora\MeiliScout\Listings\Query\ListingResult;
 use Pollora\MeiliScout\Listings\Seo\SeoPolicy;
+use Pollora\MeiliScout\Listings\State\ListingState;
 use Pollora\MeiliScout\Listings\State\UrlCodec;
 use Pollora\MeiliScout\Listings\Transport\TenantTokens;
 
@@ -17,7 +18,7 @@ use Pollora\MeiliScout\Listings\Transport\TenantTokens;
  */
 final class Store
 {
-    public const NAMESPACE = 'meiliscout/listing';
+    public const string NAMESPACE = 'meiliscout/listing';
 
     /**
      * Adds a listing to the store, and the derived values its directives read.
@@ -36,7 +37,7 @@ final class Store
             // Design §8.5: a value leading to an indexable view is a link to it
             foreach ($options as $i => $option) {
                 $target = SeoPolicy::linkTarget($definition, $state, $facet->key, $option['value'], $option['count']);
-                $options[$i]['url'] = $target === null ? null : UrlCodec::url($definition, $target, $base);
+                $options[$i]['url'] = $target instanceof ListingState ? UrlCodec::url($definition, $target, $base) : null;
             }
 
             $facets[$facet->key] = [
@@ -71,7 +72,7 @@ final class Store
                     'token' => $token,
                     // The client transport's cards (Hits), null in the others
                     'hits' => $result->hits,
-                    'pageLinks' => self::pageLinks(Renderer::pageItems($state->page, $result->pages()), fn (int $page) => UrlCodec::url($definition, $state->onPage($page), $base)),
+                    'pageLinks' => self::pageLinks(Renderer::pageItems($state->page, $result->pages()), fn (int $page): string => UrlCodec::url($definition, $state->onPage($page), $base)),
                     // In the page's language: its terms, its token's filter
                     'endpoints' => array_map(
                         fn (string $url) => Languages::current() === '' ? $url : add_query_arg('lang', Languages::current(), $url),
@@ -127,7 +128,7 @@ final class Store
      */
     public static function pageLinks(array $items, callable $url): array
     {
-        return array_map(fn (array $item, int $i) => [
+        return array_map(fn (array $item, int $i): array => [
             'key' => $item['kind'].'-'.($item['kind'] === 'dots' ? $i : $item['page']),
             'label' => Renderer::pageLabel($item),
             'url' => $item['kind'] === 'dots' || $item['current'] ? null : $url($item['page']),
@@ -203,12 +204,8 @@ final class Store
 
                 return sprintf($total === 0 ? $labels['zero'] : ($total === 1 ? $labels['one'] : $labels['many']), $total);
             },
-            'rangeMin' => function () use ($listing): string {
-                return (string) ($listing()['facets'][wp_interactivity_get_context()['facet'] ?? '']['min'] ?? '');
-            },
-            'rangeMax' => function () use ($listing): string {
-                return (string) ($listing()['facets'][wp_interactivity_get_context()['facet'] ?? '']['max'] ?? '');
-            },
+            'rangeMin' => fn (): string => (string) ($listing()['facets'][wp_interactivity_get_context()['facet'] ?? '']['min'] ?? ''),
+            'rangeMax' => fn (): string => (string) ($listing()['facets'][wp_interactivity_get_context()['facet'] ?? '']['max'] ?? ''),
             'rangeMinLimit' => fn (): string => self::limit($listing(), 'min'),
             'rangeMaxLimit' => fn (): string => self::limit($listing(), 'max'),
             'activeFilters' => function () use ($listing): array {
@@ -250,9 +247,7 @@ final class Store
                 return sprintf($total === 0 ? $labels['zero'] : ($total === 1 ? $labels['one'] : $labels['many']), $total);
             },
             // The search field's text (the listing's search)
-            'search' => function () use ($listing): string {
-                return (string) ($listing()['search'] ?? '');
-            },
+            'search' => fn (): string => (string) ($listing()['search'] ?? ''),
             // The results' region, named after its page: what a screen reader says when it gets the focus
             'resultsLabel' => function () use ($listing): string {
                 $current = $listing();
@@ -267,15 +262,9 @@ final class Store
             'noMatch' => fn (): bool => false,
             // A value's link is for search engines and pages without JavaScript; the box is the control
             'linkTabindex' => fn (): ?int => null,
-            'hits' => function () use ($listing): array {
-                return (array) ($listing()['hits'] ?? []);
-            },
-            'hasHits' => function () use ($listing): bool {
-                return ($listing()['hits'] ?? []) !== [];
-            },
-            'pageLinks' => function () use ($listing): array {
-                return (array) ($listing()['pageLinks'] ?? []);
-            },
+            'hits' => fn (): array => (array) ($listing()['hits'] ?? []),
+            'hasHits' => fn (): bool => ($listing()['hits'] ?? []) !== [],
+            'pageLinks' => fn (): array => (array) ($listing()['pageLinks'] ?? []),
             'hasFilters' => function () use ($listing): bool {
                 $current = $listing();
 

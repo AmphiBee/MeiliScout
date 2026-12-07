@@ -35,7 +35,7 @@ class MetaQueryBuilder extends AbstractFilterBuilder
     /**
      * WordPress operators, and whether they compare values as numbers.
      */
-    private const OPERATORS = [
+    private const array OPERATORS = [
         '=' => false, '!=' => false, 'IN' => false, 'NOT IN' => false, 'EXISTS' => false, 'NOT EXISTS' => false,
         'LIKE' => false, 'NOT LIKE' => false, 'REGEXP' => false, 'NOT REGEXP' => false, 'RLIKE' => false,
         '>' => true, '>=' => true, '<' => true, '<=' => true, 'BETWEEN' => true, 'NOT BETWEEN' => true,
@@ -44,7 +44,7 @@ class MetaQueryBuilder extends AbstractFilterBuilder
     /**
      * Casts whose values are numbers.
      */
-    private const NUMERIC_CASTS = ['SIGNED', 'UNSIGNED', 'DECIMAL'];
+    private const array NUMERIC_CASTS = ['SIGNED', 'UNSIGNED', 'DECIMAL'];
 
     /**
      * @param  'post'|'term'  $objectType  Whose metas: the posts' (posts index) or the terms' (taxonomies index)
@@ -61,7 +61,7 @@ class MetaQueryBuilder extends AbstractFilterBuilder
     {
         $setting = $objectType === 'term' ? TaxonomyIndexable::META_KEYS_SETTING : 'indexed_meta_keys';
 
-        return array_values(array_filter((array) Settings::get($setting, []), 'is_string'));
+        return array_values(array_filter((array) Settings::get($setting, []), is_string(...)));
     }
 
     protected function queries(QueryInterface $query): array
@@ -179,7 +179,7 @@ class MetaQueryBuilder extends AbstractFilterBuilder
         }
 
         $values = is_array($value) ? $value : [$value];
-        $others = array_values(array_filter($values, static fn (mixed $v) => $v !== ''));
+        $others = array_values(array_filter($values, static fn (mixed $v): bool => $v !== ''));
 
         if (count($others) === count($values)) {
             return null;
@@ -237,7 +237,7 @@ class MetaQueryBuilder extends AbstractFilterBuilder
 
         // MySQL orders text, numbers included, as text; Meilisearch compares a number to numbers only
         $ordering = in_array($compare, ['>', '>=', '<', '<=', 'BETWEEN', 'NOT BETWEEN'], true);
-        $numberGiven = array_filter((array) $value, static fn (mixed $v) => is_bool($v) || is_numeric($v)) !== [];
+        $numberGiven = array_filter((array) $value, static fn (mixed $v): bool => is_bool($v) || is_numeric($v)) !== [];
 
         if ($ordering && ($numberGiven || isset($flags[MetaValueFlags::NUMERIC]))) {
             throw new UnsupportedQuery('meta_not_numeric:'.$key);

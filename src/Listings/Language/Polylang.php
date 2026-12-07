@@ -28,7 +28,7 @@ final class Polylang implements LanguageAdapter
 
     public function languages(): array
     {
-        return array_values(array_map('strval', (array) pll_languages_list(['fields' => 'slug'])));
+        return array_values(array_map(strval(...), (array) pll_languages_list(['fields' => 'slug'])));
     }
 
     public function locale(string $language): string

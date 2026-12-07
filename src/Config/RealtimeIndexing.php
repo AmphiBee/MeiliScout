@@ -15,23 +15,23 @@ final class RealtimeIndexing
     /**
      * Once per item, at the end of the request that changed it.
      */
-    public const SHUTDOWN = 'shutdown';
+    public const string SHUTDOWN = 'shutdown';
 
     /**
      * Queued, and sent by WP-Cron.
      */
-    public const ASYNC = 'async';
+    public const string ASYNC = 'async';
 
     /**
      * Never: only full indexations update the indexes.
      */
-    public const OFF = 'off';
+    public const string OFF = 'off';
 
-    public const MODES = [self::SHUTDOWN, self::ASYNC, self::OFF];
+    public const array MODES = [self::SHUTDOWN, self::ASYNC, self::OFF];
 
-    private const ENV_KEY = 'meiliscout_async_indexing';
+    private const string ENV_KEY = 'meiliscout_async_indexing';
 
-    private const SETTING = 'realtime_indexing';
+    private const string SETTING = 'realtime_indexing';
 
     public static function mode(): string
     {

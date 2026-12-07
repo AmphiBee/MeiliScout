@@ -19,12 +19,12 @@ final class HybridFallback
     /**
      * Meilisearch's errors that come from the embedder, not from the search.
      */
-    private const EMBEDDER_ERRORS = ['vector_embedding_error', 'invalid_search_embedder', 'invalid_search_hybrid_query'];
+    private const array EMBEDDER_ERRORS = ['vector_embedding_error', 'invalid_search_embedder', 'invalid_search_hybrid_query'];
 
     /**
      * The reason given when Meilisearch did not answer in time, or at all: there is no error code.
      */
-    private const UNANSWERED = 'timeout';
+    private const string UNANSWERED = 'timeout';
 
     /**
      * Embedders that failed during this request.

@@ -26,7 +26,7 @@ final class Hits
     {
         return [
             'ID', 'url', 'post_title', 'post_excerpt', 'post_date', 'post_type', 'taxonomies',
-            ...array_map(fn (string $key) => "metas.{$key}", $definition->publicMetas),
+            ...array_map(fn (string $key): string => "metas.{$key}", $definition->publicMetas),
         ];
     }
 
@@ -92,11 +92,11 @@ final class Hits
 
         return [
             'format' => (string) get_option('date_format'),
-            'months' => array_values(array_map('strval', (array) $wp_locale->month)),
-            'monthsShort' => array_values(array_map('strval', (array) $wp_locale->month_abbrev)),
-            'weekdays' => array_values(array_map('strval', (array) $wp_locale->weekday)),
-            'weekdaysShort' => array_values(array_map('strval', (array) $wp_locale->weekday_abbrev)),
-            'meridiem' => array_map('strval', (array) $wp_locale->meridiem),
+            'months' => array_values(array_map(strval(...), (array) $wp_locale->month)),
+            'monthsShort' => array_values(array_map(strval(...), (array) $wp_locale->month_abbrev)),
+            'weekdays' => array_values(array_map(strval(...), (array) $wp_locale->weekday)),
+            'weekdaysShort' => array_values(array_map(strval(...), (array) $wp_locale->weekday_abbrev)),
+            'meridiem' => array_map(strval(...), (array) $wp_locale->meridiem),
         ];
     }
 

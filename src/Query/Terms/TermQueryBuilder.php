@@ -31,7 +31,7 @@ final class TermQueryBuilder
     /**
      * orderby values and the attributes they sort on (WP_Term_Query::parse_orderby()).
      */
-    private const ORDERS = [
+    private const array ORDERS = [
         'term_id' => 'term_id', 'name' => 'name_sort', 'slug' => 'slug', 'term_group' => 'term_group',
         'count' => 'count', 'parent' => 'parent', 'taxonomy' => 'taxonomy',
         'term_taxonomy_id' => 'term_taxonomy_id', 'description' => 'description_sort',
@@ -46,7 +46,7 @@ final class TermQueryBuilder
     {
         $args = $query->query_vars;
         $plan = new TermQueryPlan;
-        $plan->taxonomies = array_values(array_map('strval', (array) ($args['taxonomy'] ?? [])));
+        $plan->taxonomies = array_values(array_map(strval(...), (array) ($args['taxonomy'] ?? [])));
         $plan->fields = is_string($args['fields'] ?? null) ? $args['fields'] : 'all';
         $plan->childOf = (int) ($args['child_of'] ?? 0);
         $plan->hierarchical = ! empty($args['hierarchical']) && $plan->fields !== 'count';
@@ -55,6 +55,7 @@ final class TermQueryBuilder
         $plan->number = (int) ($args['number'] ?? 0);
         $plan->offset = (int) ($args['offset'] ?? 0);
         $plan->updateMetaCache = ! empty($args['update_term_meta_cache']);
+
         $parent = $args['parent'] ?? '';
 
         // Don't limit the query results when we have to descend the family tree: as WordPress
@@ -162,7 +163,7 @@ final class TermQueryBuilder
             throw new UnsupportedQuery('unsupported_exclusions');
         }
 
-        return array_values(array_unique(array_map('intval', array_filter(array_map('trim', explode(',', $matches[1])), static fn (string $id) => $id !== ''))));
+        return array_values(array_unique(array_map(intval(...), array_filter(array_map(trim(...), explode(',', $matches[1])), static fn (string $id): bool => $id !== ''))));
     }
 
     /**
@@ -181,11 +182,11 @@ final class TermQueryBuilder
 
         $taxonomy = $taxonomies[0] ?? false;
         $folded = array_map(
-            static fn ($name) => PostIndexable::titleSortKey(stripslashes((string) sanitize_term_field('name', $name, 0, $taxonomy, 'db'))),
+            static fn ($name): string => PostIndexable::titleSortKey(stripslashes((string) sanitize_term_field('name', $name, 0, $taxonomy, 'db'))),
             $names
         );
 
-        return 'name_sort IN ['.implode(', ', array_map(fn (string $name) => $this->quote($name), $folded)).']';
+        return 'name_sort IN ['.implode(', ', array_map($this->quote(...), $folded)).']';
     }
 
     /**
@@ -193,9 +194,9 @@ final class TermQueryBuilder
      */
     private function slugs(array $args): ?string
     {
-        $slugs = ($args['slug'] ?? '') === '' ? [] : array_map('sanitize_title', (array) $args['slug']);
+        $slugs = ($args['slug'] ?? '') === '' ? [] : array_map(sanitize_title(...), (array) $args['slug']);
 
-        return $slugs === [] ? null : 'slug IN ['.implode(', ', array_map(fn ($slug) => $this->quote((string) $slug), $slugs)).']';
+        return $slugs === [] ? null : 'slug IN ['.implode(', ', array_map(fn ($slug): string => $this->quote((string) $slug), $slugs)).']';
     }
 
     /**
@@ -203,7 +204,7 @@ final class TermQueryBuilder
      */
     private function termTaxonomyIds(array $args): ?string
     {
-        $ids = ($args['term_taxonomy_id'] ?? '') === '' ? [] : array_map('intval', (array) $args['term_taxonomy_id']);
+        $ids = ($args['term_taxonomy_id'] ?? '') === '' ? [] : array_map(intval(...), (array) $args['term_taxonomy_id']);
 
         return $ids === [] ? null : 'term_taxonomy_id IN ['.implode(', ', $ids).']';
     }
@@ -286,7 +287,7 @@ final class TermQueryBuilder
         }
 
         if ($orderby === 'slug__in' && ! empty($args['slug']) && is_array($args['slug'])) {
-            $plan->listOrder = ['field' => 'slug', 'values' => array_map('sanitize_title_for_query', $args['slug']), 'desc' => $direction === 'desc'];
+            $plan->listOrder = ['field' => 'slug', 'values' => array_map(sanitize_title_for_query(...), $args['slug']), 'desc' => $direction === 'desc'];
 
             return;
         }
@@ -322,7 +323,7 @@ final class TermQueryBuilder
 
         $primary = reset($clauses);
         $primaryKey = ! empty($primary['key']) && is_string($primary['key']) ? $primary['key'] : null;
-        $allowed = [...($primaryKey !== null ? [$primaryKey] : []), 'meta_value', 'meta_value_num', ...array_map('strval', array_keys($clauses))];
+        $allowed = [...($primaryKey !== null ? [$primaryKey] : []), 'meta_value', 'meta_value_num', ...array_map(strval(...), array_keys($clauses))];
 
         if (! in_array($orderby, $allowed, true)) {
             return null;
@@ -337,7 +338,7 @@ final class TermQueryBuilder
             throw new UnsupportedQuery('unsupported_orderby:'.$orderby);
         }
 
-        $flags = MetaValueFlags::of($key, 'term');
+        MetaValueFlags::of($key, 'term');
 
         if (! MetaValueFlags::sortable($key, 'term')) {
             throw new UnsupportedQuery('unsupported_orderby:'.$orderby);

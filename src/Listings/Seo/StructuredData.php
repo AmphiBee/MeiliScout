@@ -46,7 +46,7 @@ final class StructuredData
         /** @var mixed $graph */
         $graph = apply_filters('meiliscout/listings/structured_data', $graph, $view, $result);
 
-        return is_array($graph) ? array_values(array_filter($graph, 'is_array')) : [];
+        return is_array($graph) ? array_values(array_filter($graph, is_array(...))) : [];
     }
 
     /**
@@ -80,7 +80,7 @@ final class StructuredData
         return [
             '@type' => 'FAQPage',
             '@id' => $view->canonical.'#faq',
-            'mainEntity' => array_map(fn (array $pair) => [
+            'mainEntity' => array_map(fn (array $pair): array => [
                 '@type' => 'Question',
                 'name' => $pair['question'],
                 'acceptedAnswer' => ['@type' => 'Answer', 'text' => wp_strip_all_tags($pair['answer'])],
@@ -123,7 +123,7 @@ final class StructuredData
     private static function urls(ListingResult $result): array
     {
         if ($result->hits !== null) {
-            return array_values(array_filter(array_map(fn (array $hit) => (string) ($hit['url'] ?? ''), $result->hits)));
+            return array_values(array_filter(array_map(fn (array $hit): string => (string) ($hit['url'] ?? ''), $result->hits)));
         }
 
         $urls = [];

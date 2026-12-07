@@ -150,7 +150,7 @@ final class FacetPlan
         return [
             'indexUid' => IndexNames::active('posts'),
             'filter' => $base,
-            'facets' => array_map(fn (FacetDefinition $facet) => $facet->countField(), $definition->facets),
+            'facets' => array_map(fn (FacetDefinition $facet): string => $facet->countField(), $definition->facets),
             'limit' => 0,
         ];
     }

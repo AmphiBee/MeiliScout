@@ -30,22 +30,22 @@ final class Listings
     /**
      * The client's script module (build/listings/view.js).
      */
-    public const MODULE = '@meiliscout/listing';
+    public const string MODULE = '@meiliscout/listing';
 
     /**
      * The default look's stylesheet (build/listings/style.css).
      */
-    public const STYLE = 'meiliscout-listings';
+    public const string STYLE = 'meiliscout-listings';
 
     /**
      * The elements the UI kit declares its tokens on (resources/listings/ui/tokens.css).
      */
-    public const KIT_SCOPE = '.meiliscout-listing,.meiliscout-part,.meiliscout-listing__filters,.meiliscout-panel,.meiliscout-kit,.meiliscout-suggest';
+    public const string KIT_SCOPE = '.meiliscout-listing,.meiliscout-part,.meiliscout-listing__filters,.meiliscout-panel,.meiliscout-kit,.meiliscout-suggest';
 
     /**
      * The tokens a palette slug sets, when the theme's palette has it, by order of preference.
      */
-    private const PALETTE = [
+    private const array PALETTE = [
         'accent' => ['primary', 'accent', 'brand'],
         'accent-contrast' => ['base', 'background', 'white'],
         'text' => ['contrast', 'foreground', 'dark', 'black'],
@@ -113,7 +113,7 @@ final class Listings
      */
     public static function render(string $id, array $args = []): string
     {
-        return self::withResult($id, fn (ListingResult $result, string $base) => Renderer::listing($result, $base, $args));
+        return self::withResult($id, fn (ListingResult $result, string $base): string => Renderer::listing($result, $base, $args));
     }
 
     /**
@@ -126,8 +126,8 @@ final class Listings
         return self::withResult($id, function (ListingResult $result, string $base) use ($part, $args): string {
             try {
                 return Renderer::part($result, $base, $part, $args);
-            } catch (\InvalidArgumentException $e) {
-                return self::error($e->getMessage());
+            } catch (\InvalidArgumentException $invalidArgumentException) {
+                return self::error($invalidArgumentException->getMessage());
             }
         });
     }
@@ -337,7 +337,7 @@ final class Listings
         if ($definition->pathFacets() !== []) {
             $path = (string) strtok((string) ($_SERVER['REQUEST_URI'] ?? '/'), '?');
             $state = UrlCodec::fromRequest($definition, $path, $query, self::baseUrl($definition));
-            if ($state !== null) {
+            if ($state instanceof ListingState) {
                 return $state->page > 1 || $page < 2 ? $state : $state->onPage($page);
             }
         }
@@ -417,7 +417,7 @@ final class Listings
                 self::baseUrl($definition)
             );
 
-            if ($state === null) {
+            if (! $state instanceof ListingState) {
                 return;
             }
 
@@ -431,7 +431,7 @@ final class Listings
             // Decision D: the terms of another language, under this one's URL: that language's view
             if ($language !== '' && $language !== Languages::current()) {
                 $adapter = Languages::adapter();
-                $url = $adapter->in($language, fn () => self::baseUrl($definition) === '' ? '' : UrlCodec::url($definition, $state, self::baseUrl($definition)));
+                $url = $adapter->in($language, fn (): string => self::baseUrl($definition) === '' ? '' : UrlCodec::url($definition, $state, self::baseUrl($definition)));
 
                 if ($url === '') {
                     self::notFound();
@@ -555,7 +555,7 @@ final class Listings
         foreach ($definition->pathFacets() as $facet) {
             foreach ($state->valuesOf($facet->key) as $slug) {
                 $term = $adapter->findTerm($slug, $facet->name);
-                if ($term === null) {
+                if (! $term instanceof \WP_Term) {
                     return null;
                 }
                 $languages[$adapter->termLanguage($term)] = true;

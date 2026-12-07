@@ -14,9 +14,8 @@ class Settings
      *
      * @param  string  $key  The configuration key to save
      * @param  mixed  $value  The value to save
-     * @return void
      */
-    public static function save(string $key, $value)
+    public static function save(string $key, $value): void
     {
         update_option(self::formatKey($key), $value);
     }

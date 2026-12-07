@@ -23,7 +23,7 @@ final class CountParity
     /**
      * Values compared per facet, the first ones in display order.
      */
-    public const VALUES = 30;
+    public const int VALUES = 30;
 
     /**
      * @return array{language: string, served: bool, reason: string|null, error: string|null, total: array{shown: int, mysql: int}, rows: list<array{facet: string, value: string, label: string, shown: string, mysql: string, ok: bool}>, diffs: int}
@@ -41,7 +41,7 @@ final class CountParity
     private static function compareIn(ListingDefinition $definition, ListingState $state, string $language): array
     {
         $result = ListingQuery::run($definition, $state);
-        $mysql = fn (array $values) => self::mysqlTotal($definition, new ListingState($values, $state->ranges, $state->sort, 1, $state->search));
+        $mysql = fn (array $values): int => self::mysqlTotal($definition, new ListingState($values, $state->ranges, $state->sort, 1, $state->search));
         $rows = [];
 
         foreach ($definition->facets as $facet) {
@@ -82,17 +82,17 @@ final class CountParity
         }
 
         $total = ['shown' => $result->total(), 'mysql' => $mysql($state->values)];
-        $info = $result->query !== null ? ($result->query->meiliscout ?? null) : null;
+        $info = $result->query instanceof \WP_Query ? ($result->query->meiliscout ?? null) : null;
 
         return [
             'language' => $language,
             // The posts' query: a fallback compares MySQL with itself
-            'served' => $result->query === null || (bool) ($info['served'] ?? false),
+            'served' => ! $result->query instanceof \WP_Query || (bool) ($info['served'] ?? false),
             'reason' => is_array($info) ? ($info['reason'] ?? null) : null,
             'error' => $result->countsError,
             'total' => $total,
             'rows' => $rows,
-            'diffs' => count(array_filter($rows, fn (array $row) => ! $row['ok'])) + ($total['shown'] !== $total['mysql'] ? 1 : 0),
+            'diffs' => count(array_filter($rows, fn (array $row): bool => ! $row['ok'])) + ($total['shown'] !== $total['mysql'] ? 1 : 0),
         ];
     }
 

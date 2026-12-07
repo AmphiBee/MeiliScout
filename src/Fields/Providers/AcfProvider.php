@@ -19,17 +19,17 @@ use Pollora\MeiliScout\Services\MetaKeyCatalog;
  */
 final class AcfProvider implements FieldProvider
 {
-    public const SOURCE = 'acf';
+    public const string SOURCE = 'acf';
 
     /**
      * Field types that store no value of their own, or one a flat key cannot name.
      */
-    private const SKIPPED = ['tab', 'accordion', 'message', 'clone', 'repeater', 'flexible_content', 'link'];
+    private const array SKIPPED = ['tab', 'accordion', 'message', 'clone', 'repeater', 'flexible_content', 'link'];
 
     /**
      * Location parameters that put a group somewhere other than on a post.
      */
-    private const NOT_POSTS = ['options_page', 'taxonomy', 'user_form', 'user_role', 'current_user', 'current_user_role', 'nav_menu', 'nav_menu_item', 'widget', 'comment', 'attachment', 'block'];
+    private const array NOT_POSTS = ['options_page', 'taxonomy', 'user_form', 'user_role', 'current_user', 'current_user_role', 'nav_menu', 'nav_menu_item', 'widget', 'comment', 'attachment', 'block'];
 
     public function available(): bool
     {

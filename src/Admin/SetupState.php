@@ -14,17 +14,17 @@ use Pollora\MeiliScout\Config\Settings;
  */
 final class SetupState
 {
-    public const SETTING = 'setup_state';
+    public const string SETTING = 'setup_state';
 
-    public const COMPLETED = 'completed';
+    public const string COMPLETED = 'completed';
 
-    public const DISMISSED = 'dismissed';
+    public const string DISMISSED = 'dismissed';
 
-    public const MIN_PHP = '8.2';
+    public const string MIN_PHP = '8.2';
 
-    public const MIN_WORDPRESS = '6.6';
+    public const string MIN_WORDPRESS = '6.6';
 
-    public const LISTINGS_WORDPRESS = '6.9';
+    public const string LISTINGS_WORDPRESS = '6.9';
 
     /**
      * @return 'completed'|'dismissed'|null

@@ -21,9 +21,9 @@ use function wp_remote_retrieve_response_code;
  */
 final class ContainsFilter
 {
-    public const SETTING = 'contains_filter';
+    public const string SETTING = 'contains_filter';
 
-    private const FEATURE = 'containsFilter';
+    private const string FEATURE = 'containsFilter';
 
     /**
      * Whether LIKE is translated to CONTAINS: the admin turned the feature on.

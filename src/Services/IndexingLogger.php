@@ -22,27 +22,27 @@ class IndexingLogger
     /**
      * Transient key for storing the current session token.
      */
-    private const TOKEN_TRANSIENT_KEY = 'meiliscout_indexing_token';
+    private const string TOKEN_TRANSIENT_KEY = 'meiliscout_indexing_token';
 
     /**
      * Transient key for storing the current log file path.
      */
-    private const LOG_PATH_TRANSIENT_KEY = 'meiliscout_indexing_log_path';
+    private const string LOG_PATH_TRANSIENT_KEY = 'meiliscout_indexing_log_path';
 
     /**
      * Token expiration time in seconds (1 hour).
      */
-    private const TOKEN_EXPIRATION = 3600;
+    private const int TOKEN_EXPIRATION = 3600;
 
     /**
      * Number of log entries to buffer before writing to file.
      */
-    private const BUFFER_SIZE = 5;
+    private const int BUFFER_SIZE = 5;
 
     /**
      * Time interval in seconds between forced flushes.
      */
-    private const FLUSH_INTERVAL = 2;
+    private const int FLUSH_INTERVAL = 2;
 
     /**
      * Current session token.
@@ -71,7 +71,7 @@ class IndexingLogger
     /**
      * Timestamp of last flush.
      */
-    private int $lastFlushTime = 0;
+    private int $lastFlushTime;
 
     /**
      * Singleton instance.
@@ -91,9 +91,7 @@ class IndexingLogger
      */
     public static function getInstance(): self
     {
-        if (self::$instance === null) {
-            self::$instance = new self;
-        }
+        self::$instance ??= new self;
 
         return self::$instance;
     }

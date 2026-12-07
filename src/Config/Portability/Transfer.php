@@ -32,12 +32,12 @@ final class Transfer
     /**
      * The file's format, bumped when its shape changes.
      */
-    public const FORMAT = 1;
+    public const int FORMAT = 1;
 
     /**
      * The largest file an import reads.
      */
-    public const MAX_BYTES = 1048576;
+    public const int MAX_BYTES = 1048576;
 
     /**
      * @return array<string, Section> By key, in the order a file lists them
@@ -171,7 +171,7 @@ final class Transfer
         $source = (array) ($document['source'] ?? []);
         $source['plugin_version'] = $document['plugin_version'] ?? null;
         // Whether it holds values of the server it came from, which an import may leave out
-        $source['has_environment'] = array_filter($document['sections'], static fn ($data) => is_array($data) && isset($data['environment'])) !== [];
+        $source['has_environment'] = array_filter($document['sections'], static fn ($data): bool => is_array($data) && isset($data['environment'])) !== [];
         $source['exported_at'] = $document['exported_at'] ?? null;
 
         return new ImportPlan($plans, $labels, $warnings, $source, (bool) ($options['strict'] ?? false));

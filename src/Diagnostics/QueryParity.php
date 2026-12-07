@@ -29,57 +29,57 @@ use WP_Query;
  */
 final class QueryParity
 {
-    public const OK = 'OK';
+    public const string OK = 'OK';
 
-    public const DIFF = 'DIFF';
+    public const string DIFF = 'DIFF';
 
-    public const FALLBACK = 'FALLBACK';
+    public const string FALLBACK = 'FALLBACK';
 
-    public const INFO = 'INFO';
+    public const string INFO = 'INFO';
 
-    public const SKIP = 'SKIP';
+    public const string SKIP = 'SKIP';
 
-    public const ERROR = 'ERROR';
+    public const string ERROR = 'ERROR';
 
     /**
      * Same posts in the same order.
      */
-    public const MODE_ORDER = 'order';
+    public const string MODE_ORDER = 'order';
 
     /**
      * Same posts, in any order.
      */
-    public const MODE_SET = 'set';
+    public const string MODE_SET = 'set';
 
     /**
      * Same number of posts and the same total.
      */
-    public const MODE_COUNT = 'count';
+    public const string MODE_COUNT = 'count';
 
     /**
      * A search: the overlap is reported, nothing is compared strictly.
      */
-    public const MODE_SEARCH = 'search';
+    public const string MODE_SEARCH = 'search';
 
     /**
      * Same sort keys in the same order: posts that tie may come in any order, on MySQL too.
      */
-    public const MODE_SORTED = 'sorted';
+    public const string MODE_SORTED = 'sorted';
 
     /**
      * A query Meilisearch cannot answer as MySQL would: it must fall back, with a reason.
      */
-    public const MODE_FALLBACK = 'fallback';
+    public const string MODE_FALLBACK = 'fallback';
 
     /**
      * Ids of each engine's posts given back, at most.
      */
-    private const IDS_KEPT = 50;
+    private const int IDS_KEPT = 50;
 
     /**
      * Fields of the first WP_Post compared between the two engines.
      */
-    private const POST_FIELDS = [
+    private const array POST_FIELDS = [
         'ID', 'post_author', 'post_date', 'post_date_gmt', 'post_title', 'post_status', 'post_name',
         'post_modified', 'post_parent', 'menu_order', 'post_type', 'comment_count', 'filter', 'post_content',
     ];
@@ -386,9 +386,9 @@ final class QueryParity
 
         try {
             $mysql = self::run($args, false);
-            $meili = SearchFallbacks::withoutRecording(static fn () => self::run($args, true));
-        } catch (\Throwable $e) {
-            return ['outcome' => self::ERROR, 'notes' => [get_class($e).': '.$e->getMessage()]];
+            $meili = SearchFallbacks::withoutRecording(static fn (): array => self::run($args, true));
+        } catch (\Throwable $throwable) {
+            return ['outcome' => self::ERROR, 'notes' => [$throwable::class.': '.$throwable->getMessage()]];
         } finally {
             wp_set_current_user($previousUser);
         }
@@ -530,7 +530,7 @@ final class QueryParity
         $info = $query->meiliscout ?? null;
 
         return [
-            'ids' => array_map(static fn ($post) => is_object($post) ? (int) $post->ID : (int) $post, $posts),
+            'ids' => array_map(static fn ($post): int => is_object($post) ? (int) $post->ID : (int) $post, $posts),
             'found' => (int) $query->found_posts,
             'count' => (int) $query->post_count,
             'pages' => (int) $query->max_num_pages,

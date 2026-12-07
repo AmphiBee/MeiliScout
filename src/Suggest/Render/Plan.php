@@ -17,14 +17,14 @@ use Pollora\MeiliScout\Suggest\Definition\SuggestDefinition;
  */
 final class Plan
 {
-    public const VERSION = 2;
+    public const int VERSION = 2;
 
     /**
      * What Meilisearch wraps a match in: private-use characters, never in a title (client.js MARK_OPEN, MARK_CLOSE).
      */
-    public const MARK_OPEN = "\u{E000}";
+    public const string MARK_OPEN = "\u{E000}";
 
-    public const MARK_CLOSE = "\u{E001}";
+    public const string MARK_CLOSE = "\u{E001}";
 
     /**
      * @param  array<string, array{markup: string, fields: list<string>, js: string|null}>|null  $templates  The sources' templates, compiled (Templates::forDefinition())

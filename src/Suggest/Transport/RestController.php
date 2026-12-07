@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Suggest\Transport;
 
+use Meilisearch\Client;
 use Meilisearch\Contracts\SearchQuery;
 use Pollora\MeiliScout\Listings\Language\Languages;
 use Pollora\MeiliScout\Services\ClientFactory;
@@ -24,12 +25,12 @@ use Pollora\MeiliScout\Suggest\Render\Plan;
  */
 final class RestController
 {
-    private const NAMESPACE = 'meiliscout/v1';
+    private const string NAMESPACE = 'meiliscout/v1';
 
     /**
      * Longest query asked for: a search box, not a document.
      */
-    private const MAX_QUERY = 100;
+    private const int MAX_QUERY = 100;
 
     public static function routes(): void
     {
@@ -49,12 +50,12 @@ final class RestController
 
     public static function search(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
     {
-        return Languages::adapter()->in((string) $request->get_param('lang'), fn () => self::searchIn($request));
+        return Languages::adapter()->in((string) $request->get_param('lang'), fn (): \WP_REST_Response|\WP_Error => self::searchIn($request));
     }
 
     public static function token(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
     {
-        return Languages::adapter()->in((string) $request->get_param('lang'), fn () => self::tokenIn($request));
+        return Languages::adapter()->in((string) $request->get_param('lang'), fn (): \WP_REST_Response|\WP_Error => self::tokenIn($request));
     }
 
     private static function searchIn(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
@@ -72,7 +73,7 @@ final class RestController
         $query = mb_substr(trim((string) preg_replace('/\s+/u', ' ', (string) $request['q'])), 0, self::MAX_QUERY);
         $client = ClientFactory::getClient();
 
-        if ($client === null) {
+        if (! $client instanceof Client) {
             return new \WP_Error('meiliscout_no_engine', 'Meilisearch is not reachable.', ['status' => 503]);
         }
 
@@ -109,8 +110,8 @@ final class RestController
 
         try {
             $results = $client->multiSearch($queries)['results'] ?? [];
-        } catch (\Throwable $e) {
-            error_log('MeiliScout: a suggest search failed: '.$e->getMessage());
+        } catch (\Throwable $throwable) {
+            error_log('MeiliScout: a suggest search failed: '.$throwable->getMessage());
 
             return new \WP_Error('meiliscout_engine_error', 'The search failed.', ['status' => 502]);
         }

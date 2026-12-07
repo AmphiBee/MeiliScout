@@ -37,12 +37,12 @@ use Pollora\MeiliScout\Listings\State\UrlCodec;
  */
 final class BlockListings
 {
-    public const BLOCKS = ['listing', 'facet', 'part'];
+    public const array BLOCKS = ['listing', 'facet', 'part'];
 
     /**
      * Each saved listing block: its id, the post holding it, its definition.
      */
-    private const OPTION = 'meiliscout/block_listings';
+    private const string OPTION = 'meiliscout/block_listings';
 
     /**
      * The listing blocks rendering, innermost last.
@@ -142,7 +142,7 @@ final class BlockListings
             ];
         }
 
-        $metaKeys = array_values(array_map('strval', (array) Settings::get('indexed_meta_keys', [])));
+        $metaKeys = array_values(array_map(strval(...), (array) Settings::get('indexed_meta_keys', [])));
 
         return new \WP_REST_Response([
             'unavailable' => ListingsServiceProvider::unavailable(),
@@ -160,7 +160,7 @@ final class BlockListings
     public static function validate(\WP_REST_Request $request): \WP_REST_Response
     {
         $facets = array_map(
-            fn ($attributes) => ['blockName' => BlockDefinitionReader::FACET, 'attrs' => (array) $attributes, 'innerBlocks' => []],
+            fn ($attributes): array => ['blockName' => BlockDefinitionReader::FACET, 'attrs' => (array) $attributes, 'innerBlocks' => []],
             array_values((array) $request->get_param('facets'))
         );
         $block = ['blockName' => BlockDefinitionReader::LISTING, 'attrs' => (array) $request->get_param('attributes'), 'innerBlocks' => $facets];
@@ -176,8 +176,8 @@ final class BlockListings
         try {
             ListingDefinition::fromArray('editor', $args);
             $errors = [];
-        } catch (InvalidListing $e) {
-            $errors = $e->errors;
+        } catch (InvalidListing $invalidListing) {
+            $errors = $invalidListing->errors;
         }
 
         return new \WP_REST_Response(['errors' => $errors]);
@@ -457,7 +457,7 @@ final class BlockListings
     private static function withoutPost(array $saved, int $postId): array
     {
         foreach ($saved as $id => $entry) {
-            $others = array_filter($entry['posts'] ?? [], fn (int $post) => $post !== $postId);
+            $others = array_filter($entry['posts'] ?? [], fn (int $post): bool => $post !== $postId);
 
             if ($entry['post'] !== $postId) {
                 $saved[$id]['posts'] = $others;
@@ -490,7 +490,7 @@ final class BlockListings
     {
         $args = BlockDefinitionReader::read($block);
 
-        if ($post !== null && ! in_array($post->post_type, ['wp_template', 'wp_template_part', 'wp_block'], true)) {
+        if ($post instanceof \WP_Post && ! in_array($post->post_type, ['wp_template', 'wp_template_part', 'wp_block'], true)) {
             $args['route'] = $post->post_type === 'page' ? ['page' => $post->ID] : ['post' => $post->ID];
         }
 

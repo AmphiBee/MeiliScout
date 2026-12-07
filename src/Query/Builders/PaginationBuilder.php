@@ -28,7 +28,7 @@ class PaginationBuilder implements QueryBuilderInterface
     public function build(QueryInterface $query, array &$searchParams): void
     {
         // Every result, for the page to be cut out once in order
-        if (PhpOrder::of($query) !== null) {
+        if (PhpOrder::of($query) instanceof PhpOrder) {
             $searchParams['hitsPerPage'] = min(PhpOrder::limit(), IndexSettings::reachable(IndexNames::active('posts')));
             $searchParams['page'] = 1;
 

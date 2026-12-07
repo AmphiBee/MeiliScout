@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Listings;
 
+use Meilisearch\Client;
 use Pollora\MeiliScout\Indexables\PostIndexable;
 use Pollora\MeiliScout\Indexables\TaxonomyIndexable;
 use Pollora\MeiliScout\Listings\Definition\DefinitionRegistry;
@@ -36,7 +37,7 @@ use Pollora\MeiliScout\Suggest\Definition\SuggestRegistry;
  */
 final class PublicFields
 {
-    public const FIELDS = [
+    public const array FIELDS = [
         'ID',
         'post_type',
         'post_title',
@@ -58,7 +59,7 @@ final class PublicFields
      * counts and its address. MeiliScout's own term queries read the ids and
      * counts back, and load the terms from the database.
      */
-    public const TERM_FIELDS = [
+    public const array TERM_FIELDS = [
         'term_id',
         'term_taxonomy_id',
         'taxonomy',
@@ -74,18 +75,18 @@ final class PublicFields
     /**
      * Pushes the indexes' settings once their lists changed.
      */
-    public const SYNC_HOOK = 'meiliscout/listings/sync_fields';
+    public const string SYNC_HOOK = 'meiliscout/listings/sync_fields';
 
     /**
      * The values of a field the index counts while the module runs: every
      * value a facet offers comes from a facet distribution.
      */
-    public const MAX_VALUES_PER_FACET = 1000;
+    public const int MAX_VALUES_PER_FACET = 1000;
 
     /**
      * The list last seen, to notice a change without asking Meilisearch.
      */
-    private const SIGNATURE = 'meiliscout/listings_fields_signature';
+    private const string SIGNATURE = 'meiliscout/listings_fields_signature';
 
     /**
      * Whether the front listings module runs.
@@ -104,7 +105,7 @@ final class PublicFields
         add_filter('meiliscout/term/displayed_attributes', static fn (array $attributes): array => self::active() ? self::restrictTerms($attributes) : $attributes, 0);
 
         if ($module) {
-            add_filter('meiliscout/post/max_values_per_facet', static fn (int $max) => max($max, self::MAX_VALUES_PER_FACET), 0);
+            add_filter('meiliscout/post/max_values_per_facet', static fn (int $max): int => max($max, self::MAX_VALUES_PER_FACET), 0);
         }
 
         add_action(self::SYNC_HOOK, [self::class, 'sync']);
@@ -199,7 +200,7 @@ final class PublicFields
     {
         $client = ClientFactory::getClient();
 
-        if ($client === null) {
+        if (! $client instanceof Client) {
             return;
         }
 

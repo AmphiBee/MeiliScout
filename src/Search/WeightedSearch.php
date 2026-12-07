@@ -78,7 +78,7 @@ final class WeightedSearch
             if (isset($params['filter']) && is_string($params['filter'])) {
                 $filter = [$params['filter']];
             }
-            $filter[] = 'post_type IN ['.implode(', ', array_map(static fn (string $type) => '"'.addslashes($type).'"', $tier['types'])).']';
+            $filter[] = 'post_type IN ['.implode(', ', array_map(static fn (string $type): string => '"'.addslashes($type).'"', $tier['types'])).']';
 
             $queries[] = [...$base, 'indexUid' => $index, 'q' => (string) $params['q'], 'filter' => $filter, 'attributesToSearchOn' => $fields, 'federationOptions' => ['weight' => $tier['weight']]];
         }
@@ -102,10 +102,18 @@ final class WeightedSearch
             $search = (new SearchQuery)->setIndexUid($query['indexUid'])->setQuery($query['q'])->setFilter($query['filter'])
                 ->setAttributesToSearchOn($query['attributesToSearchOn'])
                 ->setFederationOptions((new FederationOptions)->setWeight((float) $query['federationOptions']['weight']));
-            isset($query['attributesToRetrieve']) && $search->setAttributesToRetrieve((array) $query['attributesToRetrieve']);
-            isset($query['attributesToHighlight']) && $search->setAttributesToHighlight((array) $query['attributesToHighlight']);
-            isset($query['matchingStrategy']) && $search->setMatchingStrategy((string) $query['matchingStrategy']);
-            isset($query['showRankingScore']) && $search->setShowRankingScore((bool) $query['showRankingScore']);
+            if (isset($query['attributesToRetrieve'])) {
+                $search->setAttributesToRetrieve((array) $query['attributesToRetrieve']);
+            }
+            if (isset($query['attributesToHighlight'])) {
+                $search->setAttributesToHighlight((array) $query['attributesToHighlight']);
+            }
+            if (isset($query['matchingStrategy'])) {
+                $search->setMatchingStrategy((string) $query['matchingStrategy']);
+            }
+            if (isset($query['showRankingScore'])) {
+                $search->setShowRankingScore((bool) $query['showRankingScore']);
+            }
 
             return $search;
         }, self::queries($index, $params, $types));
@@ -113,7 +121,7 @@ final class WeightedSearch
         $response = (array) $client->multiSearch($queries, (new MultiSearchFederation)->setLimit($perPage)->setOffset($offset));
 
         // Hits as an ordinary search gives them: without what federation adds
-        $response['hits'] = array_map(static function (array $hit) {
+        $response['hits'] = array_map(static function (array $hit): array {
             unset($hit['_federation']);
 
             return $hit;
@@ -145,12 +153,10 @@ final class WeightedSearch
         }
 
         $params = ['q' => $q, 'filter' => 'post_status = "publish"', 'attributesToRetrieve' => ['ID', 'post_title', 'url'], 'showRankingScore' => true];
-        $queries = array_map(static function (array $query): SearchQuery {
-            return (new SearchQuery)->setIndexUid($query['indexUid'])->setQuery($query['q'])->setFilter($query['filter'])
-                ->setAttributesToSearchOn($query['attributesToSearchOn'])->setAttributesToRetrieve($query['attributesToRetrieve'])
-                ->setShowRankingScore(true)
-                ->setFederationOptions((new FederationOptions)->setWeight((float) $query['federationOptions']['weight']));
-        }, self::queries($index, $params, [$type], $profiles));
+        $queries = array_map(static fn (array $query): SearchQuery => (new SearchQuery)->setIndexUid($query['indexUid'])->setQuery($query['q'])->setFilter($query['filter'])
+            ->setAttributesToSearchOn($query['attributesToSearchOn'])->setAttributesToRetrieve($query['attributesToRetrieve'])
+            ->setShowRankingScore(true)
+            ->setFederationOptions((new FederationOptions)->setWeight((float) $query['federationOptions']['weight'])), self::queries($index, $params, [$type], $profiles));
 
         $response = (array) $client->multiSearch($queries, (new MultiSearchFederation)->setLimit($limit));
 
@@ -196,6 +202,6 @@ final class WeightedSearch
     {
         $recorded = $index === '' ? null : IndexSettings::searchable($index);
 
-        return $recorded === null ? $fields : array_values(array_filter($fields, static fn (string $field) => IndexSettings::firstUncovered($recorded, [$field]) === null));
+        return $recorded === null ? $fields : array_values(array_filter($fields, static fn (string $field): bool => IndexSettings::firstUncovered($recorded, [$field]) === null));
     }
 }

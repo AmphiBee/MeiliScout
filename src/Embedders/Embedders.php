@@ -21,17 +21,17 @@ final class Embedders
     /**
      * The setting of an embedder holding its API key.
      */
-    public const API_KEY = 'apiKey';
+    public const string API_KEY = 'apiKey';
 
     /**
      * Settings of an embedder that may carry a secret, left out of the configuration export.
      */
-    private const SECRET_SETTINGS = [self::API_KEY, 'headers'];
+    private const array SECRET_SETTINGS = [self::API_KEY, 'headers'];
 
     /**
      * Meilisearch's rule for an embedder's name.
      */
-    private const NAME_PATTERN = '/^[A-Za-z0-9_-]+$/';
+    private const string NAME_PATTERN = '/^[A-Za-z0-9_-]+$/';
 
     /**
      * Embedders declared in code, by base index name, then by name.
@@ -78,7 +78,7 @@ final class Embedders
         /** @var mixed $embedders A filter's answer is whatever a plugin returned */
         $embedders = apply_filters('meiliscout/embedders', self::$declared);
 
-        return is_array($embedders) ? array_filter($embedders, 'is_array') : [];
+        return is_array($embedders) ? array_filter($embedders, is_array(...)) : [];
     }
 
     /**
@@ -213,8 +213,8 @@ final class Embedders
                 is_string($source) => self::environment($source),
                 default => null,
             };
-        } catch (\Throwable $e) {
-            error_log("MeiliScout: reading the API key of the embedder \"{$name}\" failed: ".$e->getMessage());
+        } catch (\Throwable $throwable) {
+            error_log("MeiliScout: reading the API key of the embedder \"{$name}\" failed: ".$throwable->getMessage());
 
             return null;
         }

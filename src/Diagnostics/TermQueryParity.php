@@ -29,12 +29,12 @@ final class TermQueryParity
     /**
      * Fields of the first WP_Term compared between the two engines.
      */
-    private const TERM_FIELDS = ['term_id', 'name', 'slug', 'term_group', 'term_taxonomy_id', 'taxonomy', 'description', 'parent', 'count', 'filter'];
+    private const array TERM_FIELDS = ['term_id', 'name', 'slug', 'term_group', 'term_taxonomy_id', 'taxonomy', 'description', 'parent', 'count', 'filter'];
 
     /**
      * Values of each engine's result given back, at most.
      */
-    private const KEPT = 50;
+    private const int KEPT = 50;
 
     /**
      * The built-in cases, with the site's data filled in; a case whose data is missing has null args.
@@ -53,7 +53,6 @@ final class TermQueryParity
         $tag = ['taxonomy' => 'post_tag'];
         $branch = $d['branch'];
         $tags = $d['tags'];
-        $cats = $d['categories'];
         $hasTags = count($tags) >= 6;
         $hasBranch = $branch !== null;
 
@@ -206,11 +205,11 @@ final class TermQueryParity
             }
 
             $mysql = self::run($args, false);
-            $meili = SearchFallbacks::withoutRecording(static fn () => self::run($args, true));
+            $meili = SearchFallbacks::withoutRecording(static fn (): array => self::run($args, true));
             // The harness's own keys are not the site's queries
             MissedMetaKeys::reset();
-        } catch (\Throwable $e) {
-            return ['outcome' => QueryParity::ERROR, 'notes' => [get_class($e).': '.$e->getMessage()]];
+        } catch (\Throwable $throwable) {
+            return ['outcome' => QueryParity::ERROR, 'notes' => [$throwable::class.': '.$throwable->getMessage()]];
         } finally {
             wp_set_current_user($previousUser);
 
@@ -384,7 +383,7 @@ final class TermQueryParity
         global $wpdb;
 
         // nosemgrep: pollora.sec-03.wpdb-unprepared-query -- constant SQL, only $wpdb table names are interpolated
-        $tags = array_map('intval', $wpdb->get_col("SELECT term_id FROM {$wpdb->term_taxonomy} WHERE taxonomy = 'post_tag' AND count > 0 ORDER BY term_id"));
+        $tags = array_map(intval(...), $wpdb->get_col("SELECT term_id FROM {$wpdb->term_taxonomy} WHERE taxonomy = 'post_tag' AND count > 0 ORDER BY term_id"));
         // nosemgrep: pollora.sec-03.wpdb-unprepared-query -- constant SQL, only $wpdb table names are interpolated
         $tagRows = $wpdb->get_results("SELECT t.slug, t.name, tt.term_taxonomy_id FROM {$wpdb->terms} t JOIN {$wpdb->term_taxonomy} tt USING (term_id) WHERE tt.taxonomy = 'post_tag' AND tt.count > 0 ORDER BY t.term_id LIMIT 4");
 
@@ -405,12 +404,12 @@ final class TermQueryParity
         return [
             'tags' => $tags,
             // nosemgrep: pollora.sec-03.wpdb-unprepared-query -- constant SQL, only $wpdb table names are interpolated
-            'categories' => array_map('intval', $wpdb->get_col("SELECT term_id FROM {$wpdb->term_taxonomy} WHERE taxonomy = 'category' ORDER BY term_id")),
+            'categories' => array_map(intval(...), $wpdb->get_col("SELECT term_id FROM {$wpdb->term_taxonomy} WHERE taxonomy = 'category' ORDER BY term_id")),
             'tag_slug' => isset($tagRows[0]) ? (string) $tagRows[0]->slug : null,
-            'tag_slugs' => array_map(static fn ($row) => (string) $row->slug, array_reverse($tagRows)),
-            'tag_names' => array_map(static fn ($row) => (string) $row->name, array_slice($tagRows, 0, 2)),
-            'tt_ids' => array_map(static fn ($row) => (int) $row->term_taxonomy_id, array_slice($tagRows, 1, 2)),
-            'branch' => is_array($branch) ? array_map('intval', $branch) : null,
+            'tag_slugs' => array_map(static fn ($row): string => (string) $row->slug, array_reverse($tagRows)),
+            'tag_names' => array_map(static fn ($row): string => (string) $row->name, array_slice($tagRows, 0, 2)),
+            'tt_ids' => array_map(static fn ($row): int => (int) $row->term_taxonomy_id, array_slice($tagRows, 1, 2)),
+            'branch' => is_array($branch) ? array_map(intval(...), $branch) : null,
             // nosemgrep: pollora.sec-03.wpdb-unprepared-query -- constant SQL, only $wpdb table names are interpolated
             'empty_leaf' => (int) $wpdb->get_var("SELECT tt.term_id FROM {$wpdb->term_taxonomy} tt WHERE tt.taxonomy = 'category' AND tt.count = 0 AND NOT EXISTS (SELECT 1 FROM {$wpdb->term_taxonomy} c WHERE c.parent = tt.term_id) LIMIT 1"),
             'accented_name' => is_string($accented) ? $accented : null,
@@ -423,7 +422,7 @@ final class TermQueryParity
             // nosemgrep: pollora.sec-03.wpdb-unprepared-query -- constant SQL, only $wpdb table names are interpolated
             'post' => (int) $wpdb->get_var("SELECT ID FROM {$wpdb->posts} WHERE post_type = 'post' AND post_status = 'publish' ORDER BY ID LIMIT 1"),
             // nosemgrep: pollora.sec-03.wpdb-unprepared-query -- constant SQL, only $wpdb table names are interpolated
-            'posts' => array_map('intval', $wpdb->get_col("SELECT ID FROM {$wpdb->posts} WHERE post_type = 'post' AND post_status = 'publish' ORDER BY ID LIMIT 2, 4")),
+            'posts' => array_map(intval(...), $wpdb->get_col("SELECT ID FROM {$wpdb->posts} WHERE post_type = 'post' AND post_status = 'publish' ORDER BY ID LIMIT 2, 4")),
             // nosemgrep: pollora.sec-03.wpdb-unprepared-query -- constant SQL, only $wpdb table names are interpolated
             'draft' => (int) $wpdb->get_var("SELECT ID FROM {$wpdb->posts} WHERE post_type = 'post' AND post_status = 'draft' ORDER BY ID LIMIT 1"),
         ];

@@ -24,7 +24,7 @@ final class ListingsServiceProvider extends ServiceProvider
     /**
      * The interactivity router's client navigation as listings use it.
      */
-    public const MIN_WORDPRESS = '6.9';
+    public const string MIN_WORDPRESS = '6.9';
 
     public function register(): void
     {

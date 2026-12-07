@@ -33,12 +33,12 @@ final class ListingResult
 
     public function total(): int
     {
-        return $this->query !== null ? (int) $this->query->found_posts : $this->hitsTotal;
+        return $this->query instanceof \WP_Query ? (int) $this->query->found_posts : $this->hitsTotal;
     }
 
     public function pages(): int
     {
-        if ($this->query !== null) {
+        if ($this->query instanceof \WP_Query) {
             return (int) $this->query->max_num_pages;
         }
 

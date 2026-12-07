@@ -62,7 +62,7 @@ class Container implements ContainerInterface
      */
     public function singleton(string $class, ?Closure $builder = null): void
     {
-        $this->singletons[$class] = $builder ?? fn () => new $class;
+        $this->singletons[$class] = $builder ?? fn (): object => new $class;
     }
 
     /**
@@ -73,7 +73,7 @@ class Container implements ContainerInterface
      */
     public function bind(string $class, ?Closure $builder = null): void
     {
-        $this->definitions[$class] = $builder ?? static fn () => new $class;
+        $this->definitions[$class] = $builder ?? static fn (): object => new $class;
     }
 
     /**
@@ -109,7 +109,7 @@ class Container implements ContainerInterface
      */
     private function register(): void
     {
-        add_action('admin_notices', function () {
+        add_action('admin_notices', function (): void {
             // The MeiliScout page shows the connection state itself
             if (! current_user_can('manage_options') || ($_GET['page'] ?? null) === AdminServiceProvider::PAGE) {
                 return;

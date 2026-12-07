@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Listings\Seo\Adapters;
 
+use Pollora\MeiliScout\Listings\Seo\SeoView;
+
 /**
  * All in One SEO (checked on 5.0.3). By default it puts every paginated page
  * in noindex, nofollow: an indexable view takes that back. It turns
@@ -25,10 +27,10 @@ final class AioseoAdapter extends Adapter
     {
         add_filter('aioseo_robots_meta', [$this, 'robots'], 20);
         add_filter('aioseo_canonical_url', [$this, 'canonical'], 20);
-        add_filter('aioseo_prev_link', fn ($url) => $this->view() === null ? $url : (string) $this->view()->prev, 20);
-        add_filter('aioseo_next_link', fn ($url) => $this->view() === null ? $url : (string) $this->view()->next, 20);
-        add_filter('aioseo_title', fn ($title) => $this->ruleOr($title, 'title'), 20);
-        add_filter('aioseo_description', fn ($description) => $this->ruleOr($description, 'description'), 20);
+        add_filter('aioseo_prev_link', fn ($url) => $this->view() instanceof SeoView ? (string) $this->view()->prev : $url, 20);
+        add_filter('aioseo_next_link', fn ($url) => $this->view() instanceof SeoView ? (string) $this->view()->next : $url, 20);
+        add_filter('aioseo_title', fn ($title): mixed => $this->ruleOr($title, 'title'), 20);
+        add_filter('aioseo_description', fn ($description): mixed => $this->ruleOr($description, 'description'), 20);
         add_filter('aioseo_facebook_tags', [$this, 'facebook'], 20);
         add_filter('aioseo_schema_output', [$this, 'joinGraph'], 20);
         // Its breadcrumb, HTML and BreadcrumbList
@@ -72,7 +74,7 @@ final class AioseoAdapter extends Adapter
     {
         $view = $this->view();
 
-        return $view === null ? $canonical : (string) $view->canonical;
+        return $view instanceof SeoView ? (string) $view->canonical : $canonical;
     }
 
     /**
@@ -82,7 +84,7 @@ final class AioseoAdapter extends Adapter
     {
         $view = $this->view();
 
-        if ($view === null || ! is_array($tags)) {
+        if (! $view instanceof SeoView || ! is_array($tags)) {
             return $tags;
         }
 

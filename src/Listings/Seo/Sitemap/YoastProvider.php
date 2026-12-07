@@ -12,9 +12,8 @@ final class YoastProvider implements \WPSEO_Sitemap_Provider
 {
     /**
      * @param  string  $type
-     * @return bool
      */
-    public function handles_type($type)
+    public function handles_type($type): bool
     {
         return $type === Sitemaps::TYPE;
     }
@@ -23,7 +22,7 @@ final class YoastProvider implements \WPSEO_Sitemap_Provider
      * @param  int  $max_entries
      * @return list<array{loc: string, lastmod: string}>
      */
-    public function get_index_links($max_entries)
+    public function get_index_links($max_entries): array
     {
         $pages = (int) ceil(count(SitemapEntries::all()) / max(1, (int) $max_entries));
         $links = [];
@@ -44,10 +43,10 @@ final class YoastProvider implements \WPSEO_Sitemap_Provider
      * @param  int  $current_page
      * @return list<array{loc: string}>
      */
-    public function get_sitemap_links($type, $max_entries, $current_page)
+    public function get_sitemap_links($type, $max_entries, $current_page): array
     {
         $entries = array_slice(SitemapEntries::all(), (max(1, (int) $current_page) - 1) * (int) $max_entries, (int) $max_entries);
 
-        return array_map(fn (array $entry) => ['loc' => $entry['loc']], $entries);
+        return array_map(fn (array $entry): array => ['loc' => $entry['loc']], $entries);
     }
 }

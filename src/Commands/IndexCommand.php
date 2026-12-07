@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Commands;
 
+use Meilisearch\Client;
 use Pollora\MeiliScout\Embedders\EmbedderStatus;
 use Pollora\MeiliScout\Indexables\TaxonomyIndexable;
 use Pollora\MeiliScout\Services\ClientFactory;
@@ -47,9 +48,8 @@ class IndexCommand
      *
      * @param  array  $args  Positional arguments passed to the command
      * @param  array  $assoc_args  Named arguments passed to the command
-     * @return void
      */
-    public function __invoke($args, $assoc_args)
+    public function __invoke($args, array $assoc_args): void
     {
         try {
             $indexer = new Indexer;
@@ -77,8 +77,8 @@ class IndexCommand
 
             WP_CLI::success('Indexing completed successfully!');
             $this->reportLegacyIndexes();
-        } catch (\Exception $e) {
-            WP_CLI::error('Error: '.$e->getMessage());
+        } catch (\Exception $exception) {
+            WP_CLI::error('Error: '.$exception->getMessage());
         }
     }
 
@@ -91,7 +91,7 @@ class IndexCommand
      */
     public function status($args, $assoc_args): void
     {
-        $rows = array_map(fn (string $base) => [
+        $rows = array_map(fn (string $base): array => [
             'index' => $base,
             'searches read' => IndexNames::active($base),
             'writes go to' => IndexNames::name($base),
@@ -123,8 +123,8 @@ class IndexCommand
             $deleted === []
                 ? WP_CLI::success('No legacy index to delete.')
                 : WP_CLI::success('Deleted: '.implode(', ', $deleted));
-        } catch (\Exception $e) {
-            WP_CLI::error('Error: '.$e->getMessage());
+        } catch (\Exception $exception) {
+            WP_CLI::error('Error: '.$exception->getMessage());
         }
     }
 
@@ -144,11 +144,10 @@ class IndexCommand
      *
      * @param  array  $args  Positional arguments passed to the command
      * @param  array  $assoc_args  Named arguments passed to the command
-     * @return void
      *
      * @subcommand index-chunk
      */
-    public function index_chunk($args, $assoc_args)
+    public function index_chunk($args, array $assoc_args): void
     {
         try {
             if (! isset($assoc_args['offset']) || ! isset($assoc_args['limit'])) {
@@ -169,8 +168,8 @@ class IndexCommand
 
             WP_CLI::success('Chunk completed!');
 
-        } catch (\Exception $e) {
-            WP_CLI::error('Error: '.$e->getMessage());
+        } catch (\Exception $exception) {
+            WP_CLI::error('Error: '.$exception->getMessage());
         }
     }
 
@@ -281,7 +280,7 @@ class IndexCommand
     {
         $client = ClientFactory::getClient();
 
-        if ($client === null) {
+        if (! $client instanceof Client) {
             return;
         }
 
@@ -294,7 +293,7 @@ class IndexCommand
         \WP_CLI\Utils\format_items('table', $rows, ['index', 'embedder', 'source', 'model', 'documents', 'without vector', 'failed tasks', 'last failure']);
 
         // One row per embedder: one warning per index
-        $failedTasks = array_filter(array_column($rows, 'failed tasks', 'index'), static fn ($count) => is_int($count) && $count > 0);
+        $failedTasks = array_filter(array_column($rows, 'failed tasks', 'index'), static fn ($count): bool => is_int($count) && $count > 0);
 
         foreach ($failedTasks as $index => $count) {
             WP_CLI::warning(sprintf('%s has %d failed tasks since its last successful one: see GET /tasks?statuses=failed&indexUids=%s', $index, $count, $index));

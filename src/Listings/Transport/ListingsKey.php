@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Listings\Transport;
 
+use Meilisearch\Client;
 use Pollora\MeiliScout\Config\Settings;
 use Pollora\MeiliScout\Services\ClientFactory;
 use Pollora\MeiliScout\Services\IndexNames;
@@ -19,7 +20,7 @@ use Pollora\MeiliScout\Services\IndexNames;
  */
 final class ListingsKey
 {
-    private const SETTING = 'listings_key';
+    private const string SETTING = 'listings_key';
 
     /**
      * After a failed creation, how long before trying again.
@@ -79,7 +80,7 @@ final class ListingsKey
     {
         $admin = ClientFactory::getClient();
 
-        if ($admin === null) {
+        if (! $admin instanceof Client) {
             return null;
         }
 
@@ -94,8 +95,8 @@ final class ListingsKey
                 'expiresAt' => null,
             ]);
             $key = $admin->getKey($uid)->getKey();
-        } catch (\Throwable $e) {
-            error_log('MeiliScout: could not create the listings key: '.$e->getMessage());
+        } catch (\Throwable $throwable) {
+            error_log('MeiliScout: could not create the listings key: '.$throwable->getMessage());
             set_transient('meiliscout_listings_key_failed', 1, self::RETRY);
 
             return null;

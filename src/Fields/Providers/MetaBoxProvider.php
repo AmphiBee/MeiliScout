@@ -18,9 +18,9 @@ use Pollora\MeiliScout\Services\MetaKeyCatalog;
  */
 final class MetaBoxProvider implements FieldProvider
 {
-    public const SOURCE = 'metabox';
+    public const string SOURCE = 'metabox';
 
-    private const SKIPPED = ['heading', 'divider', 'custom_html', 'button', 'group', 'fieldset_text', 'key_value', 'background', 'osm', 'map'];
+    private const array SKIPPED = ['heading', 'divider', 'custom_html', 'button', 'group', 'fieldset_text', 'key_value', 'background', 'osm', 'map'];
 
     public function available(): bool
     {

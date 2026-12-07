@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Listings\Seo\Adapters;
 
+use Pollora\MeiliScout\Listings\Seo\SeoView;
+
 /**
  * Yoast SEO (checked on 28.6). Its rel filters only run when it made a link
  * itself (on a page it counts `page`, not `paged`): the adjacent pages go on
@@ -27,10 +29,10 @@ final class YoastAdapter extends Adapter
         add_filter('wpseo_canonical', [$this, 'canonical'], 20);
         add_filter('wpseo_frontend_presentation', [$this, 'presentation'], 20);
         add_filter('wpseo_opengraph_url', [$this, 'url'], 20);
-        add_filter('wpseo_title', fn ($title) => $this->ruleOr($title, 'title'), 20);
-        add_filter('wpseo_opengraph_title', fn ($title) => $this->ruleOr($title, 'title'), 20);
-        add_filter('wpseo_metadesc', fn ($description) => $this->ruleOr($description, 'description'), 20);
-        add_filter('wpseo_opengraph_desc', fn ($description) => $this->ruleOr($description, 'description'), 20);
+        add_filter('wpseo_title', fn ($title): mixed => $this->ruleOr($title, 'title'), 20);
+        add_filter('wpseo_opengraph_title', fn ($title): mixed => $this->ruleOr($title, 'title'), 20);
+        add_filter('wpseo_metadesc', fn ($description): mixed => $this->ruleOr($description, 'description'), 20);
+        add_filter('wpseo_opengraph_desc', fn ($description): mixed => $this->ruleOr($description, 'description'), 20);
         add_filter('wpseo_schema_graph', [$this, 'joinGraph'], 20);
         // Its breadcrumb, HTML and BreadcrumbList: the facets of the path after the page
         add_filter('wpseo_breadcrumb_links', [$this, 'breadcrumb'], 20);
@@ -48,7 +50,7 @@ final class YoastAdapter extends Adapter
         }
 
         $robots = (string) preg_replace(['/\bno(index|follow)\b/', '/\b(index|follow)\b/'], ['$1', ''], $robots);
-        $rest = array_filter(array_map('trim', explode(',', $robots)));
+        $rest = array_filter(array_map(trim(...), explode(',', $robots)));
 
         return implode(', ', array_merge([$directives['index'] ? 'index' : 'noindex', 'follow'], $rest));
     }
@@ -57,14 +59,14 @@ final class YoastAdapter extends Adapter
     {
         $view = $this->view();
 
-        return $view === null ? $canonical : ($view->canonical ?? false);
+        return $view instanceof SeoView ? $view->canonical ?? false : ($canonical);
     }
 
     public function presentation(object $presentation): object
     {
         $view = $this->view();
 
-        if ($view !== null) {
+        if ($view instanceof SeoView) {
             $presentation->rel_prev = (string) $view->prev;
             $presentation->rel_next = (string) $view->next;
         }

@@ -19,14 +19,14 @@ use Pollora\MeiliScout\Query\UnsupportedQuery;
  */
 final class HybridSearchBuilder implements QueryBuilderInterface
 {
-    public const QUERY_VAR = 'meiliscout_hybrid';
+    public const string QUERY_VAR = 'meiliscout_hybrid';
 
     /**
      * Meilisearch's own default: as much keywords as meaning.
      */
-    private const DEFAULT_SEMANTIC_RATIO = 0.5;
+    private const float DEFAULT_SEMANTIC_RATIO = 0.5;
 
-    private const INVALID = 'invalid_arg:'.self::QUERY_VAR;
+    private const string INVALID = 'invalid_arg:'.self::QUERY_VAR;
 
     /**
      * @param  array<string, mixed>  $searchParams

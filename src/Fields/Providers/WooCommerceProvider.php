@@ -14,7 +14,7 @@ use Pollora\MeiliScout\Services\MetaKeyCatalog;
  */
 final class WooCommerceProvider implements FieldProvider
 {
-    public const SOURCE = 'woocommerce';
+    public const string SOURCE = 'woocommerce';
 
     public function available(): bool
     {
@@ -50,7 +50,7 @@ final class WooCommerceProvider implements FieldProvider
         ];
 
         return array_map(
-            static fn (array $field) => new MetaField(
+            static fn (array $field): MetaField => new MetaField(
                 key: $field[0],
                 label: 'WooCommerce › '.$field[1],
                 group: 'WooCommerce',

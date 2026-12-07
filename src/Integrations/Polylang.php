@@ -24,6 +24,6 @@ final class Polylang
             return;
         }
 
-        add_filter('meiliscout/supported_query_vars', fn (array $handled) => [...$handled, 'term_id']);
+        add_filter('meiliscout/supported_query_vars', fn (array $handled): array => [...$handled, 'term_id']);
     }
 }

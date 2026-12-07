@@ -26,23 +26,23 @@ class ClientFactory
     /**
      * Cache key prefix for the reachability probe.
      */
-    private const PROBE_CACHE_PREFIX = 'meiliscout_probe_';
+    private const string PROBE_CACHE_PREFIX = 'meiliscout_probe_';
 
     /**
      * How long a successful probe is trusted, in seconds.
      */
-    private const PROBE_TTL_REACHABLE = 300;
+    private const int PROBE_TTL_REACHABLE = 300;
 
     /**
      * How long a failed probe is trusted, in seconds. Shorter than the success
      * window so a Meilisearch instance that comes back is picked up quickly.
      */
-    private const PROBE_TTL_UNREACHABLE = 30;
+    private const int PROBE_TTL_UNREACHABLE = 30;
 
     /**
      * Seconds to wait for Meilisearch before giving up on a request.
      */
-    private const TIMEOUT = 10;
+    private const int TIMEOUT = 10;
 
     /**
      * The HTTP client shared by every Meilisearch client, so that the
@@ -107,7 +107,7 @@ class ClientFactory
      */
     public static function isReachable(): bool
     {
-        return self::getClient() !== null;
+        return self::getClient() instanceof Client;
     }
 
     /**
@@ -115,7 +115,7 @@ class ClientFactory
      */
     public static function isSearchConfigured(): bool
     {
-        return self::getSearchClient() !== null;
+        return self::getSearchClient() instanceof Client;
     }
 
     /**
@@ -176,8 +176,8 @@ class ClientFactory
         try {
             $http = self::httpClient();
             $client = new Client($host, $key, $http, $http, [], $http);
-        } catch (\Throwable $e) {
-            self::logError('Failed to create the Meilisearch client: '.$e->getMessage());
+        } catch (\Throwable $throwable) {
+            self::logError('Failed to create the Meilisearch client: '.$throwable->getMessage());
 
             return null;
         }
@@ -194,7 +194,7 @@ class ClientFactory
      */
     private static function httpClient(): Psr18Client
     {
-        if (self::$httpClient === null) {
+        if (! self::$httpClient instanceof Psr18Client) {
             $options = (array) apply_filters('meiliscout/http_client_options', ['timeout' => self::timeout()]);
             $psr17 = new Psr17Factory;
 
@@ -249,8 +249,8 @@ class ClientFactory
     {
         try {
             return ($client->health()['status'] ?? null) === 'available';
-        } catch (\Throwable $e) {
-            self::logError('Failed to reach Meilisearch: '.$e->getMessage());
+        } catch (\Throwable $throwable) {
+            self::logError('Failed to reach Meilisearch: '.$throwable->getMessage());
         }
 
         return false;

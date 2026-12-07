@@ -29,7 +29,7 @@ final class SqlFilters
     /**
      * The filters of WP_Query::get_posts() that change its SQL, in the order they run.
      */
-    public const HOOKS = [
+    public const array HOOKS = [
         'posts_search', 'posts_search_orderby', 'posts_where', 'posts_join', 'posts_where_paged', 'posts_groupby',
         'posts_join_paged', 'posts_orderby', 'posts_distinct', 'post_limits', 'posts_fields', 'posts_clauses',
         'posts_where_request', 'posts_groupby_request', 'posts_join_request', 'posts_orderby_request',
@@ -72,7 +72,7 @@ final class SqlFilters
      */
     public static function forget(mixed $query): void
     {
-        if ($query instanceof WP_Query && self::$given !== null && self::$changed !== null) {
+        if ($query instanceof WP_Query && self::$given instanceof WeakMap && self::$changed instanceof WeakMap) {
             unset(self::$given[$query], self::$changed[$query]);
         }
     }
@@ -82,7 +82,7 @@ final class SqlFilters
      */
     public static function given(mixed $value, mixed $query = null): mixed
     {
-        if ($query instanceof WP_Query && self::$given !== null) {
+        if ($query instanceof WP_Query && self::$given instanceof WeakMap) {
             /** @var array<string, mixed> $given */
             $given = self::$given[$query] ?? [];
             $given[(string) current_filter()] = $value;
@@ -97,7 +97,7 @@ final class SqlFilters
      */
     public static function returned(mixed $value, mixed $query = null): mixed
     {
-        if (! $query instanceof WP_Query || self::$given === null || self::$changed === null) {
+        if (! $query instanceof WP_Query || ! self::$given instanceof WeakMap || ! self::$changed instanceof WeakMap) {
             return $value;
         }
 
@@ -118,7 +118,7 @@ final class SqlFilters
      */
     public static function changedBy(WP_Query $query): ?string
     {
-        if (self::$changed === null || ! isset(self::$changed[$query])) {
+        if (! self::$changed instanceof WeakMap || ! isset(self::$changed[$query])) {
             return null;
         }
 
@@ -141,8 +141,8 @@ final class SqlFilters
         return match (true) {
             is_string($callback) => $callback,
             $callback instanceof \Closure => 'Closure',
-            is_array($callback) && isset($callback[0], $callback[1]) => (is_object($callback[0]) ? get_class($callback[0]) : (string) $callback[0]).'::'.(string) $callback[1],
-            is_object($callback) => get_class($callback).'::__invoke',
+            is_array($callback) && isset($callback[0], $callback[1]) => (is_object($callback[0]) ? $callback[0]::class : (string) $callback[0]).'::'.$callback[1],
+            is_object($callback) => $callback::class.'::__invoke',
             default => 'unknown',
         };
     }

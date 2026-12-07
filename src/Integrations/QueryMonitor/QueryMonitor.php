@@ -14,7 +14,7 @@ namespace Pollora\MeiliScout\Integrations\QueryMonitor;
  */
 final class QueryMonitor
 {
-    public const ID = 'meiliscout';
+    public const string ID = 'meiliscout';
 
     /**
      * Hooked on qm/collectors.

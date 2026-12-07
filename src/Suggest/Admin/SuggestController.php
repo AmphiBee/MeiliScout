@@ -51,8 +51,8 @@ final class SuggestController extends Controller
     {
         try {
             ListingsSettings::save(['public_host' => (string) $request['public_host']]);
-        } catch (\InvalidArgumentException $e) {
-            return new WP_Error('meiliscout_public_host', $e->getMessage(), ['status' => 400]);
+        } catch (\InvalidArgumentException $invalidArgumentException) {
+            return new WP_Error('meiliscout_public_host', $invalidArgumentException->getMessage(), ['status' => 400]);
         }
 
         return $this->respond($this->payload());

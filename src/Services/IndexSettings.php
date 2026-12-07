@@ -25,22 +25,22 @@ final class IndexSettings
     /**
      * Results a search can reach, by default: Meilisearch's own default is 1000.
      */
-    public const DEFAULT_MAX_TOTAL_HITS = 10000;
+    public const int DEFAULT_MAX_TOTAL_HITS = 10000;
 
     /**
      * Option prefix under which the fingerprint of the last pushed settings is kept.
      */
-    private const OPTION_PREFIX = 'meiliscout/index_settings_hash/';
+    private const string OPTION_PREFIX = 'meiliscout/index_settings_hash/';
 
     /**
      * Option prefix under which the attributes an index returns and searches, and its pagination, are kept as last pushed.
      */
-    private const ATTRIBUTES_OPTION_PREFIX = 'meiliscout/index_attributes/';
+    private const string ATTRIBUTES_OPTION_PREFIX = 'meiliscout/index_attributes/';
 
     /**
      * The settings queries depend on: an indexable (a plugin's, through meiliscout/indexables) may narrow them.
      */
-    private const RECORDED = ['displayedAttributes', 'searchableAttributes', 'pagination'];
+    private const array RECORDED = ['displayedAttributes', 'searchableAttributes', 'pagination'];
 
     /**
      * The most results a search can reach: posts_per_page -1 stops there, and so does paging.
@@ -61,9 +61,9 @@ final class IndexSettings
     {
         try {
             ClientFactory::getClient()?->index(IndexNames::active('posts'))->updatePagination(['maxTotalHits' => self::maxTotalHits()]);
-        } catch (\Throwable $e) {
+        } catch (\Throwable $throwable) {
             // The next indexation sends it with the other settings
-            error_log('MeiliScout: could not update the maximum number of results: '.$e->getMessage());
+            error_log('MeiliScout: could not update the maximum number of results: '.$throwable->getMessage());
         }
     }
 
@@ -197,7 +197,7 @@ final class IndexSettings
         $attributes = get_option(self::ATTRIBUTES_OPTION_PREFIX.$indexName, []);
         $list = is_array($attributes) ? ($attributes[$setting] ?? null) : null;
 
-        return is_array($list) ? array_values(array_filter($list, 'is_string')) : null;
+        return is_array($list) ? array_values(array_filter($list, is_string(...))) : null;
     }
 
     /**
