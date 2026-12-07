@@ -1,8 +1,10 @@
 {
     "profile": "wp-plugin",
-    "mode": "observe",
+    "mode": "enforce",
     "ratchet": {
         "phpstan_level": 5,
-        "phpstan_baseline": 0
+        "phpstan_baseline": 0,
+        "coverage": 33.4,
+        "type_coverage": 98.2
     }
 }
