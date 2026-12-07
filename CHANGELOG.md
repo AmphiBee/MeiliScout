@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## [2.7.0](https://github.com/AmphiBee/MeiliScout/releases/tag/2.7.0) - 2026-12-07
 
 ### Embedders and hybrid search
 
