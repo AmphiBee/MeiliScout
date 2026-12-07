@@ -734,4 +734,62 @@ namespace Pollora\MeiliScout\Tests\Unit\Query {
 
         expect(SearchFallbacks::lastDay())->toMatchArray(['total' => 1, 'hybrid' => 0, 'reasons' => ['engine_error' => 1]]);
     });
+
+    function weighedSearch(array $vars = []): \WP_Query
+    {
+        return new \WP_Query(['use_meilisearch' => true, 's' => 'tent', 'post_type' => 'post', 'posts_per_page' => 2, ...$vars]);
+    }
+
+    function weights(array $post): void
+    {
+        $GLOBALS['wp_options']['meiliscout/search_weights'] = ['post' => $post];
+        SearchMemo::reset();
+    }
+
+    test('a search by relevance is weighted: one federated query per weight', function () {
+        weights(['post_title' => 5, 'content_text' => 1]);
+        publishedPosts(1, 2);
+
+        $client = $this->createMock(Client::class);
+        $client->expects($this->never())->method('index');
+        $client->expects($this->once())->method('multiSearch')
+            ->with($this->countOf(2))
+            ->willReturn(['hits' => [['ID' => 2, '_federation' => []], ['ID' => 1, '_federation' => []]], 'estimatedTotalHits' => 7, 'limit' => 2, 'offset' => 0, 'processingTimeMs' => 1]);
+
+        $query = weighedSearch();
+        $posts = integrationWith($client)->interceptQuery(null, $query);
+
+        expect(array_map(fn ($post) => $post->ID, $posts))->toBe([2, 1])
+            ->and($query->found_posts)->toBe(7)
+            ->and($query->meiliscout)->toMatchArray(['served' => true, 'weighted' => 2]);
+    });
+
+    test('a search that is not weighted looks only in the fields with a weight', function (array $weights, array $vars, array $fields) {
+        weights($weights);
+        publishedPosts(1);
+
+        $query = weighedSearch($vars);
+        integrationWith(clientReturning(searchResult([1], 1), $this, $searches))->interceptQuery(null, $query);
+
+        expect($searches[0]['attributesToSearchOn'])->toBe($fields)
+            ->and($query->meiliscout)->not->toHaveKey('weighted');
+    })->with([
+        'one weight left' => [['post_title' => 3, 'content_text' => 0], [], ['post_title']],
+        'sorted by date' => [['post_title' => 5, 'content_text' => 1], ['orderby' => 'date'], ['post_title', 'content_text']],
+        'random order' => [['post_title' => 5, 'content_text' => 1], ['orderby' => 'rand'], ['post_title', 'content_text']],
+    ]);
+
+    test('a refused weighted search is searched without weights', function () {
+        weights(['post_title' => 5, 'content_text' => 1]);
+        publishedPosts(1);
+
+        $client = clientReturning(searchResult([1], 1), $this, $searches);
+        $client->method('multiSearch')->willThrowException(new \RuntimeException('Unknown field'));
+
+        $query = weighedSearch();
+
+        expect(integrationWith($client)->interceptQuery(null, $query))->toHaveCount(1)
+            ->and($searches)->toHaveCount(1)
+            ->and($query->meiliscout)->not->toHaveKey('weighted');
+    });
 }

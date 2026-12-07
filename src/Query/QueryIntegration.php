@@ -9,6 +9,8 @@ use Meilisearch\Search\SearchResult;
 use Pollora\MeiliScout\Indexables\PostIndexable;
 use Pollora\MeiliScout\Query\Builders\FieldsBuilder;
 use Pollora\MeiliScout\Query\Builders\PaginationBuilder;
+use Pollora\MeiliScout\Search\SearchWeights;
+use Pollora\MeiliScout\Search\WeightedSearch;
 use Pollora\MeiliScout\Services\ClientFactory;
 use Pollora\MeiliScout\Services\IndexNames;
 use Pollora\MeiliScout\Services\SearchFallbacks;
@@ -103,6 +105,9 @@ class QueryIntegration
         if (is_array($facets) && $facets !== []) {
             $params['facets'] = array_values($facets);
         }
+
+        // A field weighing 0 is not searched, in the hits and in their count
+        $params = WeightedSearch::restrict($params, $index, $this->searchedTypes($adapter));
 
         $query->meiliscout['params'] = $params;
 
@@ -282,6 +287,12 @@ class QueryIntegration
      */
     private function search(string $index, array $params, WP_Query $query): SearchResult
     {
+        $weighted = $this->searchWeighted($index, $params, $query);
+
+        if ($weighted instanceof SearchResult) {
+            return $weighted;
+        }
+
         $memoized = false;
         $answer = SearchMemo::remember($index, $params, function () use ($index, $params): SearchResult {
             $q = $params['q'] ?? '';
@@ -295,6 +306,65 @@ class QueryIntegration
         }
 
         return $answer;
+    }
+
+    /**
+     * A search by relevance over fields of several weights (WeightedSearch), noted in
+     * $query->meiliscout['weighted']; null when the search is an ordinary one, or Meilisearch refused it.
+     *
+     * @param  array<string, mixed>  $params
+     */
+    private function searchWeighted(string $index, array $params, WP_Query $query): ?SearchResult
+    {
+        $adapter = new WPQueryAdapter($query);
+        $types = $this->searchedTypes($adapter);
+
+        // An order applied in PHP is not relevance either
+        if (PhpOrder::of($adapter) instanceof PhpOrder || ! WeightedSearch::applies([...$params, 'index' => $index], $types)) {
+            return null;
+        }
+
+        // search_columns may leave a single weight: nothing to merge then
+        $queries = WeightedSearch::queries($index, $params, $types);
+
+        if (count($queries) < 2) {
+            return null;
+        }
+
+        try {
+            $memoized = false;
+            $answer = SearchMemo::remember(
+                $index,
+                [...$params, 'weighted' => $queries],
+                fn (): SearchResult => WeightedSearch::run($this->client, $index, $params, $types),
+                $memoized
+            );
+        } catch (\Throwable $throwable) {
+            error_log('MeiliScout: the weighted search failed, searching without weights: '.$throwable->getMessage());
+
+            return null;
+        }
+
+        if ($memoized) {
+            $query->meiliscout['memo'] = ($query->meiliscout['memo'] ?? 0) + 1;
+        }
+
+        $query->meiliscout['weighted'] = count($queries);
+
+        return $answer;
+    }
+
+    /**
+     * The indexed post types a query searches.
+     *
+     * @return list<string>
+     */
+    private function searchedTypes(WPQueryAdapter $query): array
+    {
+        $types = QueryVars::postTypes($query);
+        $indexed = SearchWeights::indexedTypes();
+
+        return $types === 'any' ? $indexed : array_values(array_intersect((array) $types, $indexed));
     }
 
     /**
