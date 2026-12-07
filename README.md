@@ -47,14 +47,14 @@
 Download the zip of the [latest release](https://github.com/Pollora/MeiliScout/releases/latest), which ships its dependencies, and install it in `wp-content/plugins`; or require the package `pollora/meiliscout` with Composer (Bedrock, Pollora), whose autoloader then loads it. Then activate it.
 
 ```sh
-composer require pollora/meiliscout:^2.8
+composer require pollora/meiliscout:^3.0
 ```
 
 **Coming from `amphibee/meiliscout`?** It is the same plugin under its new name: same folder, same namespace, same settings and indexes.
 
 ```sh
 composer remove amphibee/meiliscout --no-update
-composer require pollora/meiliscout:^2.8
+composer require pollora/meiliscout:^3.0
 ```
 
 Require `^2.8` or later: older versions do not declare that they replace `amphibee/meiliscout`, and a package that still asks for it would install the plugin twice.

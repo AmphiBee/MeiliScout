@@ -1,11 +1,14 @@
 # Changelog
 
-## Unreleased
+## [3.0.0](https://github.com/Pollora/MeiliScout/releases/tag/3.0.0) - 2026-12-07
+
+**Upgrading from 2.x:** move the site to PHP 8.3 or later first, then run `composer require pollora/meiliscout:^3.0`. Settings and indexes are kept. A site that extends MeiliScout's classes should read the two notes on types below.
 
 ### Changed
 
 - **PHP 8.3 or later is required** (8.2 is no longer supported).
 - Development: the repository follows the [Pollora harness](https://github.com/Pollora/harness).
+- npm dependencies updated for their advisories; the built assets are unchanged.
 - The `RuntimeException`s MeiliScout throws now have a class of their own, which extends it: catching `RuntimeException` works as before.
 - **Class constants are typed.** A class that extends one of MeiliScout's and redeclares a constant must repeat its type.
 - **Some methods now declare types** (`IndexCommand`, `Settings::save()`, `Application::boot()`, `ArrayQuery::set()`, the sitemap providers and the service providers' `register()`/`processIndexation()`). A class that extends one of them and overrides such a method must declare a compatible signature.
