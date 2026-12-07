@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixed
+
+- **Search weights now apply to `WP_Query` searches.** Since 2.6.0 they only ranked the suggestion fields and the admin preview: a site search ignored them, a field at 0 was still searched, and `$query->meiliscout['weighted']` was never set. Sites that saved weights will see their search results change.
+
 ### Changed
 
 - **PHP 8.3 or later is required** (8.2 is no longer supported).
