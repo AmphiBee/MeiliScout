@@ -73,7 +73,9 @@ meiliscout_register_suggest('places', [
 
 A suggestion's `id` is the document's primary key (a string or a number), its `type` the source's key, its `meta` empty; `doc` holds the document. **Browsers read every field of the documents the filter lets through**: put in such an index only what any visitor may see.
 
-A suggestion **without an address completes the field**: choosing it (click or Enter) puts its title in the field, then the form submits with it. Before that, the input dispatches `meiliscout-suggest:choose` (cancelable, bubbling) with `{ field, suggestion }`: a theme reads the document (`suggestion.doc`) or cancels the event to keep the form from submitting.
+The suggest key searches another plugin's index from the first time a field reading it is printed, and keeps it while a plugin declares it: a site whose fields read none keeps its key, and fields reading different indexes never replace each other's key.
+
+A suggestion **without an address completes the field** (its `url` is `null`, so a bound `href` is left out): choosing it (click or Enter) puts its title in the field, then the form submits with it. Posts and terms always lead to their address, as before. Before that, the input dispatches `meiliscout-suggest:choose` (cancelable, bubbling) with `{ field, suggestion }`: a theme reads the document (`suggestion.doc`) or cancels the event to keep the form from submitting.
 
 ```js
 document.addEventListener( 'meiliscout-suggest:choose', ( event ) => {
@@ -91,7 +93,7 @@ meiliscout_suggest('site', ['placeholder' => 'Search the site…']);   // prints
 $html = meiliscout_get_suggest('site');                              // returns
 ```
 
-Arguments: `placeholder`, `label` (the field's accessible name), `value` (the first value, by default the current search: `s`, or the field's `search_param` in the address) `class` and `submit_text` (a visible text for the submit button, a magnifier otherwise). A shortcode or a block is up to the theme for now.
+Arguments: `placeholder`, `label` (the field's accessible name), `value` (the first value; by default the field's `search_param` when the address has it, else the current search `s`), `class` and `submit_text` (a visible text for the submit button, a magnifier otherwise). A shortcode or a block is up to the theme for now.
 
 The field is a **real search form**: `GET` to `results_url` (the site's search page by default) with the query in `search_param`, so it works without JavaScript, and a visitor who presses Enter without choosing a suggestion gets the results page. With JavaScript it becomes a combobox (ARIA 1.2): the focus stays in the input, the arrows walk the suggestions (`aria-activedescendant`), Enter follows the active one, Escape closes, and a polite live region announces the count.
 
