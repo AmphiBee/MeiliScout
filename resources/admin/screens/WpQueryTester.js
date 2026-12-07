@@ -8,7 +8,7 @@ import { number } from '../format';
 const KINDS = {
 	posts: {
 		label: __( 'WP_Query', 'meiliscout' ),
-		docs: 'https://github.com/AmphiBee/MeiliScout/blob/main/docs/WP_QUERY.md',
+		docs: 'https://github.com/Pollora/MeiliScout/blob/main/docs/WP_QUERY.md',
 		example: `{
   "post_type": "post",
   "category_name": "news",
@@ -17,7 +17,7 @@ const KINDS = {
 	},
 	terms: {
 		label: __( 'get_terms()', 'meiliscout' ),
-		docs: 'https://github.com/AmphiBee/MeiliScout/blob/main/docs/TERM_QUERY.md',
+		docs: 'https://github.com/Pollora/MeiliScout/blob/main/docs/TERM_QUERY.md',
 		example: `{
   "taxonomy": "category",
   "hide_empty": false,

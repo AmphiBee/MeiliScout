@@ -29,7 +29,7 @@ You need:
 - PHP 8.2 or later and WordPress 6.6 or later (6.9 for the front listings);
 - a **Meilisearch 1.x** instance you can reach from the web server, its URL and an **admin key**. For the front listings the key must be allowed to manage keys (MeiliScout creates a restricted key of its own for the browsers).
 
-Install the release zip in `wp-content/plugins` (it ships its dependencies), or add the package `amphibee/meiliscout` to the site with Composer (Bedrock, Pollora), then activate the plugin. Activation changes nothing on the site's searches: MeiliScout serves nothing until it is connected and indexed.
+Install the release zip in `wp-content/plugins` (it ships its dependencies), or add the package `pollora/meiliscout` to the site with Composer (Bedrock, Pollora), then activate the plugin. Activation changes nothing on the site's searches: MeiliScout serves nothing until it is connected and indexed.
 
 ### The quick way: the setup assistant
 

@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "0a32a562d54f62e35581765f285814dd",
+    "content-hash": "cdeb4a43624ccb9c09c5a7ca252c0461",
     "packages": [
         {
             "name": "meilisearch/meilisearch-php",
