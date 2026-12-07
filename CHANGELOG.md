@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- **PHP 8.3 or later is required** (8.2 is no longer supported).
+- Development: the repository follows the [Pollora harness](https://github.com/Pollora/harness).
+
 ## [2.8.0](https://github.com/Pollora/MeiliScout/releases/tag/2.8.0) - 2026-12-07
 
 ### MeiliScout moves to Pollora

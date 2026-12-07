@@ -6,7 +6,7 @@
  * Description: Meilisearch integration for WordPress with a modular approach
  * Version: 2.8.0
  * Requires at least: 6.6
- * Requires PHP: 8.2
+ * Requires PHP: 8.3
  * Author: Pollora
  * Author URI: https://pollora.dev
  * License: MIT

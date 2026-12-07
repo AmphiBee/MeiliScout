@@ -1,11 +1,10 @@
 # Extensions WordPress
 includes:
-    - vendor/szepeviktor/phpstan-wordpress/extension.neon
-
+    - vendor/pollora/harness/presets/phpstan/base.neon
 parameters:
     level: 5
     # The plugin's minimum PHP version
-    phpVersion: 80200
+    phpVersion: 80300
     paths:
         - src
     excludePaths:
