@@ -12,6 +12,10 @@
 - `meiliscout/index_settings` filters the settings pushed to any index (`searchCutOffMs`...).
 - Admin: **Content › Semantic search** lists the embedders of each index (source, model, documents with their vectors, failed tasks still to deal with, last failure; `GET /meiliscout/v1/content/embedders`, without API keys nor headers). The **Overview** shows the vectors of each index, lists other plugins' indexes (those of `meiliscout/indexables`), and counts the hybrid searches run by keywords.
 
+### Dependencies
+
+- `symfony/http-client` accepts `^6.4 || ^7.3 || ^8.0`, so the plugin installs next to projects locked on Symfony 6.4 or on 8.x. Tested with 8.2.0: unit tests and PHPStan pass, requests reach Meilisearch.
+
 ### Other plugins' indexes
 
 - `meiliscout_sync_items($indexable, $items)` and `meiliscout_delete_items($indexable, $filter)` write and delete some documents of an indexable's index without a full indexation: the index is created with its settings when missing, documents go in batches, and with the asynchronous queue on they are sent by WP-Cron as posts are (the indexable must be in `meiliscout/indexables`).
