@@ -27,7 +27,7 @@ const INTERNAL_KEY =
 	/^_(wp_|edit_|oembed|thumbnail_id|menu_item|pingme|encloseme|last_edit)/;
 
 const GUIDE_URL =
-	'https://github.com/AmphiBee/MeiliScout/blob/main/docs/LISTINGS_GUIDE.md';
+	'https://github.com/Pollora/MeiliScout/blob/main/docs/LISTINGS_GUIDE.md';
 
 const REALTIME = [
 	{

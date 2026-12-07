@@ -26,7 +26,7 @@ msgstr ""
 
 #. Author of the plugin
 #: plugin.php
-msgid "AmphiBee"
+msgid "Pollora"
 msgstr ""
 
 #: plugin.php:32

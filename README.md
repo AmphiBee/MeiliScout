@@ -3,8 +3,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/AmphiBee/MeiliScout/releases/latest"><img src="https://img.shields.io/github/v/release/AmphiBee/MeiliScout?color=d6247f&label=release" alt="Latest release"></a>
-  <a href="https://github.com/AmphiBee/MeiliScout/actions/workflows/tests.yml"><img src="https://img.shields.io/github/actions/workflow/status/AmphiBee/MeiliScout/tests.yml?branch=main&label=tests" alt="Tests"></a>
+  <a href="https://github.com/Pollora/MeiliScout/releases/latest"><img src="https://img.shields.io/github/v/release/Pollora/MeiliScout?color=d6247f&label=release" alt="Latest release"></a>
+  <a href="https://github.com/Pollora/MeiliScout/actions/workflows/tests.yml"><img src="https://img.shields.io/github/actions/workflow/status/Pollora/MeiliScout/tests.yml?branch=main&label=tests" alt="Tests"></a>
   <img src="https://img.shields.io/badge/PHP-8.2%2B-777bb4" alt="PHP 8.2+">
   <img src="https://img.shields.io/badge/WordPress-6.6%2B-21759b" alt="WordPress 6.6+">
   <img src="https://img.shields.io/badge/license-MIT-21004b" alt="MIT license">
@@ -44,7 +44,20 @@
 
 ## Installation
 
-Download the zip of the [latest release](https://github.com/AmphiBee/MeiliScout/releases/latest), which ships its dependencies, and install it in `wp-content/plugins`; or require the package `amphibee/meiliscout` with Composer (Bedrock, Pollora), whose autoloader then loads it. Then activate it.
+Download the zip of the [latest release](https://github.com/Pollora/MeiliScout/releases/latest), which ships its dependencies, and install it in `wp-content/plugins`; or require the package `pollora/meiliscout` with Composer (Bedrock, Pollora), whose autoloader then loads it. Then activate it.
+
+```sh
+composer require pollora/meiliscout:^2.8
+```
+
+**Coming from `amphibee/meiliscout`?** It is the same plugin under its new name: same folder, same namespace, same settings and indexes.
+
+```sh
+composer remove amphibee/meiliscout --no-update
+composer require pollora/meiliscout:^2.8
+```
+
+Require `^2.8` or later: older versions do not declare that they replace `amphibee/meiliscout`, and a package that still asks for it would install the plugin twice.
 
 ## Quick start
 
@@ -145,4 +158,4 @@ composer test:integration     # against a WordPress with Meilisearch (the demo s
 
 ## License
 
-MIT, by [AmphiBee](https://amphibee.fr).
+MIT, see [LICENSE](LICENSE). Created by [AmphiBee](https://amphibee.fr), now part of [Pollora](https://pollora.dev).

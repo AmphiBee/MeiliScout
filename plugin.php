@@ -2,11 +2,13 @@
 
 /**
  * Plugin Name: MeiliScout
+ * Plugin URI: https://github.com/Pollora/MeiliScout
  * Description: Meilisearch integration for WordPress with a modular approach
  * Version: 2.7.1
  * Requires at least: 6.6
  * Requires PHP: 8.2
- * Author: AmphiBee
+ * Author: Pollora
+ * Author URI: https://pollora.dev
  * License: MIT
  * Text Domain: meiliscout
  * Domain Path: /languages
