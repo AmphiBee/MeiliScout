@@ -6,7 +6,7 @@ declare(strict_types=1);
  * Plugin Name: MeiliScout
  * Plugin URI: https://github.com/Pollora/MeiliScout
  * Description: Meilisearch integration for WordPress with a modular approach
- * Version: 2.8.1
+ * Version: 3.0.0
  * Requires at least: 6.6
  * Requires PHP: 8.3
  * Author: Pollora
@@ -25,7 +25,7 @@ if (! defined('ABSPATH')) {
 // Define plugin constants
 define('MEILISCOUT_DIR_PATH', plugin_dir_path(__FILE__));
 define('MEILISCOUT_DIR_URL', plugin_dir_url(__FILE__));
-define('MEILISCOUT_VERSION', '2.8.1');
+define('MEILISCOUT_VERSION', '3.0.0');
 
 // Load the plugin's own dependencies when it ships them (release zip). Installed
 // with Composer as a dependency of the site, the site's autoloader has them.

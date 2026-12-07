@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## [3.0.0](https://github.com/Pollora/MeiliScout/releases/tag/3.0.0) - 2026-12-07
+
+**Upgrading from 2.x:** move the site to PHP 8.3 or later first, then run `composer require pollora/meiliscout:^3.0`. Settings and indexes are kept. A site that extends MeiliScout's classes should read the two notes on types below.
 
 ### Changed
 
