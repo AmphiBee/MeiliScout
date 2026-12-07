@@ -5,3 +5,5 @@ vendor
 .env
 #dist/
 #build/
+# Pollora harness reports
+/.harness/

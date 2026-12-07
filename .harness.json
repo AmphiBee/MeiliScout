@@ -1,0 +1,8 @@
+{
+    "profile": "wp-plugin",
+    "mode": "observe",
+    "ratchet": {
+        "phpstan_level": 5,
+        "phpstan_baseline": 0
+    }
+}

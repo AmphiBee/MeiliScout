@@ -4,8 +4,8 @@
 
 <p align="center">
   <a href="https://github.com/Pollora/MeiliScout/releases/latest"><img src="https://img.shields.io/github/v/release/Pollora/MeiliScout?color=d6247f&label=release" alt="Latest release"></a>
-  <a href="https://github.com/Pollora/MeiliScout/actions/workflows/tests.yml"><img src="https://img.shields.io/github/actions/workflow/status/Pollora/MeiliScout/tests.yml?branch=main&label=tests" alt="Tests"></a>
-  <img src="https://img.shields.io/badge/PHP-8.2%2B-777bb4" alt="PHP 8.2+">
+  <a href="https://github.com/Pollora/MeiliScout/actions/workflows/harness.yml"><img src="https://img.shields.io/github/actions/workflow/status/Pollora/MeiliScout/harness.yml?branch=main&label=tests" alt="Tests"></a>
+  <img src="https://img.shields.io/badge/PHP-8.3%2B-777bb4" alt="PHP 8.3+">
   <img src="https://img.shields.io/badge/WordPress-6.6%2B-21759b" alt="WordPress 6.6+">
   <img src="https://img.shields.io/badge/license-MIT-21004b" alt="MIT license">
 </p>
@@ -39,7 +39,7 @@
 
 ## Requirements
 
-- PHP 8.2 or later, WordPress 6.6 or later (6.9 for the front listings).
+- PHP 8.3 or later, WordPress 6.6 or later (6.9 for the front listings).
 - A Meilisearch instance (1.x), its URL and an admin key (one allowed to manage keys, for the listings).
 
 ## Installation
