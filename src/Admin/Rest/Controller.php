@@ -91,7 +91,7 @@ abstract class Controller
         return array_values(array_filter(array_map(
             static fn ($item) => is_scalar($item) ? sanitize_text_field((string) $item) : '',
             $value
-        ), static fn (string $item) => $item !== ''));
+        ), static fn (string $item): bool => $item !== ''));
     }
 
     /**

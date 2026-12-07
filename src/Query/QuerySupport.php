@@ -38,7 +38,7 @@ final class QuerySupport
      *
      * @var array<string, array<string, mixed>>
      */
-    public const UNTRANSLATED = [
+    public const array UNTRANSLATED = [
         // Permissions and passwords: not in the documents
         'perm' => ['perm' => 'readable'],
         'post_password' => ['post_password' => 'secret'],
@@ -61,7 +61,7 @@ final class QuerySupport
     /**
      * Query vars translated by the builders, or that do not change which posts come back.
      */
-    private const HANDLED = [
+    private const array HANDLED = [
         // MeiliScout's own
         'use_meilisearch', 'meilisearch_facets', 'meiliscout_hybrid',
         // Type and status: checked below
@@ -83,7 +83,7 @@ final class QuerySupport
     /**
      * Shortcuts WP_Query turns into tax_query clauses.
      */
-    private const TAXONOMY_SHORTCUTS = [
+    private const array TAXONOMY_SHORTCUTS = [
         'cat', 'category_name', 'category__in', 'category__not_in', 'category__and',
         'tag', 'tag_id', 'tag__in', 'tag__not_in', 'tag__and', 'tag_slug__in', 'tag_slug__and',
         'taxonomy', 'term',
@@ -92,7 +92,7 @@ final class QuerySupport
     /**
      * Query vars for which 0 (or false) is a value, not the absence of one.
      */
-    private const ZERO_IS_A_VALUE = ['post_parent', 'menu_order', 'hour', 'minute', 'second', 'comment_count', 'has_password'];
+    private const array ZERO_IS_A_VALUE = ['post_parent', 'menu_order', 'hour', 'minute', 'second', 'comment_count', 'has_password'];
 
     /**
      * Why Meilisearch cannot answer the query as MySQL would, or null when it can.
@@ -124,14 +124,14 @@ final class QuerySupport
         $status = $query->get('post_status');
         $wp = QueryVars::wp($query);
 
-        if ($status !== null && $status !== '' && $status !== []) {
-            $statuses = array_values(array_filter(array_map('trim', is_array($status) ? array_map('strval', $status) : explode(',', (string) $status))));
+        if (! in_array($status, [null, '', []], true)) {
+            $statuses = array_values(array_filter(array_map(trim(...), is_array($status) ? array_map(strval(...), $status) : explode(',', (string) $status))));
 
             if (! in_array('any', $statuses, true)) {
                 return ['statuses' => $statuses, 'explicit' => true];
             }
 
-            if ($wp === null) {
+            if (! $wp instanceof \WP_Query) {
                 return ['statuses' => ['publish'], 'explicit' => false];
             }
 
@@ -141,7 +141,7 @@ final class QuerySupport
             return ['statuses' => array_values(array_diff(get_post_stati(), $excluded, ['any'])), 'explicit' => false];
         }
 
-        if ($wp === null) {
+        if (! $wp instanceof \WP_Query) {
             return ['statuses' => ['publish'], 'explicit' => false];
         }
 
@@ -182,7 +182,7 @@ final class QuerySupport
     private static function sqlFilter(QueryInterface $query): ?string
     {
         $wp = QueryVars::wp($query);
-        $hook = $wp !== null ? SqlFilters::changedBy($wp) : null;
+        $hook = $wp instanceof \WP_Query ? SqlFilters::changedBy($wp) : null;
 
         return $hook !== null ? 'sql_filter:'.$hook : null;
     }
@@ -255,7 +255,7 @@ final class QuerySupport
 
     private static function isEmpty(string $name, mixed $value): bool
     {
-        if ($value === null || $value === '' || $value === []) {
+        if (in_array($value, [null, '', []], true)) {
             return true;
         }
 
@@ -263,7 +263,7 @@ final class QuerySupport
             return false;
         }
 
-        return $value === false || $value === 0 || $value === '0';
+        return in_array($value, [false, 0, '0'], true);
     }
 
     /**
@@ -313,7 +313,7 @@ final class QuerySupport
     {
         $wp = QueryVars::wp($query);
 
-        if ($wp === null || ! $wp->is_singular || ! empty($query->get('post_status'))) {
+        if (! $wp instanceof \WP_Query || ! $wp->is_singular || ! empty($query->get('post_status'))) {
             return false;
         }
 

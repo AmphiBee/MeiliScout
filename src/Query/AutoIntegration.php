@@ -18,12 +18,12 @@ use WP_Query;
  */
 final class AutoIntegration
 {
-    public const SETTING = 'query_integration';
+    public const string SETTING = 'query_integration';
 
     /**
      * What can be turned on, all off by default.
      */
-    public const DEFAULTS = ['search' => false, 'archives' => false, 'rest_search' => false, 'admin' => false];
+    public const array DEFAULTS = ['search' => false, 'archives' => false, 'rest_search' => false, 'admin' => false];
 
     /**
      * @return array{search: bool, archives: bool, rest_search: bool, admin: bool}

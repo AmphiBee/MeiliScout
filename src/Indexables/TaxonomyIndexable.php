@@ -74,7 +74,7 @@ class TaxonomyIndexable implements Indexable
 
     public function getIndexSettings(): array
     {
-        $metaAttributes = array_map(static fn (string $key) => "metas.{$key}", self::selectedMetaKeys());
+        $metaAttributes = array_map(static fn (string $key): string => "metas.{$key}", self::selectedMetaKeys());
 
         return [
             'filterableAttributes' => [
@@ -166,7 +166,7 @@ class TaxonomyIndexable implements Indexable
      */
     public static function selectedMetaKeys(): array
     {
-        return array_values(array_filter((array) Settings::get(self::META_KEYS_SETTING, []), 'is_string'));
+        return array_values(array_filter((array) Settings::get(self::META_KEYS_SETTING, []), is_string(...)));
     }
 
     /**
@@ -243,7 +243,7 @@ class TaxonomyIndexable implements Indexable
 
         global $wpdb;
 
-        $ids = implode(',', array_map('intval', $children));
+        $ids = implode(',', array_map(intval(...), $children));
 
         return $count + (int) $wpdb->get_var($wpdb->prepare(
             "SELECT SUM(count) FROM {$wpdb->term_taxonomy} WHERE taxonomy = %s AND term_id IN ({$ids})",
@@ -261,7 +261,7 @@ class TaxonomyIndexable implements Indexable
      */
     public function preloadBatchData(array $terms): void
     {
-        if (empty($terms)) {
+        if ($terms === []) {
             return;
         }
 
@@ -269,7 +269,7 @@ class TaxonomyIndexable implements Indexable
         $taxonomies = array_values(array_unique(array_map(fn ($term) => $term->taxonomy, $terms)));
 
         // Ensure meta keys are set from settings or gathered from DB
-        if (empty($this->metaKeys)) {
+        if ($this->metaKeys === []) {
             $this->metaKeys = self::resolveMetaKeys($taxonomies);
         }
 
@@ -339,7 +339,7 @@ class TaxonomyIndexable implements Indexable
 
         $placeholders = implode(',', array_fill(0, count($taxonomies), '%s'));
 
-        return array_values(array_map('strval', (array) $wpdb->get_col($wpdb->prepare(
+        return array_values(array_map(strval(...), (array) $wpdb->get_col($wpdb->prepare(
             "SELECT DISTINCT tm.meta_key FROM {$wpdb->termmeta} tm
              JOIN {$wpdb->term_taxonomy} tt ON tt.term_id = tm.term_id
              WHERE tt.taxonomy IN ({$placeholders})",
@@ -442,7 +442,8 @@ class TaxonomyIndexable implements Indexable
                 continue;
             }
 
-            $meta[$key] = PostIndexable::documentValue($key, array_map('maybe_unserialize', array_values($cachedMeta[$key])), 'term');
+            // nosemgrep: pollora.sec-05.unsafe-functions -- values read from the meta cache, unserialized as get_post_meta() and get_term_meta() do
+            $meta[$key] = PostIndexable::documentValue($key, array_map(maybe_unserialize(...), array_values($cachedMeta[$key])), 'term');
         }
 
         return $meta;

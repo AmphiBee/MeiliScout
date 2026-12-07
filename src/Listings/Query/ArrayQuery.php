@@ -22,7 +22,7 @@ final class ArrayQuery implements QueryInterface
         return $this->vars[$key] ?? $default;
     }
 
-    public function set($key, $value)
+    public function set($key, $value): void
     {
         $this->vars[$key] = $value;
     }

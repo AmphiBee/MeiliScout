@@ -32,24 +32,18 @@ class QueryIntegration
     /**
      * MeiliSearch client instance.
      */
-    private ?Client $client;
-
-    /**
-     * MeiliSearch query builder.
-     */
-    private MeiliQueryBuilder $builder;
+    private readonly ?Client $client;
 
     /**
      * Initializes the MeiliSearch client and sets up the WordPress filter hooks.
      *
      * @param  MeiliQueryBuilder  $builder  The query builder instance
      */
-    public function __construct(MeiliQueryBuilder $builder)
+    public function __construct(private readonly MeiliQueryBuilder $builder)
     {
         $this->client = ClientFactory::getReadClient();
-        $this->builder = $builder;
 
-        if (! $this->client) {
+        if (! $this->client instanceof Client) {
             // Meilisearch is down: the queries asking for it run on MySQL, and are counted
             add_filter('posts_pre_query', [$this, 'countUnservedQuery'], PHP_INT_MAX, 2);
 
@@ -122,9 +116,9 @@ class QueryIntegration
             }
 
             $total = $this->total($results, $index, $params, $query);
-        } catch (\Throwable $e) {
+        } catch (\Throwable $throwable) {
             // Let WordPress run the query on MySQL rather than break the page
-            error_log('MeiliScout: search failed, falling back to MySQL: '.$e->getMessage());
+            error_log('MeiliScout: search failed, falling back to MySQL: '.$throwable->getMessage());
 
             return $this->fallBack($query, 'engine_error');
         }
@@ -142,7 +136,7 @@ class QueryIntegration
 
         $order = PhpOrder::of($adapter);
 
-        if ($order !== null) {
+        if ($order instanceof PhpOrder) {
             // Every result is needed to put them in order
             if ($total > count($hits)) {
                 return $this->fallBack($query, 'unsupported_orderby:'.$order->kind);
@@ -235,15 +229,15 @@ class QueryIntegration
 
         try {
             return $this->search($index, $params, $query);
-        } catch (\Throwable $e) {
-            if (! HybridFallback::applies($params, $e)) {
-                throw $e;
+        } catch (\Throwable $throwable) {
+            if (! HybridFallback::applies($params, $throwable)) {
+                throw $throwable;
             }
 
-            error_log('MeiliScout: the hybrid search failed, searching by keywords: '.$e->getMessage());
+            error_log('MeiliScout: the hybrid search failed, searching by keywords: '.$throwable->getMessage());
             HybridFallback::remember($params);
 
-            return $this->searchByKeywords($index, $params, $query, HybridFallback::reason($e));
+            return $this->searchByKeywords($index, $params, $query, HybridFallback::reason($throwable));
         }
     }
 
@@ -355,18 +349,18 @@ class QueryIntegration
         $fields = $query->get('fields');
 
         if ($fields === 'ids') {
-            return array_map(static fn (array $hit) => (int) $hit['ID'], $hits);
+            return array_map(static fn (array $hit): int => (int) $hit['ID'], $hits);
         }
 
         if ($fields === 'id=>parent') {
-            return array_map(static fn (array $hit) => (object) ['ID' => (int) $hit['ID'], 'post_parent' => (int) ($hit['post_parent'] ?? 0)], $hits);
+            return array_map(static fn (array $hit): \stdClass => (object) ['ID' => (int) $hit['ID'], 'post_parent' => (int) ($hit['post_parent'] ?? 0)], $hits);
         }
 
         if ($fromDocuments) {
-            return array_map(static fn (array $hit) => new WP_Post((object) $hit), $hits);
+            return array_map(static fn (array $hit): WP_Post => new WP_Post((object) $hit), $hits);
         }
 
-        $ids = array_map(static fn (array $hit) => (int) $hit['ID'], $hits);
+        $ids = array_map(static fn (array $hit): int => (int) $hit['ID'], $hits);
 
         if ($ids === []) {
             return [];

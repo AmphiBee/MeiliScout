@@ -110,7 +110,7 @@ class PostIndexable implements Indexable
 
     public function getIndexSettings(): array
     {
-        $postTypes = Settings::get('indexed_post_types', []);
+        Settings::get('indexed_post_types', []);
         $filterableMetaKeys = Settings::get('indexed_meta_keys', []);
 
         $filterableAttributes = [
@@ -124,7 +124,7 @@ class PostIndexable implements Indexable
             'menu_order',
             'comment_count',
             'has_password',
-            ...array_map(fn (string $column) => "{$column}_ts", PostDates::COLUMNS),
+            ...array_map(fn (string $column): string => "{$column}_ts", PostDates::COLUMNS),
             'date_parts',
             // From schema 4
             'post_title_sort',
@@ -166,7 +166,7 @@ class PostIndexable implements Indexable
                 'menu_order',
                 'comment_count',
                 'post_title_sort',
-                ...array_map(fn ($key) => "metas.{$key}", $filterableMetaKeys),
+                ...array_map(fn ($key): string => "metas.{$key}", $filterableMetaKeys),
             ])),
             'displayedAttributes' => apply_filters(
                 'meiliscout/post/displayed_attributes',
@@ -278,7 +278,7 @@ class PostIndexable implements Indexable
      */
     public function preloadBatchData(array $posts): void
     {
-        if (empty($posts)) {
+        if ($posts === []) {
             return;
         }
 
@@ -286,7 +286,7 @@ class PostIndexable implements Indexable
         $postTypes = array_unique(array_map(fn ($post) => $post->post_type, $posts));
 
         // Ensure meta keys are set from settings or gathered from DB
-        if (empty($this->metaKeys)) {
+        if ($this->metaKeys === []) {
             $this->metaKeys = $this->resolveMetaKeys($postTypes);
         }
 
@@ -296,7 +296,7 @@ class PostIndexable implements Indexable
         // The featured images' posts and metas, one query each rather than one per post
         $thumbnailIds = array_values(array_unique(array_filter(array_map(
             static fn (int $id): int => (int) get_post_meta($id, '_thumbnail_id', true),
-            array_map('intval', $postIds)
+            array_map(intval(...), $postIds)
         ))));
         if ($thumbnailIds !== []) {
             _prime_post_caches($thumbnailIds, false, true);
@@ -337,7 +337,7 @@ class PostIndexable implements Indexable
         MetaValueFlags::note($key, $values, $objectType);
 
         // INF, -INF and NAN cannot be JSON encoded: kept as text
-        $values = array_map(static fn (mixed $value) => is_numeric($value) && is_finite((float) $value) ? $value + 0 : $value, $values);
+        $values = array_map(static fn (mixed $value): mixed => is_numeric($value) && is_finite((float) $value) ? $value + 0 : $value, $values);
 
         return count($values) === 1 ? $values[0] : $values;
     }
@@ -415,7 +415,7 @@ class PostIndexable implements Indexable
     {
         global $wpdb;
 
-        if (empty($postTypes)) {
+        if ($postTypes === []) {
             return [];
         }
 
@@ -426,7 +426,7 @@ class PostIndexable implements Indexable
             FROM {$wpdb->postmeta} pm
             JOIN {$wpdb->posts} p ON p.ID = pm.post_id
             WHERE p.post_type IN ({$placeholders})
-        ", array_map('strval', array_values($postTypes))));
+        ", array_map(strval(...), array_values($postTypes))));
     }
 
     /**
@@ -492,7 +492,8 @@ class PostIndexable implements Indexable
                 continue;
             }
 
-            $meta[$key] = self::documentValue($key, array_map('maybe_unserialize', array_values($cachedMeta[$key])));
+            // nosemgrep: pollora.sec-05.unsafe-functions -- values read from the meta cache, unserialized as get_post_meta() and get_term_meta() do
+            $meta[$key] = self::documentValue($key, array_map(maybe_unserialize(...), array_values($cachedMeta[$key])));
         }
 
         return $meta;
@@ -694,7 +695,7 @@ class PostIndexable implements Indexable
         if (is_taxonomy_hierarchical($term->taxonomy)) {
             $entry['tree'] = [
                 (int) $term->term_id,
-                ...array_map('intval', get_ancestors((int) $term->term_id, $term->taxonomy, 'taxonomy')),
+                ...array_map(intval(...), get_ancestors((int) $term->term_id, $term->taxonomy, 'taxonomy')),
             ];
         }
 

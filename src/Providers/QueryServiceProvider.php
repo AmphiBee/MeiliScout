@@ -37,7 +37,7 @@ class QueryServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        if ($this->container !== null) {
+        if ($this->container instanceof Container) {
             $this->container->singleton(QueryIntegration::class);
             $this->container->get(QueryIntegration::class);
         } else {

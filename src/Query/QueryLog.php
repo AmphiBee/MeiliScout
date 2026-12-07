@@ -16,7 +16,7 @@ final class QueryLog
     /**
      * Queries kept at most.
      */
-    private const LIMIT = 200;
+    private const int LIMIT = 200;
 
     /**
      * @var list<array{info: array<string, mixed>, query: WP_Query|WP_Term_Query}>
@@ -40,7 +40,7 @@ final class QueryLog
      */
     public static function entries(): array
     {
-        return array_map(static fn (array $entry) => [
+        return array_map(static fn (array $entry): array => [
             'kind' => $entry['query'] instanceof WP_Term_Query ? 'terms' : 'posts',
             'served' => ! empty($entry['info']['served']),
             'reason' => $entry['info']['reason'] ?? null,

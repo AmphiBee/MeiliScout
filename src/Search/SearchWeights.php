@@ -16,14 +16,14 @@ use Pollora\MeiliScout\Config\Settings;
  */
 final class SearchWeights
 {
-    public const SETTING = 'search_weights';
+    public const string SETTING = 'search_weights';
 
-    public const MAX = 10.0;
+    public const float MAX = 10.0;
 
     /**
      * What a type searches until the admin says otherwise.
      */
-    public const DEFAULT_PROFILE = ['post_title' => 4.0, 'terms.name' => 2.0, 'post_excerpt' => 1.5, 'content_text' => 1.0];
+    public const array DEFAULT_PROFILE = ['post_title' => 4.0, 'terms.name' => 2.0, 'post_excerpt' => 1.5, 'content_text' => 1.0];
 
     /**
      * The weights set in the admin, by post type then field, or null when none were.
@@ -32,7 +32,7 @@ final class SearchWeights
      */
     public static function configured(): ?array
     {
-        $saved = Settings::get(self::SETTING, null);
+        $saved = Settings::get(self::SETTING);
 
         if (! is_array($saved) || $saved === []) {
             return null;
@@ -73,7 +73,7 @@ final class SearchWeights
      */
     public static function enabled(string $type): array
     {
-        return array_filter(self::profile($type), static fn (float $weight) => $weight > 0);
+        return array_filter(self::profile($type), static fn (float $weight): bool => $weight > 0);
     }
 
     /**
@@ -92,7 +92,7 @@ final class SearchWeights
         }
 
         $order = array_flip(SearchableAttributes::SUGGESTED);
-        uksort($best, static fn (string $a, string $b) => [-$best[$a], $order[$a] ?? 99, $a] <=> [-$best[$b], $order[$b] ?? 99, $b]);
+        uksort($best, static fn (string $a, string $b): int => [-$best[$a], $order[$a] ?? 99, $a] <=> [-$best[$b], $order[$b] ?? 99, $b]);
 
         return array_keys($best);
     }
@@ -110,7 +110,7 @@ final class SearchWeights
         foreach ($types as $type) {
             $byWeight = [];
             $enabled = $profiles !== null
-                ? array_filter(self::normalize($profiles[$type] ?? []), static fn (float $weight) => $weight > 0)
+                ? array_filter(self::normalize($profiles[$type] ?? []), static fn (float $weight): bool => $weight > 0)
                 : self::enabled($type);
             foreach ($enabled as $field => $weight) {
                 $byWeight[(string) $weight][] = $field;
@@ -124,7 +124,7 @@ final class SearchWeights
         }
 
         $tiers = array_values($tiers);
-        usort($tiers, static fn (array $a, array $b) => $b['weight'] <=> $a['weight']);
+        usort($tiers, static fn (array $a, array $b): int => $b['weight'] <=> $a['weight']);
 
         return $tiers;
     }
@@ -171,6 +171,6 @@ final class SearchWeights
      */
     public static function indexedTypes(): array
     {
-        return array_values(array_filter((array) Settings::get('indexed_post_types', []), 'is_string'));
+        return array_values(array_filter((array) Settings::get('indexed_post_types', []), is_string(...)));
     }
 }

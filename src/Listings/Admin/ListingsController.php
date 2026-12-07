@@ -38,7 +38,7 @@ final class ListingsController extends Controller
 
         return $this->respond([
             'listings' => ListingChecks::all(),
-            'languages' => array_map(fn (string $language) => ['code' => $language, 'locale' => $adapter->locale($language)], $adapter->languages()),
+            'languages' => array_map(fn (string $language): array => ['code' => $language, 'locale' => $adapter->locale($language)], $adapter->languages()),
             'seo_adapter' => Adapters::current()->name(),
             // MeiliScout's own sitemap of the views: the SEO plugin's index names them too
             'sitemap' => ['url' => Sitemaps::url(), 'views' => count(SitemapEntries::all())],

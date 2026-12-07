@@ -33,9 +33,9 @@ class Indexer
     /**
      * Meilisearch client instance.
      */
-    private ?Client $client;
+    private readonly ?Client $client;
 
-    private array $indexables;
+    private readonly array $indexables;
 
     /**
      * Where the current run is, as IndexingLogger::progress() records it.
@@ -52,17 +52,17 @@ class Indexer
     /**
      * Post single indexer instance for individual post operations.
      */
-    private PostSingleIndexer $postSingleIndexer;
+    private readonly PostSingleIndexer $postSingleIndexer;
 
     /**
      * Taxonomy single indexer instance for individual taxonomy operations.
      */
-    private TaxonomySingleIndexer $taxonomySingleIndexer;
+    private readonly TaxonomySingleIndexer $taxonomySingleIndexer;
 
     /**
      * Logger instance for secure file-based logging.
      */
-    private IndexingLogger $logger;
+    private readonly IndexingLogger $logger;
 
     /**
      * Creates a new Indexer instance.
@@ -110,7 +110,7 @@ class Indexer
          * @param  list<string>  $bases  posts, terms
          */
         do_action('meiliscout/indexes_activated', $bases);
-        MetaValueFlags::finishRun(array_map(static fn (string $base) => $base === 'posts' ? 'post' : 'term', $bases));
+        MetaValueFlags::finishRun(array_map(static fn (string $base): string => $base === 'posts' ? 'post' : 'term', $bases));
 
         if ($migrating !== []) {
             $this->log('success', sprintf('Searches now use %s', implode(', ', array_map([IndexNames::class, 'name'], $migrating))));
@@ -257,7 +257,7 @@ class Indexer
         // Check for changes in post types
         $addedPostTypes = array_diff($currentStructure['post_types'], $lastStructure['post_types']);
         $removedPostTypes = array_diff($lastStructure['post_types'], $currentStructure['post_types']);
-        if (! empty($addedPostTypes) || ! empty($removedPostTypes)) {
+        if ($addedPostTypes !== [] || $removedPostTypes !== []) {
             $hasChanged = true;
             $changes['post_types'] = [
                 'added' => array_values($addedPostTypes),
@@ -268,7 +268,7 @@ class Indexer
         // Check for changes in taxonomies
         $addedTaxonomies = array_diff($currentStructure['taxonomies'], $lastStructure['taxonomies']);
         $removedTaxonomies = array_diff($lastStructure['taxonomies'], $currentStructure['taxonomies']);
-        if (! empty($addedTaxonomies) || ! empty($removedTaxonomies)) {
+        if ($addedTaxonomies !== [] || $removedTaxonomies !== []) {
             $hasChanged = true;
             $changes['taxonomies'] = [
                 'added' => array_values($addedTaxonomies),
@@ -279,7 +279,7 @@ class Indexer
         // Check for changes in meta keys
         $addedMetaKeys = array_diff($currentStructure['meta_keys'], $lastStructure['meta_keys']);
         $removedMetaKeys = array_diff($lastStructure['meta_keys'], $currentStructure['meta_keys']);
-        if (! empty($addedMetaKeys) || ! empty($removedMetaKeys)) {
+        if ($addedMetaKeys !== [] || $removedMetaKeys !== []) {
             $hasChanged = true;
             $changes['meta_keys'] = [
                 'added' => array_values($addedMetaKeys),
@@ -341,9 +341,9 @@ class Indexer
             }
 
             $this->log('success', 'Purge completed successfully');
-        } catch (\Exception $e) {
-            $this->log('error', 'Error during purge: '.$e->getMessage());
-            throw $e;
+        } catch (\Exception $exception) {
+            $this->log('error', 'Error during purge: '.$exception->getMessage());
+            throw $exception;
         }
     }
 
@@ -488,7 +488,7 @@ class Indexer
                     }
                 }
 
-                if (! empty($items)) {
+                if ($items !== []) {
                     $batchStats = $this->indexItemsBatch($indexable, $items);
                     $indexed += $batchStats['indexed'];
                     $processed += count($items);
@@ -520,11 +520,11 @@ class Indexer
             $this->log('success', 'Indexing completed successfully', true);
             $this->logger->complete('completed');
             ActivityLog::recordFullIndexation($mode, true, $totalIndexed, (microtime(true) - $start) * 1000, $this->indexNames());
-        } catch (\Exception $e) {
-            $this->log('error', 'Error during indexing: '.$e->getMessage(), true);
+        } catch (\Exception $exception) {
+            $this->log('error', 'Error during indexing: '.$exception->getMessage(), true);
             $this->logger->complete('error');
-            ActivityLog::recordFullIndexation($mode, false, $totalIndexed, (microtime(true) - $start) * 1000, $this->indexNames(), $e->getMessage());
-            throw $e;
+            ActivityLog::recordFullIndexation($mode, false, $totalIndexed, (microtime(true) - $start) * 1000, $this->indexNames(), $exception->getMessage());
+            throw $exception;
         }
     }
 
@@ -535,7 +535,7 @@ class Indexer
      */
     private function indexNames(): array
     {
-        return array_values(array_map(fn (Indexable $indexable) => $indexable->getIndexName(), $this->indexables));
+        return array_values(array_map(fn (Indexable $indexable): string => $indexable->getIndexName(), $this->indexables));
     }
 
     /**
@@ -700,7 +700,7 @@ class Indexer
      */
     private function ensureClient(): void
     {
-        if ($this->client === null) {
+        if (! $this->client instanceof Client) {
             throw new MeilisearchUnavailableException('Meilisearch is not reachable: check the host and the API key.');
         }
     }
@@ -721,7 +721,7 @@ class Indexer
         }
 
         $statuses = array_map(
-            fn (string $status) => sprintf("'%s'", addslashes($status)),
+            fn (string $status): string => sprintf("'%s'", addslashes($status)),
             PostIndexable::indexableStatuses()
         );
 
@@ -730,8 +730,8 @@ class Indexer
                 'filter' => sprintf('post_status NOT IN [%s]', implode(', ', $statuses)),
             ]);
             $this->log('info', 'Documents with a non-indexable status scheduled for deletion');
-        } catch (\Exception $e) {
-            $this->log('error', 'Failed to delete documents with a non-indexable status: '.$e->getMessage());
+        } catch (\Exception $exception) {
+            $this->log('error', 'Failed to delete documents with a non-indexable status: '.$exception->getMessage());
         }
     }
 
@@ -746,8 +746,8 @@ class Indexer
             if ($deleted !== null) {
                 $this->log('info', sprintf('%d documents of deleted content removed from %s', $deleted, $indexName));
             }
-        } catch (\Exception $e) {
-            $this->log('error', 'Failed to remove the documents of deleted content: '.$e->getMessage());
+        } catch (\Exception $exception) {
+            $this->log('error', 'Failed to remove the documents of deleted content: '.$exception->getMessage());
         }
     }
 
@@ -838,7 +838,7 @@ class Indexer
                     }
                 }
 
-                if (! empty($items)) {
+                if ($items !== []) {
                     $batchStats = $this->indexItemsBatch($indexable, $items);
                     $totalIndexed += $batchStats['indexed'];
                     $this->log('info', sprintf(
@@ -860,10 +860,10 @@ class Indexer
 
             $this->log('success', 'Chunk indexing completed successfully', true);
             $this->logger->complete('completed');
-        } catch (\Exception $e) {
-            $this->log('error', 'Error during chunk indexing: '.$e->getMessage(), true);
+        } catch (\Exception $exception) {
+            $this->log('error', 'Error during chunk indexing: '.$exception->getMessage(), true);
             $this->logger->complete('error');
-            throw $e;
+            throw $exception;
         }
     }
 
@@ -928,7 +928,7 @@ class Indexer
             }
         }
 
-        if (! empty($documents)) {
+        if ($documents !== []) {
             try {
                 $index = $this->client->index($indexable->getIndexName());
                 $index->addDocuments($documents);
@@ -961,9 +961,9 @@ class Indexer
             // One GET for this index: the index list is paginated, 20 at a time
             $this->client->getIndex($indexName);
             $this->indexExistsCache[$indexName] = true;
-        } catch (ApiException $e) {
-            if ($e->httpStatus !== 404) {
-                throw $e;
+        } catch (ApiException $apiException) {
+            if ($apiException->httpStatus !== 404) {
+                throw $apiException;
             }
 
             $this->indexExistsCache[$indexName] = false;

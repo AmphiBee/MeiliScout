@@ -22,12 +22,12 @@ class IndexationServiceProvider extends ServiceProvider
     /**
      * Delay in seconds before a scheduled indexation runs.
      */
-    private const SCHEDULE_DELAY = 10;
+    private const int SCHEDULE_DELAY = 10;
 
     /**
      * A full indexation that keeps the indexes while it runs.
      */
-    private const IN_PLACE_INDEXATION = [
+    private const array IN_PLACE_INDEXATION = [
         'clear_indices' => false,
         'index_posts' => true,
         'index_taxonomies' => true,
@@ -35,10 +35,8 @@ class IndexationServiceProvider extends ServiceProvider
 
     /**
      * Registers the service provider's hooks and actions.
-     *
-     * @return void
      */
-    public function register()
+    public function register(): void
     {
         if (! ClientFactory::isConfigured()) {
             return;
@@ -67,9 +65,8 @@ class IndexationServiceProvider extends ServiceProvider
      * Processes the actual indexation.
      *
      * @param  array  $options  Indexation options
-     * @return void
      */
-    public function processIndexation($options)
+    public function processIndexation(array $options): void
     {
         $indexer = new Indexer;
         $indexer->index($options['clear_indices']);

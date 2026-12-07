@@ -44,13 +44,13 @@ class ConfigCommand
 
         try {
             $document = Transfer::export($only, (bool) ($assocArgs['include-env'] ?? false));
-        } catch (\LogicException $e) {
-            WP_CLI::error($e->getMessage());
+        } catch (\LogicException $logicException) {
+            WP_CLI::error($logicException->getMessage());
 
             return;
         }
 
-        $json = (string) json_encode($document, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES).PHP_EOL;
+        $json = json_encode($document, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES).PHP_EOL;
 
         if (isset($args[0])) {
             if (file_put_contents($args[0], $json) === false) {
@@ -109,8 +109,8 @@ class ConfigCommand
 
         try {
             $document = Transfer::parse((string) file_get_contents($file));
-        } catch (ImportException $e) {
-            WP_CLI::error($e->getMessage());
+        } catch (ImportException $importException) {
+            WP_CLI::error($importException->getMessage());
 
             return;
         }
@@ -198,7 +198,7 @@ class ConfigCommand
             return null;
         }
 
-        return array_values(array_filter(array_map('trim', explode(',', $value))));
+        return array_values(array_filter(array_map(trim(...), explode(',', $value))));
     }
 
     /**
@@ -217,7 +217,7 @@ class ConfigCommand
     {
         return match (true) {
             is_bool($value) => $value ? 'on' : 'off',
-            is_array($value) && array_is_list($value) => $value === [] ? '(none)' : implode(', ', array_map(fn ($v) => (string) (is_scalar($v) ? $v : json_encode($v)), $value)),
+            is_array($value) && array_is_list($value) => $value === [] ? '(none)' : implode(', ', array_map(fn ($v): string => (string) (is_scalar($v) ? $v : json_encode($v)), $value)),
             is_array($value) || is_object($value) => (string) json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
             $value === null || $value === '' => '(none)',
             default => (string) $value,

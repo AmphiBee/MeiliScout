@@ -16,7 +16,7 @@ final class SecretGuard
     /**
      * A name that is one of these words, or holds one between underscores or dashes.
      */
-    private const PATTERN = '/(^|[_\-.])(key|token|secret|password|passwd|pass|salt|credentials?)($|[_\-.])/i';
+    private const string PATTERN = '/(^|[_\-.])(key|token|secret|password|passwd|pass|salt|credentials?)($|[_\-.])/i';
 
     /**
      * @param  array<mixed>  $document

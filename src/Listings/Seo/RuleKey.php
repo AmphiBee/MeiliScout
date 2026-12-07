@@ -20,9 +20,9 @@ use Pollora\MeiliScout\Listings\State\ListingState;
  */
 final class RuleKey
 {
-    public const MAX_DEPTH = 2;
+    public const int MAX_DEPTH = 2;
 
-    public const ANY = '*';
+    public const string ANY = '*';
 
     /**
      * The facets a key may name: a listing's taxonomy lists.
@@ -33,7 +33,7 @@ final class RuleKey
     {
         return array_values(array_filter(
             $definition->facets,
-            fn (FacetDefinition $facet) => $facet->isTaxonomy() && $facet->type === FacetDefinition::LIST
+            fn (FacetDefinition $facet): bool => $facet->isTaxonomy() && $facet->type === FacetDefinition::LIST
         ));
     }
 
@@ -173,7 +173,7 @@ final class RuleKey
             $keys = $next;
         }
 
-        usort($keys, fn (string $a, string $b) => self::specificity($b) <=> self::specificity($a));
+        usort($keys, fn (string $a, string $b): int => self::specificity($b) <=> self::specificity($a));
 
         return $keys;
     }
@@ -237,7 +237,7 @@ final class RuleKey
         $labels = [];
         foreach ($parts as $name => $value) {
             $facet = $definition->facet($name);
-            $valueLabel = $value === self::ANY ? __('any', 'meiliscout') : ($facet !== null ? $termName($facet->name, (int) $value) : null) ?? '#'.$value;
+            $valueLabel = $value === self::ANY ? __('any', 'meiliscout') : ($facet instanceof FacetDefinition ? $termName($facet->name, (int) $value) : null) ?? '#'.$value;
             $labels[] = ($facet->label ?? $name).': '.$valueLabel;
         }
 

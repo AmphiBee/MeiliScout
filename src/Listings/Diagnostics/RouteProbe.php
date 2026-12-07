@@ -22,7 +22,7 @@ final class RouteProbe
     /**
      * A slug no term has.
      */
-    private const MISSING = 'meiliscout-no-such-term';
+    private const string MISSING = 'meiliscout-no-such-term';
 
     /**
      * @return list<array{label: string, url: string, expected: int, status: int, ok: bool, note: string}>
@@ -49,7 +49,7 @@ final class RouteProbe
             foreach ($definition->pathFacets() as $facet) {
                 $values = array_values(array_filter(
                     $result->facets[$facet->key]['options'] ?? [],
-                    fn (array $option) => $option['count'] > 0
+                    fn (array $option): bool => $option['count'] > 0
                 ));
 
                 if ($values !== []) {
@@ -71,7 +71,7 @@ final class RouteProbe
                 }
             }
 
-            return array_map(fn (array $probe) => array_diff_key($probe, ['body' => true, 'location' => true]), $probes);
+            return array_map(fn (array $probe): array => array_diff_key($probe, ['body' => true, 'location' => true]), $probes);
         });
     }
 

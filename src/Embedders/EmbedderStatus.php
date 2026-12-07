@@ -20,11 +20,11 @@ use function wp_timezone;
  */
 final class EmbedderStatus
 {
-    private const UNKNOWN = 'unknown';
+    private const string UNKNOWN = 'unknown';
 
-    private const NONE = '-';
+    private const string NONE = '-';
 
-    private const DATE_FORMAT = 'Y-m-d H:i';
+    private const string DATE_FORMAT = 'Y-m-d H:i';
 
     public function __construct(private readonly Client $client) {}
 
@@ -107,8 +107,8 @@ final class EmbedderStatus
                 'failed' => $lastFailure === null ? 0 : $this->failuresSinceLastSuccess($indexName),
                 'last_failure' => is_string($lastFailure['enqueuedAt'] ?? null) ? $lastFailure['enqueuedAt'] : null,
             ];
-        } catch (\Throwable $e) {
-            error_log("MeiliScout: could not read the state of the index {$indexName}: ".$e->getMessage());
+        } catch (\Throwable $throwable) {
+            error_log("MeiliScout: could not read the state of the index {$indexName}: ".$throwable->getMessage());
 
             return ['documents' => null, 'embedded' => null, 'failed' => null, 'last_failure' => null];
         }

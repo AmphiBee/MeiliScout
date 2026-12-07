@@ -27,7 +27,7 @@ final class FacetClauses
     /**
      * Stands for a number in a range's bound templates.
      */
-    private const NUMBER = 987654321;
+    private const int NUMBER = 987654321;
 
     /**
      * The WP_Query arguments of a facet's selection, empty when it has none.
@@ -66,7 +66,7 @@ final class FacetClauses
         }
 
         if ($facet->isDate()) {
-            return ['date_query' => [['relation' => 'OR', ...array_map(fn (string $year) => self::yearClause($facet, $year), $values)]]];
+            return ['date_query' => [['relation' => 'OR', ...array_map(fn (string $year): array => self::yearClause($facet, $year), $values)]]];
         }
 
         if ($facet->type === FacetDefinition::BOOLEAN) {
@@ -74,16 +74,16 @@ final class FacetClauses
         }
 
         if ($facet->isTaxonomy()) {
-            $clause = fn (array $terms, string $operator) => ['taxonomy' => $facet->name, 'field' => 'slug', 'terms' => $terms, 'operator' => $operator, 'include_children' => $facet->hierarchical];
+            $clause = fn (array $terms, string $operator): array => ['taxonomy' => $facet->name, 'field' => 'slug', 'terms' => $terms, 'operator' => $operator, 'include_children' => $facet->hierarchical];
 
             return ['tax_query' => $facet->logic === 'or'
                 ? [$clause($values, 'IN')]
-                : array_map(fn (string $value) => $clause([$value], 'IN'), $values)];
+                : array_map(fn (string $value): array => $clause([$value], 'IN'), $values)];
         }
 
         return ['meta_query' => $facet->logic === 'or'
             ? [['key' => $facet->name, 'value' => $values, 'compare' => 'IN']]
-            : array_map(fn (string $value) => ['key' => $facet->name, 'value' => $value, 'compare' => '='], $values)];
+            : array_map(fn (string $value): array => ['key' => $facet->name, 'value' => $value, 'compare' => '='], $values)];
     }
 
     /**
@@ -124,14 +124,14 @@ final class FacetClauses
         // A date range: the date builder's bounds of a day known, its timestamps standing for {n}
         // (the upper bound's is the day's last second: the client adds it, UrlCodec::clauseNumber())
         if ($facet->isDateRange()) {
-            $template = fn (string $bound, string $stamp) => str_replace($stamp, '{n}', self::build(new DateQueryBuilder, ['date_query' => [
+            $template = fn (string $bound, string $stamp): string => str_replace($stamp, '{n}', self::build(new DateQueryBuilder, ['date_query' => [
                 [$bound => '2000-01-01', 'inclusive' => true, 'column' => $facet->name],
             ]]));
 
             return ['min' => $template('after', '946684800'), 'max' => $template('before', '946771199')];
         }
 
-        $template = fn (string $compare) => str_replace((string) self::NUMBER, '{n}', self::build(new MetaQueryBuilder, ['meta_query' => [
+        $template = fn (string $compare): string => str_replace((string) self::NUMBER, '{n}', self::build(new MetaQueryBuilder, ['meta_query' => [
             ['key' => $facet->name, 'value' => self::NUMBER, 'compare' => $compare, 'type' => $facet->numericType()],
         ]]));
 

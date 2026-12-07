@@ -11,7 +11,7 @@ namespace Pollora\MeiliScout\Listings\Seo;
  */
 final class SeoRule
 {
-    public const FIELDS = ['title', 'description', 'h1', 'intro', 'faq'];
+    public const array FIELDS = ['title', 'description', 'h1', 'intro', 'faq'];
 
     /**
      * @param  string  $locale  A WordPress locale, or '' for every language

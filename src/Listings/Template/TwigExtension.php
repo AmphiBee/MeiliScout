@@ -45,12 +45,12 @@ final class TwigExtension extends AbstractExtension
         $html = ['is_safe' => ['html']];
 
         return [
-            new TwigFunction('meiliscout_listing', fn (string $id, array $args = []) => meiliscout_get_listing($id, $args), $html),
-            new TwigFunction('meiliscout_listing_part', fn (string $id, string $part, array $args = []) => meiliscout_get_listing_part($id, $part, $args), $html),
-            new TwigFunction('meiliscout_facet', fn (string $id, string $facet) => meiliscout_get_listing_part($id, 'facet', ['facet' => $facet]), $html),
-            new TwigFunction('meiliscout_active_filters', fn (string $id) => meiliscout_get_listing_part($id, 'active'), $html),
-            new TwigFunction('meiliscout_listing_results', fn (string $id) => meiliscout_get_listing_part($id, 'results'), $html),
-            new TwigFunction('meiliscout_pagination', fn (string $id) => meiliscout_get_listing_part($id, 'pagination'), $html),
+            new TwigFunction('meiliscout_listing', fn (string $id, array $args = []): string => meiliscout_get_listing($id, $args), $html),
+            new TwigFunction('meiliscout_listing_part', fn (string $id, string $part, array $args = []): string => meiliscout_get_listing_part($id, $part, $args), $html),
+            new TwigFunction('meiliscout_facet', fn (string $id, string $facet): string => meiliscout_get_listing_part($id, 'facet', ['facet' => $facet]), $html),
+            new TwigFunction('meiliscout_active_filters', fn (string $id): string => meiliscout_get_listing_part($id, 'active'), $html),
+            new TwigFunction('meiliscout_listing_results', fn (string $id): string => meiliscout_get_listing_part($id, 'results'), $html),
+            new TwigFunction('meiliscout_pagination', fn (string $id): string => meiliscout_get_listing_part($id, 'pagination'), $html),
         ];
     }
 }

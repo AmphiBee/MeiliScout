@@ -29,7 +29,7 @@ final class TermSqlFilters
     /**
      * The filters of WP_Term_Query::get_terms() that change its SQL.
      */
-    public const HOOKS = ['get_terms_orderby', 'list_terms_exclusions', 'get_terms_fields', 'terms_clauses'];
+    public const array HOOKS = ['get_terms_orderby', 'list_terms_exclusions', 'get_terms_fields', 'terms_clauses'];
 
     /**
      * Open frames, from the oldest: the query, what each filter was given, and the filters that changed something.

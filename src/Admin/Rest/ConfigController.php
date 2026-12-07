@@ -76,8 +76,8 @@ final class ConfigController extends Controller
 
         try {
             $document = Transfer::parse($file);
-        } catch (ImportException $e) {
-            return new WP_Error('meiliscout_'.$e->reason, $e->getMessage(), ['status' => $e->reason === 'too_large' ? 413 : 400]);
+        } catch (ImportException $importException) {
+            return new WP_Error('meiliscout_'.$importException->reason, $importException->getMessage(), ['status' => $importException->reason === 'too_large' ? 413 : 400]);
         }
 
         $only = $this->names($request, 'sections');
@@ -128,6 +128,6 @@ final class ConfigController extends Controller
     {
         $value = $request->get_param($param);
 
-        return is_array($value) ? array_values(array_filter($value, 'is_string')) : [];
+        return is_array($value) ? array_values(array_filter($value, is_string(...))) : [];
     }
 }

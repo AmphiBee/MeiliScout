@@ -18,13 +18,13 @@ use Pollora\MeiliScout\Suggest\Template\SuggestTemplate;
  */
 final class SuggestDefinition
 {
-    public const MAX_LIMIT = 20;
+    public const int MAX_LIMIT = 20;
 
     /**
      * `direct`: the browser asks Meilisearch with a token. `rest`: it asks
      * WordPress, which asks Meilisearch: for a Meilisearch no browser can reach.
      */
-    public const TRANSPORTS = ['direct', 'rest'];
+    public const array TRANSPORTS = ['direct', 'rest'];
 
     /**
      * @param  array<string, SuggestSource>  $sources  By key, in display order
@@ -166,7 +166,7 @@ final class SuggestDefinition
 
             $isPosts = $type === SuggestSource::POSTS;
             $field = $isPosts ? 'post_types' : 'taxonomies';
-            $objects = array_values(array_map('strval', (array) ($source[$field] ?? [])));
+            $objects = array_values(array_map(strval(...), (array) ($source[$field] ?? [])));
 
             if ($objects === []) {
                 $errors[] = sprintf('The source "%s": %s is required.', $key, $field);

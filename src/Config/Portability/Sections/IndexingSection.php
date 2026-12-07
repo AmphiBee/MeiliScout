@@ -29,7 +29,7 @@ final class IndexingSection implements Section
     /**
      * Fields whose change makes the index out of date.
      */
-    private const STRUCTURE = ['post_types', 'taxonomies', 'meta_keys', 'term_meta_keys', 'index_private', 'searchable_attributes'];
+    private const array STRUCTURE = ['post_types', 'taxonomies', 'meta_keys', 'term_meta_keys', 'index_private', 'searchable_attributes'];
 
     public function key(): string
     {
@@ -147,7 +147,7 @@ final class IndexingSection implements Section
                 $attributes ??= [];
                 // What the admin would accept once the meta keys are saved
                 $allowed = SearchableAttributes::availableFor($incoming['meta_keys'] ?? $current['meta_keys']);
-                $kept = array_values(array_filter($attributes, static fn (string $a) => in_array($a, $allowed, true)));
+                $kept = array_values(array_filter($attributes, static fn (string $a): bool => in_array($a, $allowed, true)));
 
                 foreach (array_diff($attributes, $kept) as $dropped) {
                     $plan->warn(sprintf(
@@ -302,6 +302,6 @@ final class IndexingSection implements Section
      */
     private function strings(mixed $value): array
     {
-        return array_values(array_filter((array) $value, 'is_string'));
+        return array_values(array_filter((array) $value, is_string(...)));
     }
 }

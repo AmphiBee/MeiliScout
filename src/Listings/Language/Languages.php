@@ -13,7 +13,7 @@ final class Languages
 
     public static function adapter(): LanguageAdapter
     {
-        if (self::$adapter === null) {
+        if (! self::$adapter instanceof LanguageAdapter) {
             $adapter = match (true) {
                 Polylang::active() => new Polylang,
                 Wpml::active() => new Wpml,

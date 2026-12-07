@@ -29,7 +29,7 @@ use Pollora\MeiliScout\Listings\Definition\ListingDefinition;
  */
 final class UrlCodec
 {
-    private const MAX_SEARCH = 200;
+    private const int MAX_SEARCH = 200;
 
     public static function fromQueryString(ListingDefinition $definition, string $query, int $page = 1): ListingState
     {
@@ -201,7 +201,7 @@ final class UrlCodec
             return null;
         }
 
-        $segments = array_values(array_filter(explode('/', substr($path, strlen($basePath))), fn ($segment) => $segment !== ''));
+        $segments = array_values(array_filter(explode('/', substr($path, strlen($basePath))), fn ($segment): bool => $segment !== ''));
         $page = 1;
         $fromPath = [];
 
@@ -268,7 +268,7 @@ final class UrlCodec
             $values = array_values(array_filter(array_map(
                 static fn (string $value) => sanitize_title($value),
                 explode(',', substr($segment, strlen($prefix)))
-            ), static fn (string $value) => $value !== ''));
+            ), static fn (string $value): bool => $value !== ''));
 
             return $values === [] ? null : [$facet->key, $values];
         }
@@ -285,7 +285,7 @@ final class UrlCodec
     {
         $state = self::fromRequest($definition, $path, $query, $base);
 
-        if ($state === null) {
+        if (! $state instanceof ListingState) {
             return null;
         }
 
@@ -323,7 +323,7 @@ final class UrlCodec
      */
     public static function day(string $date): ?float
     {
-        $parts = array_map('intval', explode('-', $date));
+        $parts = array_map(intval(...), explode('-', $date));
 
         return count($parts) === 3 && checkdate($parts[1], $parts[2], $parts[0]) ? (float) gmmktime(0, 0, 0, $parts[1], $parts[2], $parts[0]) : null;
     }
@@ -395,7 +395,7 @@ final class UrlCodec
      */
     private static function encodedValues(FacetDefinition $facet, array $values): string
     {
-        return implode(',', array_map(static fn (string $value) => rawurlencode($facet->isTaxonomy() ? rawurldecode($value) : $value), $values));
+        return implode(',', array_map(static fn (string $value): string => rawurlencode($facet->isTaxonomy() ? rawurldecode($value) : $value), $values));
     }
 
     /**

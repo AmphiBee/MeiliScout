@@ -130,9 +130,9 @@ abstract class AbstractSingleIndexer
 
             return true;
 
-        } catch (Exception $e) {
-            $this->logOperation('error', 'Failed to index item: '.$e->getMessage());
-            throw $e;
+        } catch (Exception $exception) {
+            $this->logOperation('error', 'Failed to index item: '.$exception->getMessage());
+            throw $exception;
         }
     }
 
@@ -160,8 +160,8 @@ abstract class AbstractSingleIndexer
 
             return true;
 
-        } catch (Exception $e) {
-            $this->logOperation('error', "Failed to remove item {$itemId}: ".$e->getMessage());
+        } catch (Exception $exception) {
+            $this->logOperation('error', "Failed to remove item {$itemId}: ".$exception->getMessage());
 
             return false;
         }
@@ -248,7 +248,7 @@ abstract class AbstractSingleIndexer
      */
     protected function client(): Client
     {
-        if ($this->client === null) {
+        if (! $this->client instanceof Client) {
             throw new MeilisearchUnavailableException('Meilisearch is not reachable: check the host and the API key.');
         }
 
@@ -343,8 +343,8 @@ abstract class AbstractSingleIndexer
             if ($this->indexExists($mirrorName)) {
                 $write($this->client()->index($mirrorName));
             }
-        } catch (Exception $e) {
-            $this->logOperation('error', "Failed to update the index searches still read ({$mirrorName}): ".$e->getMessage());
+        } catch (Exception $exception) {
+            $this->logOperation('error', "Failed to update the index searches still read ({$mirrorName}): ".$exception->getMessage());
         }
     }
 
@@ -538,10 +538,10 @@ abstract class AbstractSingleIndexer
             // Settings are sent only when they changed: each update is a task, often a full re-index
             IndexSettings::pushIfChanged($index, $indexName, $settings);
 
-        } catch (Exception $e) {
+        } catch (Exception $exception) {
             $indexName = $this->indexable()->getIndexName();
-            $this->logOperation('error', "Failed to ensure index '{$indexName}' exists: ".$e->getMessage());
-            throw $e;
+            $this->logOperation('error', "Failed to ensure index '{$indexName}' exists: ".$exception->getMessage());
+            throw $exception;
         }
     }
 
@@ -564,9 +564,9 @@ abstract class AbstractSingleIndexer
             // One GET for this index: the index list is paginated, 20 at a time
             $this->client()->getIndex($indexName);
             self::$indexExistsCache[$indexName] = true;
-        } catch (ApiException $e) {
-            if ($e->httpStatus !== 404) {
-                throw $e;
+        } catch (ApiException $apiException) {
+            if ($apiException->httpStatus !== 404) {
+                throw $apiException;
             }
 
             self::$indexExistsCache[$indexName] = false;

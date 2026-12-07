@@ -55,10 +55,10 @@ final class IndexingTask
 
         try {
             $result = $this->dispatch($task);
-        } catch (\Throwable $e) {
-            ActivityLog::recordTask($task, $label, false, 0, $this->since($start), $e->getMessage());
+        } catch (\Throwable $throwable) {
+            ActivityLog::recordTask($task, $label, false, 0, $this->since($start), $throwable->getMessage());
 
-            throw $e;
+            throw $throwable;
         }
 
         $error = $this->postIndexer->lastError() ?? $this->taxonomyIndexer->lastError();

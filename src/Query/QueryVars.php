@@ -43,11 +43,11 @@ final class QueryVars
         $wp = self::wp($query);
 
         // WP_Query::get_posts() leaves the taxonomies out of a singular query (Polylang's language among them)
-        if ($wp !== null && $wp->is_singular) {
+        if ($wp instanceof WP_Query && $wp->is_singular) {
             return [];
         }
 
-        if ($wp !== null && $wp->tax_query instanceof WP_Tax_Query) {
+        if ($wp instanceof WP_Query && $wp->tax_query instanceof WP_Tax_Query) {
             return $wp->tax_query->queries;
         }
 
@@ -67,7 +67,7 @@ final class QueryVars
 
         // Set by WP_Query::get_posts(), before posts_pre_query
         // @phpstan-ignore instanceof.alwaysTrue
-        if ($wp !== null && $wp->meta_query instanceof WP_Meta_Query) {
+        if ($wp instanceof WP_Query && $wp->meta_query instanceof WP_Meta_Query) {
             return $wp->meta_query->queries;
         }
 
@@ -81,7 +81,7 @@ final class QueryVars
 
         // WP_Query sets meta_value to '' by default: no value
         $value = $query->get('meta_value');
-        if ($value !== null && $value !== '' && $value !== []) {
+        if (! in_array($value, [null, '', []], true)) {
             $primary['value'] = $value;
         }
 
@@ -109,8 +109,8 @@ final class QueryVars
         $postType = $query->get('post_type');
         $wp = self::wp($query);
 
-        if ($postType === null || $postType === '' || $postType === []) {
-            $postType = $wp !== null ? self::impliedPostType($wp) : self::impliedPostTypeWithoutWordPress($query);
+        if (in_array($postType, [null, '', []], true)) {
+            $postType = $wp instanceof WP_Query ? self::impliedPostType($wp) : self::impliedPostTypeWithoutWordPress($query);
         }
 
         if ($postType === 'any' || $postType === ['any']) {
@@ -121,7 +121,7 @@ final class QueryVars
             return array_values(get_post_types(['exclude_from_search' => false]));
         }
 
-        return array_values(array_map('strval', (array) $postType));
+        return array_values(array_map(strval(...), (array) $postType));
     }
 
     /**
@@ -141,7 +141,7 @@ final class QueryVars
 
         return ! empty($query->get('nopaging'))
             || (int) $query->get('posts_per_page') === -1
-            || ($wp !== null && $wp->is_singular);
+            || ($wp instanceof WP_Query && $wp->is_singular);
     }
 
     /**

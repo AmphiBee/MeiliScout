@@ -36,7 +36,7 @@ final class Translations
      */
     public static function onListing(): bool
     {
-        return SeoPolicy::currentResult() !== null;
+        return SeoPolicy::currentResult() instanceof ListingResult;
     }
 
     /**
@@ -78,7 +78,7 @@ final class Translations
             }
         }
 
-        return array_filter($hreflangs, fn ($url) => in_array($url, $indexable, true));
+        return array_filter($hreflangs, fn ($url): bool => in_array($url, $indexable, true));
     }
 
     /**
@@ -94,7 +94,7 @@ final class Translations
 
         $result = SeoPolicy::currentResult();
 
-        return self::$views[$language] = $result === null ? null : self::of($result, $language);
+        return self::$views[$language] = $result instanceof ListingResult ? self::of($result, $language) : null;
     }
 
     /**
@@ -114,7 +114,7 @@ final class Translations
         }
 
         $state = self::translatedState($definition, $result->state, $language);
-        if ($state === null) {
+        if (! $state instanceof ListingState) {
             return null;
         }
 
@@ -153,8 +153,8 @@ final class Translations
             $translated = [];
             foreach ($state->valuesOf($facet->key) as $slug) {
                 $term = $adapter->findTerm($slug, $facet->name);
-                $other = $term === null ? null : $adapter->translateTerm($term, $language);
-                if ($other === null) {
+                $other = $term instanceof \WP_Term ? $adapter->translateTerm($term, $language) : null;
+                if (! $other instanceof \WP_Term) {
                     return null;
                 }
                 $translated[] = $other->slug;

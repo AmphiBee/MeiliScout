@@ -16,9 +16,9 @@ use Pollora\MeiliScout\Listings\Seo\Sitemap\SitemapEntries;
  */
 final class SeoRules
 {
-    public const VERSION = 1;
+    public const int VERSION = 1;
 
-    private const VERSION_OPTION = 'meiliscout_seo_rules_version';
+    private const string VERSION_OPTION = 'meiliscout_seo_rules_version';
 
     public static function table(): string
     {

@@ -22,7 +22,7 @@ use Pollora\MeiliScout\Services\IndexSettings;
  */
 final class DocumentWriter
 {
-    private const NOT_FOUND = 404;
+    private const int NOT_FOUND = 404;
 
     public function __construct(private readonly Client $client) {}
 
@@ -97,9 +97,9 @@ final class DocumentWriter
             $this->client->getIndex($indexName);
 
             return true;
-        } catch (ApiException $e) {
-            if ($e->httpStatus !== self::NOT_FOUND) {
-                throw $e;
+        } catch (ApiException $apiException) {
+            if ($apiException->httpStatus !== self::NOT_FOUND) {
+                throw $apiException;
             }
 
             return false;

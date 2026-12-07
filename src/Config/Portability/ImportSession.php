@@ -17,7 +17,7 @@ use function wp_generate_password;
  */
 final class ImportSession
 {
-    private const LIFETIME = 900;
+    private const int LIFETIME = 900;
 
     /**
      * @param  array<string, mixed>  $document

@@ -29,7 +29,7 @@ class PostSingleIndexer extends AbstractSingleIndexer
     /**
      * Number of posts loaded per query when re-indexing a term's posts.
      */
-    private const TERM_REINDEX_BATCH_SIZE = 100;
+    private const int TERM_REINDEX_BATCH_SIZE = 100;
 
     /**
      * Ensures the index exists, but only checks once per session.
@@ -144,8 +144,8 @@ class PostSingleIndexer extends AbstractSingleIndexer
 
             $this->logOperation('success', "Re-indexed {$reindexedCount} posts for term {$termId} in taxonomy {$taxonomy}");
 
-        } catch (Exception $e) {
-            $this->logOperation('error', "Failed to re-index posts for term {$termId}: ".$e->getMessage());
+        } catch (Exception $exception) {
+            $this->logOperation('error', "Failed to re-index posts for term {$termId}: ".$exception->getMessage());
         }
 
         return $reindexedCount;
@@ -162,7 +162,7 @@ class PostSingleIndexer extends AbstractSingleIndexer
      */
     public function indexPosts(array $posts, ?Indexable $indexable): array
     {
-        if ($indexable) {
+        if ($indexable instanceof Indexable) {
             $this->indexable = $indexable;
         }
 
@@ -172,7 +172,7 @@ class PostSingleIndexer extends AbstractSingleIndexer
             'errors' => 0,
         ];
 
-        if (empty($posts)) {
+        if ($posts === []) {
             return $statistics;
         }
 
@@ -198,7 +198,7 @@ class PostSingleIndexer extends AbstractSingleIndexer
             }
         }
 
-        if (empty($postsToIndex)) {
+        if ($postsToIndex === []) {
             return $statistics;
         }
 
@@ -226,7 +226,7 @@ class PostSingleIndexer extends AbstractSingleIndexer
             }
 
             // Send the documents in bounded requests, then drop the dependent documents no longer brought along
-            if (! empty($documents)) {
+            if ($documents !== []) {
                 $index = $this->client()->index($indexable->getIndexName());
                 $this->writeWithDependentDocuments($index, $documents, $formattedIds);
                 $statistics['indexed'] = count($formattedIds);
@@ -236,9 +236,9 @@ class PostSingleIndexer extends AbstractSingleIndexer
             unset($documents, $formattedIds, $postsToIndex);
             gc_collect_cycles();
 
-        } catch (Exception $e) {
+        } catch (Exception $exception) {
             $statistics['errors'] += count($postsToIndex) - $statistics['indexed'];
-            $this->logOperation('error', 'Batch indexing failed: '.$e->getMessage());
+            $this->logOperation('error', 'Batch indexing failed: '.$exception->getMessage());
         }
 
         return $statistics;

@@ -12,11 +12,11 @@ use Pollora\MeiliScout\Listings\Language\Languages;
  */
 final class FacetDefinition
 {
-    public const LIST = 'list';
+    public const string LIST = 'list';
 
-    public const RANGE = 'range';
+    public const string RANGE = 'range';
 
-    public const BOOLEAN = 'boolean';
+    public const string BOOLEAN = 'boolean';
 
     /**
      * @param  'taxonomy'|'meta'|'author'|'date'  $source  A date facet reads post_date or post_modified ($name)

@@ -6,6 +6,7 @@ namespace Pollora\MeiliScout\Documents;
 
 use function apply_filters;
 
+use Meilisearch\Client;
 use Pollora\MeiliScout\Config\RealtimeIndexing;
 use Pollora\MeiliScout\Contracts\Indexable;
 use Pollora\MeiliScout\Indexables\PostIndexable;
@@ -27,11 +28,11 @@ final class ItemSync
     /**
      * The type of the queue's tasks about documents.
      */
-    public const TASK_TYPE = 'documents';
+    public const string TASK_TYPE = 'documents';
 
-    public const SYNC = 'sync';
+    public const string SYNC = 'sync';
 
-    public const DELETE = 'delete';
+    public const string DELETE = 'delete';
 
     public function __construct(
         private readonly ?DocumentWriter $writer,
@@ -46,7 +47,7 @@ final class ItemSync
         $client = ClientFactory::getClient();
         $queued = RealtimeIndexing::mode() === RealtimeIndexing::ASYNC;
 
-        return new self($client !== null ? new DocumentWriter($client) : null, $queued ? new AsyncIndexingQueue : null);
+        return new self($client instanceof Client ? new DocumentWriter($client) : null, $queued ? new AsyncIndexingQueue : null);
     }
 
     /**
@@ -69,7 +70,7 @@ final class ItemSync
 
         $queue = $this->queueFor($indexable);
 
-        if ($queue !== null) {
+        if ($queue instanceof AsyncIndexingQueue) {
             $queue->enqueueDocuments(self::SYNC, $indexable->getIndexName(), ['documents' => $documents], sprintf('%s (%d)', $indexable->getIndexName(), count($documents)));
 
             return count($documents);
@@ -91,7 +92,7 @@ final class ItemSync
 
         $queue = $this->queueFor($indexable);
 
-        if ($queue !== null) {
+        if ($queue instanceof AsyncIndexingQueue) {
             $queue->enqueueDocuments(self::DELETE, $indexable->getIndexName(), ['filter' => $filter], sprintf('%s: %s', $indexable->getIndexName(), $filter));
 
             return;
@@ -113,7 +114,7 @@ final class ItemSync
         $indexName = (string) ($extra['index'] ?? '');
         $indexable = self::registered($indexName);
 
-        if ($indexable === null) {
+        if (! $indexable instanceof Indexable) {
             throw new UnknownIndexException("No indexable of meiliscout/indexables writes to the index {$indexName}.");
         }
 
@@ -123,7 +124,7 @@ final class ItemSync
             return 1;
         }
 
-        $documents = array_values(array_filter((array) ($extra['documents'] ?? []), 'is_array'));
+        $documents = array_values(array_filter((array) ($extra['documents'] ?? []), is_array(...)));
         $this->writer()->write($indexable, $documents);
 
         return count($documents);
@@ -160,7 +161,7 @@ final class ItemSync
      */
     private function queueFor(Indexable $indexable): ?AsyncIndexingQueue
     {
-        return $this->queue !== null && self::registered($indexable->getIndexName()) !== null ? $this->queue : null;
+        return $this->queue instanceof AsyncIndexingQueue && self::registered($indexable->getIndexName()) instanceof Indexable ? $this->queue : null;
     }
 
     private function skipped(): bool

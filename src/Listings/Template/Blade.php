@@ -21,7 +21,7 @@ use Illuminate\View\Compilers\BladeCompiler;
  */
 final class Blade
 {
-    public const NAMESPACE = 'meiliscout';
+    public const string NAMESPACE = 'meiliscout';
 
     public static function boot(): void
     {
@@ -42,8 +42,8 @@ final class Blade
             if (is_object($app) && method_exists($app, 'bound') && $app->bound('blade.compiler')) {
                 self::register($app->make('blade.compiler'));
             }
-        } catch (\Throwable $e) {
-            error_log('MeiliScout: could not register the Blade components: '.$e->getMessage());
+        } catch (\Throwable $throwable) {
+            error_log('MeiliScout: could not register the Blade components: '.$throwable->getMessage());
         }
     }
 

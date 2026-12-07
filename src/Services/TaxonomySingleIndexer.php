@@ -86,11 +86,11 @@ class TaxonomySingleIndexer extends AbstractSingleIndexer
             'errors' => 0,
         ];
 
-        if ($indexable) {
+        if ($indexable instanceof Indexable) {
             $this->indexable = $indexable;
         }
 
-        if (empty($terms)) {
+        if ($terms === []) {
             return $statistics;
         }
 
@@ -113,7 +113,7 @@ class TaxonomySingleIndexer extends AbstractSingleIndexer
             }
         }
 
-        if (empty($termsToIndex)) {
+        if ($termsToIndex === []) {
             return $statistics;
         }
 
@@ -140,7 +140,7 @@ class TaxonomySingleIndexer extends AbstractSingleIndexer
             }
 
             // Send all documents in a single API call
-            if (! empty($documents)) {
+            if ($documents !== []) {
                 $index = $this->client()->index($indexable->getIndexName());
                 $index->addDocuments($documents);
                 $statistics['indexed'] = count($documents);
@@ -152,9 +152,9 @@ class TaxonomySingleIndexer extends AbstractSingleIndexer
             unset($documents, $termsToIndex);
             gc_collect_cycles();
 
-        } catch (Exception $e) {
+        } catch (Exception $exception) {
             $statistics['errors'] += count($termsToIndex) - $statistics['indexed'];
-            $this->logOperation('error', 'Batch indexing failed: '.$e->getMessage());
+            $this->logOperation('error', 'Batch indexing failed: '.$exception->getMessage());
         }
 
         return $statistics;

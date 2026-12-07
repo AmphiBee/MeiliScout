@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Suggest\Render;
 
+use Illuminate\Contracts\View\Factory;
 use Pollora\MeiliScout\Listings\Template\Engines;
 use Pollora\MeiliScout\Suggest\Definition\SuggestDefinition;
 use Pollora\MeiliScout\Suggest\Definition\SuggestSource;
@@ -83,7 +84,7 @@ final class Templates
 
         /** @var mixed $filtered */
         return is_array($filtered) && is_string($filtered['markup'] ?? null) && is_array($filtered['fields'] ?? null)
-            ? ['markup' => $filtered['markup'], 'fields' => array_values(array_map('strval', $filtered['fields'])), 'js' => isset($filtered['js']) && is_string($filtered['js']) ? $filtered['js'] : null]
+            ? ['markup' => $filtered['markup'], 'fields' => array_values(array_map(strval(...), $filtered['fields'])), 'js' => isset($filtered['js']) && is_string($filtered['js']) ? $filtered['js'] : null]
             : $compiled;
     }
 
@@ -151,15 +152,15 @@ final class Templates
                 str_starts_with($text, 'twig:') => self::twig(substr($text, 5), $source, $definition),
                 default => self::part($text, $source, $definition),
             };
-        } catch (\Throwable $e) {
-            error_log(sprintf('MeiliScout: the suggest "%s", source "%s": the template failed (%s): default suggestions.', $definition->id, $source->key, $e->getMessage()));
+        } catch (\Throwable $throwable) {
+            error_log(sprintf('MeiliScout: the suggest "%s", source "%s": the template failed (%s): default suggestions.', $definition->id, $source->key, $throwable->getMessage()));
 
             return null;
         }
 
         if (is_array($html)) {
             return is_string($html['markup'] ?? null) && trim($html['markup']) !== ''
-                ? ['markup' => $html['markup'], 'fields' => array_values(array_map('strval', (array) ($html['fields'] ?? [])))]
+                ? ['markup' => $html['markup'], 'fields' => array_values(array_map(strval(...), (array) ($html['fields'] ?? [])))]
                 : null;
         }
 
@@ -170,7 +171,7 @@ final class Templates
     {
         $factory = Engines::blade();
 
-        if ($factory === null) {
+        if (! $factory instanceof Factory) {
             error_log(sprintf('MeiliScout: the suggest "%s", source "%s" draws its suggestions with Blade, which this site does not have: default suggestions.', $definition->id, $source->key));
 
             return null;

@@ -7,6 +7,7 @@ namespace Pollora\MeiliScout\Admin\Rest;
 use function get_post_types;
 use function get_taxonomies;
 
+use Meilisearch\Client;
 use Pollora\MeiliScout\Config\SearchableAttributes;
 use Pollora\MeiliScout\Config\Settings;
 use Pollora\MeiliScout\Embedders\Embedders;
@@ -38,12 +39,12 @@ final class ContentController extends Controller
     /**
      * Meta keys the search field lists at most.
      */
-    private const META_KEYS_LISTED = 20;
+    private const int META_KEYS_LISTED = 20;
 
     /**
      * WordPress's own bookkeeping keys: never suggested as raw keys (one can still type them).
      */
-    private const INTERNAL_PREFIXES = ['_wp_', '_oembed_', '_edit_', '_menu_item_', '_thumbnail_id'];
+    private const array INTERNAL_PREFIXES = ['_wp_', '_oembed_', '_edit_', '_menu_item_', '_thumbnail_id'];
 
     public function __construct(
         private readonly MetaKeyCatalog $catalog = new MetaKeyCatalog,
@@ -121,14 +122,14 @@ final class ContentController extends Controller
         $weights = $request->get_param('weights');
         $client = ClientFactory::getClient();
 
-        if ($client === null || ! in_array($type, SearchWeights::indexedTypes(), true)) {
+        if (! $client instanceof Client || ! in_array($type, SearchWeights::indexedTypes(), true)) {
             return $this->respond(['hits' => []]);
         }
 
         try {
             $hits = WeightedSearch::preview($client, IndexNames::active('posts'), $type, sanitize_text_field((string) $request->get_param('q')), is_array($weights) ? $weights : SearchWeights::profile($type));
-        } catch (\Throwable $e) {
-            return $this->respond(['hits' => [], 'error' => $e->getMessage()]);
+        } catch (\Throwable $throwable) {
+            return $this->respond(['hits' => [], 'error' => $throwable->getMessage()]);
         }
 
         return $this->respond(['hits' => $hits]);
@@ -181,7 +182,7 @@ final class ContentController extends Controller
     {
         $keys = array_values(array_filter(
             $this->catalog->termKeys($taxonomies),
-            static fn (array $key) => ! in_array($key['key'], $exclude, true)
+            static fn (array $key): bool => ! in_array($key['key'], $exclude, true)
                 && ($search === '' || str_contains(strtolower($key['key']), $search))
         ));
 
@@ -190,7 +191,7 @@ final class ContentController extends Controller
 
         return [
             'total' => count($keys),
-            'keys' => array_map(static fn (array $key) => [...$key, 'type' => $types[$key['key']]], $listed),
+            'keys' => array_map(static fn (array $key): array => [...$key, 'type' => $types[$key['key']]], $listed),
         ];
     }
 
@@ -205,7 +206,7 @@ final class ContentController extends Controller
         $named = FieldRegistry::all();
         $companions = FieldRegistry::companionKeys();
 
-        $items = array_map(static fn (MetaField $field) => [
+        $items = array_map(static fn (MetaField $field): array => [
             ...$field->toArray(),
             'registered' => true,
             'posts' => $presence[$field->key]['posts'] ?? 0,
@@ -235,12 +236,12 @@ final class ContentController extends Controller
         }
 
         $listed = array_slice($items, 0, self::META_KEYS_LISTED);
-        $guess = array_column(array_filter($listed, static fn (array $item) => $item['type'] === null), 'key');
+        $guess = array_column(array_filter($listed, static fn (array $item): bool => $item['type'] === null), 'key');
         $types = $this->catalog->types($guess);
 
         return [
             'total' => count($items),
-            'keys' => array_map(static fn (array $item) => [...$item, 'type' => $item['type'] ?? $types[$item['key']] ?? null], $listed),
+            'keys' => array_map(static fn (array $item): array => [...$item, 'type' => $item['type'] ?? $types[$item['key']] ?? null], $listed),
             'sources' => FieldRegistry::sources($scope),
         ];
     }
@@ -263,13 +264,13 @@ final class ContentController extends Controller
     {
         $selectedTypes = (array) Settings::get('indexed_post_types', []);
         $selectedTaxonomies = (array) Settings::get('indexed_taxonomies', []);
-        $selectedKeys = array_values(array_filter((array) Settings::get('indexed_meta_keys', []), 'is_string'));
+        $selectedKeys = array_values(array_filter((array) Settings::get('indexed_meta_keys', []), is_string(...)));
 
         $catalog = $this->catalog->keys($selectedTypes);
         $presence = array_column($catalog, null, 'key');
         $types = $this->catalog->types($selectedKeys);
 
-        $selectedTermKeys = array_values(array_filter((array) Settings::get(TaxonomyIndexable::META_KEYS_SETTING, []), 'is_string'));
+        $selectedTermKeys = array_values(array_filter((array) Settings::get(TaxonomyIndexable::META_KEYS_SETTING, []), is_string(...)));
         $termCatalog = $this->catalog->termKeys($selectedTaxonomies);
         $termPresence = array_column($termCatalog, null, 'key');
         $termTypes = $this->catalog->types($selectedTermKeys, 'term');
@@ -278,14 +279,14 @@ final class ContentController extends Controller
 
         return [
             'post_types' => array_values(array_map(
-                static fn (array $type) => [...$type, 'selected' => in_array($type['name'], $selectedTypes, true)],
+                static fn (array $type): array => [...$type, 'selected' => in_array($type['name'], $selectedTypes, true)],
                 $this->postTypes()
             )),
             'taxonomies' => array_values(array_map(
-                static fn (array $taxonomy) => [...$taxonomy, 'selected' => in_array($taxonomy['name'], $selectedTaxonomies, true)],
+                static fn (array $taxonomy): array => [...$taxonomy, 'selected' => in_array($taxonomy['name'], $selectedTaxonomies, true)],
                 $this->taxonomies()
             )),
-            'meta_keys' => array_map(static function (string $key) use ($types, $presence) {
+            'meta_keys' => array_map(static function (string $key) use ($types, $presence): array {
                 $named = FieldRegistry::get($key);
 
                 return [
@@ -303,7 +304,7 @@ final class ContentController extends Controller
             'meta_key_total' => count($catalog),
             // Keys queries filtered on, which MySQL served because they are not indexed
             'missed_meta_keys' => array_values(array_diff((array) Settings::get(MissedMetaKeys::SETTING, []), $selectedKeys)),
-            'term_meta_keys' => array_map(static fn (string $key) => [
+            'term_meta_keys' => array_map(static fn (string $key): array => [
                 'key' => $key,
                 'type' => $termTypes[$key],
                 'terms' => $termPresence[$key]['terms'] ?? 0,
@@ -314,7 +315,7 @@ final class ContentController extends Controller
             'weights' => [
                 'configured' => SearchWeights::isActive(),
                 'defaults' => SearchWeights::DEFAULT_PROFILE,
-                'types' => (object) array_combine($selectedTypes, array_map(static fn (string $type) => (object) SearchWeights::profile($type), $selectedTypes)),
+                'types' => (object) array_combine($selectedTypes, array_map(static fn (string $type): \stdClass => (object) SearchWeights::profile($type), $selectedTypes)),
             ],
             'searchable' => [
                 'configured' => SearchableAttributes::configured(),

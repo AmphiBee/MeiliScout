@@ -58,12 +58,12 @@ class SingleIndexingServiceProvider extends ServiceProvider
     /**
      * Before the other shutdown callbacks, so that the request's saves are sent first.
      */
-    private const SHUTDOWN_PRIORITY = 0;
+    private const int SHUTDOWN_PRIORITY = 0;
 
     /**
      * A task queued by a shutdown callback, once the queue already ran: still within the request.
      */
-    private const LATE_SHUTDOWN_PRIORITY = PHP_INT_MAX;
+    private const int LATE_SHUTDOWN_PRIORITY = PHP_INT_MAX;
 
     /**
      * Post single indexer instance.
@@ -259,8 +259,8 @@ class SingleIndexingServiceProvider extends ServiceProvider
      */
     public function handleObjectTermsSet(int $objectId, array $terms, array $ttIds, string $taxonomy, bool $append, array $oldTtIds): void
     {
-        $now = array_map('intval', $ttIds);
-        $before = array_map('intval', $oldTtIds);
+        $now = array_map(intval(...), $ttIds);
+        $before = array_map(intval(...), $oldTtIds);
         sort($now);
         sort($before);
 
@@ -410,7 +410,7 @@ class SingleIndexingServiceProvider extends ServiceProvider
      */
     public function rememberAncestorsBeforeDelete(int $termId, string $taxonomy): void
     {
-        $this->ancestorsBeforeDelete[$termId] = array_map('intval', get_ancestors($termId, $taxonomy, 'taxonomy'));
+        $this->ancestorsBeforeDelete[$termId] = array_map(intval(...), get_ancestors($termId, $taxonomy, 'taxonomy'));
     }
 
     /**
@@ -670,11 +670,7 @@ class SingleIndexingServiceProvider extends ServiceProvider
         }
 
         // Skip auto-drafts
-        if ($post->post_status === 'auto-draft') {
-            return true;
-        }
-
-        return false;
+        return $post->post_status === 'auto-draft';
     }
 
     /**

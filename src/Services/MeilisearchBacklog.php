@@ -19,17 +19,17 @@ use Meilisearch\Contracts\TasksQuery;
  */
 final class MeilisearchBacklog
 {
-    private const PENDING_STATUSES = ['enqueued', 'processing'];
+    private const array PENDING_STATUSES = ['enqueued', 'processing'];
 
     /**
      * Pending tasks read to count the site's: Meilisearch's queue is shared by every index.
      */
-    private const TASKS_READ = 1000;
+    private const int TASKS_READ = 1000;
 
     /**
      * A step of Meilisearch's progress that computes vectors.
      */
-    private const EMBEDDING_STEP = 'embedding';
+    private const string EMBEDDING_STEP = 'embedding';
 
     public function __construct(private readonly Client $client) {}
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Listings\Seo\Sitemap;
 
+use Meilisearch\Client;
 use Pollora\MeiliScout\Listings\Definition\DefinitionRegistry;
 use Pollora\MeiliScout\Listings\Definition\FacetDefinition;
 use Pollora\MeiliScout\Listings\Definition\InvalidListing;
@@ -34,7 +35,7 @@ use Pollora\MeiliScout\Services\IndexNames;
  */
 final class SitemapEntries
 {
-    private const CACHE = 'meiliscout_listings_sitemap';
+    private const string CACHE = 'meiliscout_listings_sitemap';
 
     /**
      * @return list<array{loc: string, listing: string, language: string}>
@@ -107,14 +108,14 @@ final class SitemapEntries
         $base = Listings::baseUrl($definition);
         $client = ClientFactory::getReadClient();
 
-        if ($base === '' || $client === null) {
+        if ($base === '' || ! $client instanceof Client) {
             return [];
         }
 
         try {
             $views = [...self::single($definition), ...self::ruled($definition, $language)];
-        } catch (\Throwable $e) {
-            error_log('MeiliScout: could not list the views of the listing '.$definition->id.' for the sitemap: '.$e->getMessage());
+        } catch (\Throwable $throwable) {
+            error_log('MeiliScout: could not list the views of the listing '.$definition->id.' for the sitemap: '.$throwable->getMessage());
 
             return [];
         }
@@ -136,7 +137,7 @@ final class SitemapEntries
     private static function single(ListingDefinition $definition): array
     {
         $facets = $definition->pathFacets();
-        $result = self::search($definition, [], array_map(fn (FacetDefinition $facet) => $facet->countField(), $facets));
+        $result = self::search($definition, [], array_map(fn (FacetDefinition $facet): string => $facet->countField(), $facets));
         $views = [];
 
         foreach ($facets as $facet) {
@@ -182,7 +183,7 @@ final class SitemapEntries
             $wildcard = null;
             foreach ($parts as $key => $value) {
                 $facet = $definition->facet($key);
-                if ($facet === null || ! $facet->inPath()) {
+                if (! $facet instanceof FacetDefinition || ! $facet->inPath()) {
                     continue 2;
                 }
                 if ($value === RuleKey::ANY) {
@@ -201,7 +202,7 @@ final class SitemapEntries
                 continue;
             }
 
-            if ($wildcard === null) {
+            if (! $wildcard instanceof FacetDefinition) {
                 $result = self::search($definition, $fixed, []);
                 if ((int) ($result['estimatedTotalHits'] ?? $result['totalHits'] ?? 0) >= $definition->seoMinResults) {
                     $views[] = $fixed;
@@ -254,7 +255,7 @@ final class SitemapEntries
         $filters = ['('.FacetPlan::baseFilter($definition).')'];
         foreach ($values as $key => $slugs) {
             $facet = $definition->facet($key);
-            if ($facet !== null) {
+            if ($facet instanceof FacetDefinition) {
                 $filters[] = FacetClauses::value($facet, $slugs[0]);
             }
         }

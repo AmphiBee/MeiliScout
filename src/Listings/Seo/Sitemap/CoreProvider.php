@@ -15,7 +15,7 @@ final class CoreProvider extends \WP_Sitemaps_Provider
     /**
      * Letters only: WordPress's rewrite rule reads the name as [a-z]+.
      */
-    public const NAME = 'listings';
+    public const string NAME = 'listings';
 
     public function __construct()
     {
@@ -33,7 +33,7 @@ final class CoreProvider extends \WP_Sitemaps_Provider
         $size = wp_sitemaps_get_max_urls($this->object_type);
         $entries = array_slice(self::entries(), ((int) $page_num - 1) * $size, $size);
 
-        return array_map(fn (array $entry) => ['loc' => $entry['loc']], $entries);
+        return array_map(fn (array $entry): array => ['loc' => $entry['loc']], $entries);
     }
 
     /**
@@ -60,6 +60,6 @@ final class CoreProvider extends \WP_Sitemaps_Provider
             return $entries;
         }
 
-        return array_values(array_filter($entries, fn (array $entry) => $entry['language'] === $language));
+        return array_values(array_filter($entries, fn (array $entry): bool => $entry['language'] === $language));
     }
 }

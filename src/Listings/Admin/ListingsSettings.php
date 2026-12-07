@@ -62,7 +62,7 @@ final class ListingsSettings
             // The default look's colors: what the theme's palette gives, what was chosen
             'palette' => Listings::palette(),
             'detected' => (object) Listings::detectedColors(),
-            'colors' => (object) array_filter((array) Settings::get('listings_colors', []), 'is_string'),
+            'colors' => (object) array_filter((array) Settings::get('listings_colors', []), is_string(...)),
             'hydration_ignored' => $unavailable === null && self::hydrationAsked() && ! FieldsBuilder::canHydrate(),
         ];
     }

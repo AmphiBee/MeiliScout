@@ -19,9 +19,9 @@ final class ActivityLog
     /**
      * Entries kept, newest first.
      */
-    public const MAX_ENTRIES = 100;
+    public const int MAX_ENTRIES = 100;
 
-    private const OPTION = 'meiliscout/activity';
+    private const string OPTION = 'meiliscout/activity';
 
     /**
      * Entries recorded during this request, not written yet.
@@ -128,7 +128,7 @@ final class ActivityLog
     public static function markRetried(string $id): void
     {
         $entries = array_map(
-            static fn (array $entry) => ($entry['id'] ?? null) === $id ? [...$entry, 'task' => null, 'retried' => true] : $entry,
+            static fn (array $entry): array => ($entry['id'] ?? null) === $id ? [...$entry, 'task' => null, 'retried' => true] : $entry,
             self::all()
         );
 

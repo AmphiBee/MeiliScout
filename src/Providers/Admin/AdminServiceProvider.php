@@ -41,12 +41,12 @@ class AdminServiceProvider extends ServiceProvider
 {
     public const PAGE = 'meiliscout';
 
-    private const HANDLE = 'meiliscout-admin';
+    private const string HANDLE = 'meiliscout-admin';
 
     /**
      * @var list<class-string<Controller>>
      */
-    private const CONTROLLERS = [
+    private const array CONTROLLERS = [
         OverviewController::class,
         ContentController::class,
         IndexationController::class,

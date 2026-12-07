@@ -28,7 +28,7 @@ class MeiliQueryBuilder
      *
      * @var list<Builders\QueryBuilderInterface>
      */
-    private array $builders;
+    private readonly array $builders;
 
     /**
      * Constructor.

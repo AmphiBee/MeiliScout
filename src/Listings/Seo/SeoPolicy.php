@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Listings\Seo;
 
+use Pollora\MeiliScout\Listings\Definition\FacetDefinition;
 use Pollora\MeiliScout\Listings\Definition\ListingDefinition;
 use Pollora\MeiliScout\Listings\Language\Languages;
 use Pollora\MeiliScout\Listings\Listings;
@@ -118,7 +119,7 @@ final class SeoPolicy
         $rule = $selection === null ? null : SeoRules::find(
             $definition->id,
             self::locale(),
-            RuleKey::candidates(array_map(fn (\WP_Term $term) => (int) $term->term_id, $selection))
+            RuleKey::candidates(array_map(fn (\WP_Term $term): int => (int) $term->term_id, $selection))
         );
 
         $vars = [
@@ -167,7 +168,7 @@ final class SeoPolicy
 
         $vars += ['page' => (string) $page, 'pages' => (string) $pages, 'total' => (string) $total];
         $render = fn (string $template): string => self::render($template, $vars);
-        $title = $rule !== null && $rule->title !== '' ? $render($rule->title) : '';
+        $title = $rule instanceof SeoRule && $rule->title !== '' ? $render($rule->title) : '';
 
         // A rule's title names every page: the others say which they are
         if ($title !== '' && $page > 1 && ! str_contains($rule->title, '{page}')) {
@@ -189,11 +190,11 @@ final class SeoPolicy
             total: $total,
             blogPublic: $blogPublic,
             title: $title,
-            description: $rule !== null ? $render($rule->description) : '',
-            h1: $rule !== null ? $render($rule->h1) : '',
+            description: $rule instanceof SeoRule ? $render($rule->description) : '',
+            h1: $rule instanceof SeoRule ? $render($rule->h1) : '',
             // The text and the questions on the first page only: the others would repeat them
-            intro: $rule !== null && $page === 1 ? $render($rule->intro) : '',
-            faq: $rule !== null && $page === 1 ? array_map(fn (array $pair) => ['question' => $render($pair['question']), 'answer' => $render($pair['answer'])], $rule->faq) : [],
+            intro: $rule instanceof SeoRule && $page === 1 ? $render($rule->intro) : '',
+            faq: $rule instanceof SeoRule && $page === 1 ? array_map(fn (array $pair): array => ['question' => $render($pair['question']), 'answer' => $render($pair['answer'])], $rule->faq) : [],
             rule: $rule,
             crumbs: $crumbs,
         );
@@ -277,7 +278,7 @@ final class SeoPolicy
     {
         $facet = $definition->facet($facetKey);
 
-        if ($facet === null || ! $facet->inPath() || ! $definition->seo) {
+        if (! $facet instanceof FacetDefinition || ! $facet->inPath() || ! $definition->seo) {
             return null;
         }
 

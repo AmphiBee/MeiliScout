@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Listings\Seo\Adapters;
 
+use Pollora\MeiliScout\Listings\Query\ListingResult;
 use Pollora\MeiliScout\Listings\Seo\SeoPolicy;
 use Pollora\MeiliScout\Listings\Seo\SeoView;
 use Pollora\MeiliScout\Listings\Seo\StructuredData;
@@ -41,7 +42,7 @@ abstract class Adapter
         $view = $this->view();
         $result = SeoPolicy::currentResult();
 
-        if ($view === null || $result === null) {
+        if (! $view instanceof SeoView || ! $result instanceof ListingResult) {
             return;
         }
 
@@ -65,7 +66,7 @@ abstract class Adapter
         $view = $this->view();
         $result = SeoPolicy::currentResult();
 
-        if ($view === null || $result === null) {
+        if (! $view instanceof SeoView || ! $result instanceof ListingResult) {
             return $graph;
         }
 
@@ -104,11 +105,11 @@ abstract class Adapter
     protected function ruleOr(mixed $value, string $field): mixed
     {
         $view = $this->view();
-        $ours = $view === null ? '' : match ($field) {
+        $ours = $view instanceof SeoView ? match ($field) {
             'title' => $view->title,
             'description' => $view->description,
             default => '',
-        };
+        } : '';
 
         return $ours !== '' ? $ours : $value;
     }

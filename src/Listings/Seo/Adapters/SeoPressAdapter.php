@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Listings\Seo\Adapters;
 
+use Pollora\MeiliScout\Listings\Seo\SeoView;
+
 /**
  * SEOPress (checked on 10.3). Its filters carry whole tags. It prints its own
  * robots tag (WordPress's would contradict it), its adjacent links only when
@@ -28,11 +30,11 @@ final class SeoPressAdapter extends Adapter
         add_filter('seopress_titles_nofollow', [$this, 'nofollow'], 20);
         add_filter('seopress_titles_canonical', [$this, 'canonical'], 20);
         add_filter('seopress_titles_paged_rel', '__return_empty_string', 20);
-        add_filter('seopress_titles_title', fn ($title) => $this->ruleOr($title, 'title'), 20);
-        add_filter('seopress_titles_desc', fn ($description) => $this->ruleOr($description, 'description'), 20);
+        add_filter('seopress_titles_title', fn ($title): mixed => $this->ruleOr($title, 'title'), 20);
+        add_filter('seopress_titles_desc', fn ($description): mixed => $this->ruleOr($description, 'description'), 20);
         add_filter('seopress_social_og_url', [$this, 'ogUrl'], 20);
-        add_filter('seopress_social_og_title', fn ($tag) => $this->ogTag($tag, 'og:title', $this->view()->title ?? ''), 20);
-        add_filter('seopress_social_og_desc', fn ($tag) => $this->ogTag($tag, 'og:description', $this->view()->description ?? ''), 20);
+        add_filter('seopress_social_og_title', fn ($tag): mixed => $this->ogTag($tag, 'og:title', $this->view()->title ?? ''), 20);
+        add_filter('seopress_social_og_desc', fn ($tag): mixed => $this->ogTag($tag, 'og:description', $this->view()->description ?? ''), 20);
         add_action('wp_head', [$this, 'head'], 2);
     }
 
@@ -55,7 +57,7 @@ final class SeoPressAdapter extends Adapter
     {
         $view = $this->view();
 
-        if ($view === null) {
+        if (! $view instanceof SeoView) {
             return $tag;
         }
 
@@ -66,7 +68,7 @@ final class SeoPressAdapter extends Adapter
     {
         $view = $this->view();
 
-        return $view === null ? $tag : sprintf('<meta property="og:url" content="%s">', esc_url($view->url))."\n";
+        return $view instanceof SeoView ? sprintf('<meta property="og:url" content="%s">', esc_url($view->url))."\n" : $tag;
     }
 
     public function head(): void

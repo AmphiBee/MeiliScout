@@ -23,7 +23,7 @@ final class SiteData
         global $wpdb;
 
         // nosemgrep: pollora.sec-03.wpdb-unprepared-query -- the closure only runs the constant SQL written below
-        $ids = static fn (string $sql): array => array_map('intval', $wpdb->get_col($sql));
+        $ids = static fn (string $sql): array => array_map(intval(...), $wpdb->get_col($sql));
         $posts = $ids("SELECT ID FROM {$wpdb->posts} WHERE post_type = 'post' AND post_status = 'publish' ORDER BY ID");
 
         // nosemgrep: pollora.sec-03.wpdb-unprepared-query -- constant SQL, only $wpdb table names are interpolated
@@ -47,7 +47,7 @@ final class SiteData
         $parentCategory = self::parentCategory();
 
         $title = $posts !== [] ? (string) get_post_field('post_title', $posts[0]) : '';
-        $words = array_values(array_filter(preg_split('/[\s,.;:!?\'’"«»()]+/u', $title) ?: [], static fn (string $word) => mb_strlen($word) >= 5));
+        $words = array_values(array_filter(preg_split('/[\s,.;:!?\'’"«»()]+/u', $title) ?: [], static fn (string $word): bool => mb_strlen($word) >= 5));
 
         return [
             'posts' => $posts,
@@ -203,10 +203,10 @@ final class SiteData
             }
 
             if ($kind === 'text') {
-                $counts = array_count_values(array_map('strval', $values));
+                $counts = array_count_values(array_map(strval(...), $values));
                 arsort($counts);
                 /** @var list<string> $common */
-                $common = array_map('strval', array_slice(array_keys($counts), 0, 2));
+                $common = array_map(strval(...), array_slice(array_keys($counts), 0, 2));
 
                 if (! isset($common[1]) || mb_strlen($common[0]) < 3) {
                     continue;
@@ -231,16 +231,16 @@ final class SiteData
      */
     private static function kind(array $values): string
     {
-        if (array_filter($values, static fn ($value) => ! is_numeric($value)) === []) {
+        if (array_filter($values, static fn (string $value): bool => ! is_numeric($value)) === []) {
             return 'number';
         }
 
-        if (array_filter($values, static fn ($value) => ! preg_match('/^\d{4}-\d{2}-\d{2}/', (string) $value)) === []) {
+        if (array_filter($values, static fn (string $value): bool => ! preg_match('/^\d{4}-\d{2}-\d{2}/', (string) $value)) === []) {
             return 'date';
         }
 
         // Serialized arrays are no plain text
-        if (array_filter($values, static fn ($value) => is_serialized((string) $value)) !== []) {
+        if (array_filter($values, static fn (string $value) => is_serialized((string) $value)) !== []) {
             return 'list';
         }
 
@@ -267,7 +267,7 @@ final class SiteData
                 continue;
             }
 
-            $values = array_map('strval', (array) get_post_meta((int) $row->post_id, (string) $key, false));
+            $values = array_map(strval(...), (array) get_post_meta((int) $row->post_id, (string) $key, false));
             $hasEmpty = (int) $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM {$wpdb->postmeta} WHERE meta_key = %s AND meta_value = ''", $key)) > 0;
 
             return ['key' => (string) $key, 'type' => (string) $row->post_type, 'value' => $values[1] ?? '', 'other' => $values[0] ?? '', 'has_empty' => $hasEmpty];

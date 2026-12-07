@@ -17,12 +17,12 @@ use WP_Term_Query;
  */
 final class TermAutoIntegration
 {
-    public const SETTING = 'term_query_integration';
+    public const string SETTING = 'term_query_integration';
 
     /**
      * What can be turned on, all off by default.
      */
-    public const DEFAULTS = ['search' => false, 'rest_search' => false, 'admin' => false];
+    public const array DEFAULTS = ['search' => false, 'rest_search' => false, 'admin' => false];
 
     /**
      * @return array{search: bool, rest_search: bool, admin: bool}

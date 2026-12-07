@@ -57,10 +57,8 @@ class Application
 
     /**
      * Boots the application by registering all service providers.
-     *
-     * @return void
      */
-    public function boot()
+    public function boot(): void
     {
         foreach ($this->providers as $provider) {
             (new $provider($this->container))->register();

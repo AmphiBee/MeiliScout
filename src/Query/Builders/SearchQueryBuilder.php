@@ -24,7 +24,7 @@ class SearchQueryBuilder implements QueryBuilderInterface
     /**
      * The columns WordPress searches, and the document attributes holding them.
      */
-    private const COLUMNS = [
+    private const array COLUMNS = [
         'post_title' => 'post_title',
         'post_excerpt' => 'post_excerpt',
         'post_content' => 'content_text',
@@ -79,7 +79,7 @@ class SearchQueryBuilder implements QueryBuilderInterface
             $columns = array_keys(self::COLUMNS);
         }
 
-        $attributes = array_map(static fn (string $column) => self::COLUMNS[$column], $columns);
+        $attributes = array_map(static fn (string $column): string => self::COLUMNS[$column], $columns);
         // As pushed to the index, which an indexable may have set otherwise than the admin
         $searchable = IndexSettings::searchable(IndexNames::active('posts')) ?? SearchableAttributes::forIndex();
 

@@ -16,12 +16,12 @@ use Pollora\MeiliScout\Config\Settings;
  */
 final class MissedMetaKeys
 {
-    public const SETTING = 'non_indexable_meta_keys';
+    public const string SETTING = 'non_indexable_meta_keys';
 
     /**
      * The term meta keys term queries missed.
      */
-    public const TERM_SETTING = 'non_indexable_term_meta_keys';
+    public const string TERM_SETTING = 'non_indexable_term_meta_keys';
 
     /**
      * Keys missed during this request, by setting.

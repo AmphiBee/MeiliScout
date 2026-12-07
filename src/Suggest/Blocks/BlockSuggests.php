@@ -21,12 +21,12 @@ use Pollora\MeiliScout\Suggest\Suggest;
  */
 final class BlockSuggests
 {
-    public const BLOCK = 'meiliscout/suggest';
+    public const string BLOCK = 'meiliscout/suggest';
 
     /**
      * Each saved block's id, the post holding it, its definition.
      */
-    private const OPTION = 'meiliscout/block_suggests';
+    private const string OPTION = 'meiliscout/block_suggests';
 
     public static function boot(): void
     {
@@ -54,12 +54,12 @@ final class BlockSuggests
     {
         $sources = [];
 
-        $types = array_values(array_filter((array) ($attributes['postTypes'] ?? []), 'is_string'));
+        $types = array_values(array_filter((array) ($attributes['postTypes'] ?? []), is_string(...)));
         if ($types !== []) {
             $sources['posts'] = ['post_types' => $types, 'limit' => (int) ($attributes['postsLimit'] ?? 5)];
         }
 
-        $taxonomies = array_values(array_filter((array) ($attributes['taxonomies'] ?? []), 'is_string'));
+        $taxonomies = array_values(array_filter((array) ($attributes['taxonomies'] ?? []), is_string(...)));
         if ($taxonomies !== []) {
             $sources['terms'] = ['type' => 'terms', 'taxonomies' => $taxonomies, 'limit' => (int) ($attributes['termsLimit'] ?? 3)];
         }
@@ -141,7 +141,7 @@ final class BlockSuggests
         $field = Suggest::render($id, array_filter([
             'label' => isset($attributes['label']) ? (string) $attributes['label'] : '',
             'placeholder' => isset($attributes['placeholder']) ? (string) $attributes['placeholder'] : '',
-            'class' => trim('wp-block-search '.(string) ($attributes['className'] ?? '')),
+            'class' => trim('wp-block-search '.($attributes['className'] ?? '')),
         ]));
 
         return $field === '' ? $html : $field;
