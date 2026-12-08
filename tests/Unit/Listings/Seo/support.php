@@ -60,6 +60,8 @@ namespace Pollora\MeiliScout\Tests\SeoArea {
         ];
         $GLOBALS['listings_wordpress'] = true;
         $GLOBALS['wp_rewrite'] = new \WP_Rewrite;
+        // What the plugin logs stays out of the test run's output
+        $GLOBALS['seo_area_error_log'] = (string) ini_set('error_log', '/dev/null');
         forgetStatics();
     }
 
@@ -78,7 +80,8 @@ namespace Pollora\MeiliScout\Tests\SeoArea {
             }
         }
 
-        unset($GLOBALS['seo_area_saved']);
+        ini_set('error_log', $GLOBALS['seo_area_error_log'] ?? '');
+        unset($GLOBALS['seo_area_saved'], $GLOBALS['seo_area_error_log']);
     }
 
     function forgetStatics(): void
