@@ -66,10 +66,8 @@ class PostSingleIndexer extends AbstractSingleIndexer
                 return true; // Not an error
             }
 
-            if (! $this->shouldIndexPostStatus($postObject->post_status)) {
-                // Remove from index if it exists there
-                return $this->removePost($postObject->ID);
-            }
+            // A status that is not indexed, or a post the site leaves out: removed if it was indexed
+            return $this->removePost($postObject->ID);
         }
 
         return $this->indexItem($postObject);
@@ -288,7 +286,7 @@ class PostSingleIndexer extends AbstractSingleIndexer
         }
 
         // Check if post status allows indexing
-        return $this->shouldIndexPostStatus($post->post_status);
+        return $this->shouldIndexPostStatus($post->post_status) && $this->isIncluded($post);
     }
 
     /**
@@ -361,6 +359,23 @@ class PostSingleIndexer extends AbstractSingleIndexer
         $indexableStatuses = PostIndexable::indexableStatuses();
 
         return in_array($postStatus, $indexableStatuses, true);
+    }
+
+    /**
+     * Whether the site keeps a post of an indexed type and status in the index.
+     */
+    private function isIncluded(WP_Post $post): bool
+    {
+        /**
+         * Filters whether a post is indexed, once its type and status are: false
+         * leaves it out of the posts index, and of the queries Meilisearch serves.
+         * A post left out after being indexed is removed when it is saved again,
+         * and by the next full indexation.
+         *
+         * @param  bool  $index  Default true.
+         * @param  WP_Post  $post
+         */
+        return (bool) apply_filters('meiliscout/post/should_index', true, $post);
     }
 
     /**

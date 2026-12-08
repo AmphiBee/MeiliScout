@@ -62,6 +62,19 @@ Control async queue processor registration.
 add_filter('meiliscout/register_async_queue_processor', '__return_false');
 ```
 
+### meiliscout/post/should_index
+
+Leaves posts of an indexed type and status out of the posts index: `false` and the post is never written; a post left out once indexed is removed the next time it is saved (or indexed again), and by the next full indexation.
+
+```php
+// Agencies' sub-pages: thousands of posts no search or listing reads
+add_filter('meiliscout/post/should_index', function (bool $index, WP_Post $post): bool {
+    return $index && ! ($post->post_type === 'agency' && $post->post_parent !== 0);
+}, 10, 2);
+```
+
+A post left out is out of **every query Meilisearch serves**: a `WP_Query` that MySQL would answer with it gets the others only. Leave out posts no query served by Meilisearch needs (here, queries asking for `'post_parent' => 0`), or keep those queries on MySQL (`'use_meilisearch' => false`). The counts the checks compare with MySQL (`wp meiliscout check-listings`) count them out too.
+
 ### meiliscout/post/thumbnail_size, meiliscout/post/thumbnail
 
 The featured image indexed in each post's `thumbnail` field (schema 6). `meiliscout/post/thumbnail_size` (default `'thumbnail'`) is the registered size read for it; `meiliscout/post/thumbnail` receives the document `['url' => …, 'width' => …, 'height' => …, 'alt' => …]` (or null) and the `WP_Post`, and returns the same shape, or null for none. A change needs a new indexation.
