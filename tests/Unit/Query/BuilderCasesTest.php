@@ -79,7 +79,7 @@ it('numbers weeks from the day the site starts them', function () {
 
 it('falls back on a date column without parts', function () {
     expect(fn () => filtersOf(new DateQueryBuilder, ['date_query' => [['year' => 2026, 'column' => 'comment_date']]]))
-        ->toThrow(UnsupportedQuery::class);
+        ->toThrow(UnsupportedQuery::class, 'unsupported_date_column:comment_date');
 });
 
 it('compares a meta with an empty value through IS EMPTY', function (string $compare, mixed $value, string $expected) {

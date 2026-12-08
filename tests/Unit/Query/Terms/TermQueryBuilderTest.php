@@ -213,14 +213,14 @@ it('sorts on the meta of the clause orderby names', function (string $orderby, s
     'a name that is no clause' => ['other', 'name_sort'],
 ]);
 
-it('falls back on a meta it cannot sort as MySQL does', function (array $options) {
+it('falls back on a meta it cannot sort as MySQL does', function (array $options, string $reason) {
     $GLOBALS['wp_options'] = $options;
 
     expect(fn () => buildTermPlan(['orderby' => 'meta_value'], [['key' => 'color']]))
-        ->toThrow(UnsupportedQuery::class);
+        ->toThrow(UnsupportedQuery::class, $reason);
 })->with([
-    'not indexed' => [[]],
-    'several values per term' => [['meiliscout/indexed_term_meta_keys' => ['color'], 'meiliscout/term_meta_value_flags' => ['color' => ['multiple' => true]]]],
+    'not indexed' => [[], 'unindexed_meta:color'],
+    'several values per term' => [['meiliscout/indexed_term_meta_keys' => ['color'], 'meiliscout/term_meta_value_flags' => ['color' => ['multiple' => true]]], 'unsupported_orderby:meta_value'],
 ]);
 
 it('folds a text as the LIKE of MySQL compares it, spaces kept', function () {
