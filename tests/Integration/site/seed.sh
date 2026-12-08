@@ -56,7 +56,7 @@ wp eval-file "$site/query-fixtures.php" --user=1 --use-include
 wp eval-file "$site/project-leads.php" --user=1 --use-include
 wp eval-file "$site/languages-polylang.php" --user=1 --use-include
 # The listing block of a translated page is registered when the page is saved with its language
-wp post list --post_type=page --name__in=realisations-bloc,projects-block --lang= --format=ids | xargs -n1 -I{} wp --path="$WP_PATH" post update {} --post_status=publish --user=1
+wp eval-file "$site/translated-blocks.php" --user=1 --use-include
 wp rewrite flush
 
 wp meiliscout index --clear
