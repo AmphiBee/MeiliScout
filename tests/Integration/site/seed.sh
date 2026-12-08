@@ -20,6 +20,9 @@ define('WP_DEBUG_DISPLAY', false);
 define('WP_DEBUG_LOG', true);
 define('DISABLE_WP_CRON', true);
 PHP
+# Constants, not environment variables: the unit suite the tests run reads the environment first
+wp config set MEILI_HOST "$MEILI_HOST"
+wp config set MEILI_KEY "$MEILI_KEY" --quiet
 wp core install --url="$SITE_URL" --title='MeiliScout' --admin_user=admin --admin_password="$(openssl rand -hex 16)" --admin_email=admin@example.com --skip-email
 wp language core install fr_FR --activate
 wp rewrite structure '/%postname%/'
@@ -33,12 +36,17 @@ ln -s "$plugin" "$WP_PATH/wp-content/plugins/meiliscout"
 wp plugin install polylang --version=3.8.10
 wp plugin install advanced-custom-fields --version=6.8.10
 wp plugin install meta-box --version=5.15.2
-# The SEO plugins stay inactive: the tests activate them one at a time
+# The SEO plugins stay inactive: the tests activate them one at a time. Each is
+# activated once first, so that its activation has set it up.
 wp plugin install wordpress-seo --version=28.6
 wp plugin install seo-by-rank-math --version=1.0.280
 wp plugin install wp-seopress --version=10.3
 wp plugin install all-in-one-seo-pack --version=5.0.3
 wp plugin activate meiliscout advanced-custom-fields meta-box polylang
+for seo in wordpress-seo seo-by-rank-math wp-seopress all-in-one-seo-pack; do
+    wp plugin activate "$seo"
+    wp plugin deactivate "$seo"
+done
 
 # --use-include: eval() would refuse the files' declare(strict_types=1)
 wp eval-file "$site/listing-pages.php" --user=1 --use-include
@@ -47,6 +55,8 @@ wp eval-file "$site/generate-content.php" --user=1 --use-include
 wp eval-file "$site/query-fixtures.php" --user=1 --use-include
 wp eval-file "$site/project-leads.php" --user=1 --use-include
 wp eval-file "$site/languages-polylang.php" --user=1 --use-include
+# The listing block of a translated page is registered when the page is saved with its language
+wp post list --post_type=page --name__in=realisations-bloc,projects-block --lang= --format=ids | xargs -n1 -I{} wp --path="$WP_PATH" post update {} --post_status=publish --user=1
 wp rewrite flush
 
 wp meiliscout index --clear
