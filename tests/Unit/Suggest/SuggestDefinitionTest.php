@@ -49,6 +49,7 @@ test('a definition has defaults for what it leaves out', function () {
         ->and($definition->searchParam)->toBe('s')
         ->and($definition->resultsUrl)->toBeNull()
         ->and($definition->recent)->toBeTrue()
+        ->and($definition->seeAll)->toBeTrue()
         ->and(array_keys($definition->sources))->toBe(['posts', 'topics'])
         ->and($definition->sources['posts']->limit)->toBe(5)
         ->and($definition->sources['topics']->limit)->toBe(3)
@@ -64,6 +65,7 @@ test('every error is given at once', function () {
             'topics' => ['type' => 'terms', 'taxonomies' => ['genre'], 'template' => 12, 'fields' => ['name', 'term_meta']],
         ],
         'min_chars' => 0,
+        'see_all' => 'no',
         'public_metas' => ['price', 'secret'],
         'colour' => 'red',
     ], 'Site');
@@ -76,6 +78,7 @@ test('every error is given at once', function () {
         ->toContain('The source "topics": template must be a callable, a SuggestTemplate, or a string (HTML, blade:<view>, twig:<template>, js:<name> or a theme template part).')
         ->toContain('The source "topics": the field "term_meta" is not one browsers may read (term_id, term_taxonomy_id, taxonomy, name, slug, description, parent, count, tree_count, url).')
         ->toContain('min_chars must be a whole number from 1 to 5.')
+        ->toContain('see_all must be true or false.')
         ->toContain('The meta key "secret" in public_metas is not indexed (Content › Custom fields).')
         ->toContain('Unknown option "colour".');
 });

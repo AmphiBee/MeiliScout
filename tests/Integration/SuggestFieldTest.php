@@ -67,6 +67,14 @@ test('a field has a phone sheet, and recent searches unless it turns them off', 
         ->toContain('"recentEnabled":false');
 });
 
+test('a field links to all the results of what is typed, unless it turns the link off', function () {
+    expect(Suggest::render('field-test'))->toContain('meiliscout-suggest__all');
+
+    SuggestRegistry::declare('field-test', ['sources' => ['posts' => ['post_types' => ['post']]], 'see_all' => false]);
+
+    expect(Suggest::render('field-test'))->not->toContain('meiliscout-suggest__all');
+});
+
 test('the plan carries one search per source, with a filter of its own', function () {
     $plan = Plan::forDefinition(SuggestRegistry::get('field-test'));
 
