@@ -15,6 +15,7 @@ function watchedState(): array
 }
 
 beforeEach(function () {
+    unset($GLOBALS['logged_in'], $GLOBALS['post_counts'], $GLOBALS['posts'], $GLOBALS['capabilities'], $GLOBALS['is_admin'], $GLOBALS['doing_ajax']);
     $this->state = array_map(fn ($property) => $property->getValue(), watchedState());
     $this->globals = [$GLOBALS['wp_filter'] ?? null, $GLOBALS['actions'] ?? [], $GLOBALS['wp_options'] ?? []];
     $GLOBALS['actions'] = [];

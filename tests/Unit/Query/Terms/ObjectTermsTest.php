@@ -6,6 +6,7 @@ namespace Pollora\MeiliScout\Tests\Unit\Query\Terms;
 
 use Pollora\MeiliScout\Query\Terms\ObjectTerms;
 use Pollora\MeiliScout\Query\UnsupportedQuery;
+use Pollora\MeiliScout\Services\IndexSettings;
 
 require_once __DIR__.'/termFixtures.php';
 
@@ -77,7 +78,7 @@ it('falls back on a posts index too old to group terms', function () {
 it('falls back when the index does not return the attributes it reads', function () {
     $GLOBALS['wp_options']['meiliscout/schema_version'] = ['posts' => 6];
     $GLOBALS['wp_options']['meiliscout/active_indexes'] = ['posts' => 'site_posts'];
-    $prefix = (new \ReflectionClassConstant(\Pollora\MeiliScout\Services\IndexSettings::class, 'ATTRIBUTES_OPTION_PREFIX'))->getValue();
+    $prefix = (new \ReflectionClassConstant(IndexSettings::class, 'ATTRIBUTES_OPTION_PREFIX'))->getValue();
     $GLOBALS['wp_options'][$prefix.'site_posts'] = ['displayedAttributes' => ['ID']];
 
     expect(fn () => (new ObjectTerms(termClient($this, [])))->of([1], ['category']))

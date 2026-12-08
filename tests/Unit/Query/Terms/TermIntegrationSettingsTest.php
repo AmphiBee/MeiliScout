@@ -14,6 +14,7 @@ require_once __DIR__.'/termFixtures.php';
 beforeEach(function () {
     $this->globals = [$GLOBALS['wp_filter'] ?? null, $GLOBALS['pagenow'] ?? null, $_REQUEST['action'] ?? null];
     $GLOBALS['wp_options'] = [];
+    unset($GLOBALS['is_admin'], $GLOBALS['doing_ajax']);
     TermSqlFilters::reset();
 });
 afterEach(function () {

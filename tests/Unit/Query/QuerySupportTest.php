@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Tests\Unit\Query\Support;
 
-use Meilisearch\Client;
 use Meilisearch\Search\SearchResult;
 use Pollora\MeiliScout\Query\DebugHeader;
 use Pollora\MeiliScout\Query\MeiliQueryBuilder;
@@ -19,6 +18,8 @@ use Pollora\MeiliScout\Services\SearchFallbacks;
 beforeEach(function () {
     $this->wpdb = $GLOBALS['wpdb'] ?? null;
     $GLOBALS['wp_options'] = ['meiliscout/indexed_post_types' => ['post']];
+    // What other tests of the suite leave about the visitor and the site
+    unset($GLOBALS['logged_in'], $GLOBALS['post_counts'], $GLOBALS['posts'], $GLOBALS['capabilities'], $GLOBALS['is_admin'], $GLOBALS['doing_ajax']);
     SearchFallbacks::reset();
     QueryLog::reset();
     ClientFactory::reset();

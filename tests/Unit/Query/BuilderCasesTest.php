@@ -20,6 +20,7 @@ require_once __DIR__.'/queryClasses.php';
 require_once __DIR__.'/queryPagePath.php';
 
 beforeEach(function () {
+    unset($GLOBALS['logged_in'], $GLOBALS['post_counts'], $GLOBALS['posts'], $GLOBALS['capabilities'], $GLOBALS['is_admin'], $GLOBALS['doing_ajax']);
     $GLOBALS['wp_options'] = [
         'meiliscout/indexed_meta_keys' => ['price'],
         'meiliscout/contains_filter' => true,

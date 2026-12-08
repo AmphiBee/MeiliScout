@@ -10,6 +10,7 @@ use Meilisearch\Contracts\SearchQuery;
 use Pollora\MeiliScout\Config\Settings;
 use Pollora\MeiliScout\Search\SearchWeights;
 use Pollora\MeiliScout\Search\WeightedSearch;
+use Pollora\MeiliScout\Services\IndexSettings;
 
 beforeEach(function () {
     $GLOBALS['wp_options'] = [];
@@ -115,7 +116,7 @@ it('previews nothing without words or weights', function (string $q, array $weig
 ]);
 
 it('searches only the fields the index was given', function () {
-    $prefix = (new \ReflectionClassConstant(\Pollora\MeiliScout\Services\IndexSettings::class, 'ATTRIBUTES_OPTION_PREFIX'))->getValue();
+    $prefix = (new \ReflectionClassConstant(IndexSettings::class, 'ATTRIBUTES_OPTION_PREFIX'))->getValue();
     $GLOBALS['wp_options'][$prefix.'site_posts'] = ['searchableAttributes' => ['post_title']];
 
     expect(array_column(WeightedSearch::tiers(['post'], 'site_posts'), 'fields'))->toBe([['post_title']])
