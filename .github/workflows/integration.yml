@@ -1,0 +1,84 @@
+name: Integration
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: integration-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  integration:
+    name: WordPress and Meilisearch (PHP 8.3)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    services:
+      mariadb:
+        image: mariadb:11.8
+        env:
+          MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: 'yes'
+          MARIADB_DATABASE: wordpress
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    env:
+      WP_PATH: /home/runner/wordpress
+      SITE_URL: http://localhost:8080
+      DB_HOST: 127.0.0.1:3306
+      DB_NAME: wordpress
+      DB_USER: root
+      MEILI_HOST: http://localhost:7700
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.3'
+          extensions: mysqli, mbstring, intl, gd
+          coverage: none
+          tools: wp-cli
+
+      - run: composer install --no-interaction --no-progress
+
+      # A throwaway key, new on each run
+      - name: Start Meilisearch
+        run: |
+          key="$(openssl rand -hex 24)"
+          echo "::add-mask::$key"
+          echo "MEILI_KEY=$key" >> "$GITHUB_ENV"
+          docker run -d --name meilisearch -p 7700:7700 -e MEILI_MASTER_KEY="$key" -e MEILI_NO_ANALYTICS=true getmeili/meilisearch:v1.54.3
+          for _ in $(seq 1 30); do curl -fs "$MEILI_HOST/health" && break; sleep 1; done
+
+      - name: Build the site
+        run: tests/Integration/site/seed.sh
+
+      # Several workers: some tests request the site from a request of the site
+      - name: Serve the site
+        run: |
+          PHP_CLI_SERVER_WORKERS=6 nohup wp server --path="$WP_PATH" --host=localhost --port=8080 > "$RUNNER_TEMP/server.log" 2>&1 &
+          for _ in $(seq 1 30); do curl -fs -o /dev/null "$SITE_URL/" && exit 0; sleep 1; done
+          cat "$RUNNER_TEMP/server.log"
+          exit 1
+
+      - name: Integration tests
+        run: composer test:integration
+        env:
+          WP_LOAD_PATH: /home/runner/wordpress/wp-load.php
+          HTTP_HOST: localhost:8080
+          COMPOSER_PROCESS_TIMEOUT: '0'
+
+      - name: Site logs
+        if: failure()
+        run: |
+          tail -n 100 "$RUNNER_TEMP/server.log" || true
+          tail -n 100 "$WP_PATH/wp-content/debug.log" || true
