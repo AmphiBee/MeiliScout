@@ -45,6 +45,7 @@ final class SuggestDefinition
         public readonly bool $recent,
         public readonly array $publicMetas,
         public readonly string $transport = 'direct',
+        public readonly bool $seeAll = true,
     ) {}
 
     /**
@@ -112,6 +113,12 @@ final class SuggestDefinition
             $recent = true;
         }
 
+        $seeAll = $args['see_all'] ?? true;
+        if (! is_bool($seeAll)) {
+            $errors[] = 'see_all must be true or false.';
+            $seeAll = true;
+        }
+
         $publicMetas = [];
         $indexedMetas = (array) Settings::get('indexed_meta_keys', []);
         foreach ((array) ($args['public_metas'] ?? []) as $key) {
@@ -129,7 +136,7 @@ final class SuggestDefinition
             $transport = 'direct';
         }
 
-        $known = ['sources', 'min_chars', 'debounce', 'search_param', 'results_url', 'recent', 'public_metas', 'transport'];
+        $known = ['sources', 'min_chars', 'debounce', 'search_param', 'results_url', 'recent', 'see_all', 'public_metas', 'transport'];
         foreach (array_diff(array_keys($args), $known) as $unknown) {
             $errors[] = sprintf('Unknown option "%s".', $unknown);
         }
@@ -138,7 +145,7 @@ final class SuggestDefinition
             throw new InvalidSuggest($id, $errors);
         }
 
-        return new self($id, $sources, $minChars, $debounce, $searchParam, $resultsUrl, $recent, array_values(array_unique($publicMetas)), $transport);
+        return new self($id, $sources, $minChars, $debounce, $searchParam, $resultsUrl, $recent, array_values(array_unique($publicMetas)), $transport, $seeAll);
     }
 
     /**

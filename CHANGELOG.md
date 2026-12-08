@@ -1,5 +1,11 @@
 # Changelog
 
+## [3.2.0](https://github.com/Pollora/MeiliScout/releases/tag/3.2.0) - 2026-12-08
+
+### Search fields with suggestions
+
+- `'see_all' => false` removes a field's *See all results* link, for fields whose results page shows nothing more than the suggestions (a commune or a place to pick). On by default: fields keep the link.
+
 ## [3.1.0](https://github.com/Pollora/MeiliScout/releases/tag/3.1.0) - 2026-12-07
 
 ### Search fields with suggestions
