@@ -76,6 +76,8 @@ jobs:
           WP_LOAD_PATH: /home/runner/wordpress/wp-load.php
           HTTP_HOST: localhost:8080
           COMPOSER_PROCESS_TIMEOUT: '0'
+          # Wide enough for the test names and their datasets
+          COLUMNS: '250'
 
       - name: Site logs
         if: failure()

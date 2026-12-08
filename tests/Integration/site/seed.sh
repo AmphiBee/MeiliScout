@@ -57,7 +57,11 @@ wp eval-file "$site/project-leads.php" --user=1 --use-include
 wp eval-file "$site/languages-polylang.php" --user=1 --use-include
 # The listing block of a translated page is registered when the page is saved with its language
 wp eval-file "$site/translated-blocks.php" --user=1 --use-include
+wp eval-file "$site/seo-plugins.php" --use-include
+active="$(wp option get active_plugins --format=json)"
+wp plugin activate wordpress-seo seo-by-rank-math wp-seopress all-in-one-seo-pack
 wp rewrite flush
+wp option update active_plugins "$active" --format=json
 
 wp meiliscout index --clear
 for _ in $(seq 1 120); do
