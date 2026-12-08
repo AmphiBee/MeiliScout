@@ -124,7 +124,7 @@ final class AcfProvider implements FieldProvider
     }
 
     /**
-     * @param  list<array<string, mixed>>  $fields  The fields of a group, or of a group field
+     * @param  array<array<string, mixed>>  $fields  The fields of a group, or of a group field
      * @param  list<string>  $parents  Labels of the group fields above
      * @param  list<string>  $postTypes
      * @param  list<MetaField>  $into

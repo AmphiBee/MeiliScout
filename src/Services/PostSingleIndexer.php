@@ -52,7 +52,8 @@ class PostSingleIndexer extends AbstractSingleIndexer
         $postObject = $this->normalizePost($post);
 
         if (! $postObject instanceof WP_Post) {
-            $this->logOperation('error', "Post with ID {$post} not found");
+            $id = $post instanceof WP_Post ? $post->ID : $post;
+            $this->logOperation('error', "Post with ID {$id} not found");
 
             return false;
         }

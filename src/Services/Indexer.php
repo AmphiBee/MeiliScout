@@ -35,6 +35,7 @@ class Indexer
      */
     private readonly ?Client $client;
 
+    /** @var array<Indexable> */
     private readonly array $indexables;
 
     /**
@@ -46,6 +47,8 @@ class Indexer
 
     /**
      * Cache for index existence checks.
+     *
+     * @var array<string, bool>
      */
     private array $indexExistsCache = [];
 
@@ -129,7 +132,7 @@ class Indexer
         $legacy = IndexNames::legacyIndexes();
 
         foreach ($legacy as $indexName) {
-            $this->client->deleteIndex($indexName);
+            $this->ensureClient()->deleteIndex($indexName);
         }
 
         IndexNames::forgetLegacyIndexes();
@@ -336,7 +339,7 @@ class Indexer
 
             foreach ($this->indexables as $indexable) {
                 $indexName = $indexable->getIndexName();
-                $this->client->deleteIndex($indexName);
+                $this->ensureClient()->deleteIndex($indexName);
                 $this->log('success', sprintf('Index "%s" deleted', $indexName));
             }
 
@@ -442,13 +445,13 @@ class Indexer
 
                 // An indexable naming its own index cannot be rebuilt aside: empty it first
                 if ($clearIndices && $rebuildName === null) {
-                    $this->client->deleteIndex($indexName);
+                    $this->ensureClient()->deleteIndex($indexName);
                     unset($this->indexExistsCache[$indexName]);
                 }
 
                 // Create index with primary key
                 if ($clearIndices || ! $this->indexExists($indexName)) {
-                    $this->client->createIndex($indexName, [
+                    $this->ensureClient()->createIndex($indexName, [
                         'primaryKey' => $indexable->getPrimaryKey(),
                     ]);
                     // Update cache; the single indexers writing the batches must not create it again
@@ -456,7 +459,7 @@ class Indexer
                     AbstractSingleIndexer::indexCreated($indexName);
                 }
 
-                $index = $this->client->index($indexName);
+                $index = $this->ensureClient()->index($indexName);
                 IndexSettings::push($index, $indexName, $indexable->getIndexSettings());
 
                 if (! $clearIndices) {
@@ -635,7 +638,7 @@ class Indexer
 
         // Left over by an interrupted rebuild; a deletion of no index would be a failed task
         if ($this->indexExists($rebuildName)) {
-            $this->client->deleteIndex($rebuildName);
+            $this->ensureClient()->deleteIndex($rebuildName);
         }
         unset($this->indexExistsCache[$rebuildName]);
 
@@ -654,13 +657,13 @@ class Indexer
 
         // A swap needs both indexes
         if (! $this->indexExists($indexName)) {
-            $this->client->createIndex($indexName, ['primaryKey' => $indexable->getPrimaryKey()]);
+            $this->ensureClient()->createIndex($indexName, ['primaryKey' => $indexable->getPrimaryKey()]);
             AbstractSingleIndexer::indexCreated($indexName);
         }
 
         // Meilisearch runs tasks in order: the swap waits for the documents written to the rebuild
-        $this->client->swapIndexes([[$indexName, $rebuildName]]);
-        $this->client->deleteIndex($rebuildName);
+        $this->ensureClient()->swapIndexes([[$indexName, $rebuildName]]);
+        $this->ensureClient()->deleteIndex($rebuildName);
         IndexSettings::remember($indexName, $indexable->getIndexSettings());
         $this->log('info', sprintf('Rebuilt index swapped in for %s', $indexName));
 
@@ -694,15 +697,17 @@ class Indexer
     }
 
     /**
-     * Fails early when Meilisearch could not be reached.
+     * The client, failing early when Meilisearch could not be reached.
      *
      * @throws \RuntimeException
      */
-    private function ensureClient(): void
+    private function ensureClient(): Client
     {
         if (! $this->client instanceof Client) {
             throw new MeilisearchUnavailableException('Meilisearch is not reachable: check the host and the API key.');
         }
+
+        return $this->client;
     }
 
     /**
@@ -726,7 +731,7 @@ class Indexer
         );
 
         try {
-            $this->client->index($indexable->getIndexName())->deleteDocuments([
+            $this->ensureClient()->index($indexable->getIndexName())->deleteDocuments([
                 'filter' => sprintf('post_status NOT IN [%s]', implode(', ', $statuses)),
             ]);
             $this->log('info', 'Documents with a non-indexable status scheduled for deletion');
@@ -741,7 +746,7 @@ class Indexer
     private function deleteOrphans(Indexable $indexable, string $indexName): void
     {
         try {
-            $deleted = (new OrphanDocuments($this->client))->delete($indexable, $indexName);
+            $deleted = (new OrphanDocuments($this->ensureClient()))->delete($indexable, $indexName);
 
             if ($deleted !== null) {
                 $this->log('info', sprintf('%d documents of deleted content removed from %s', $deleted, $indexName));
@@ -787,20 +792,20 @@ class Indexer
 
                 // Index configuration
                 if ($clearIndices) {
-                    $this->client->deleteIndex($indexName);
+                    $this->ensureClient()->deleteIndex($indexName);
                     unset($this->indexExistsCache[$indexName]);
                 }
 
                 // Create index with primary key
                 if ($clearIndices || ! $this->indexExists($indexName)) {
-                    $this->client->createIndex($indexName, [
+                    $this->ensureClient()->createIndex($indexName, [
                         'primaryKey' => $indexable->getPrimaryKey(),
                     ]);
                     $this->indexExistsCache[$indexName] = true;
                     AbstractSingleIndexer::indexCreated($indexName);
                 }
 
-                $index = $this->client->index($indexName);
+                $index = $this->ensureClient()->index($indexName);
                 IndexSettings::push($index, $indexName, $indexable->getIndexSettings());
 
                 if (! $clearIndices && $offset === 0) {
@@ -895,7 +900,7 @@ class Indexer
      * ensuring consistency between bulk and single-item indexing operations.
      *
      * @param  Indexable  $indexable  The indexable instance
-     * @param  array  $items  Array of items to index
+     * @param  array<int, mixed>  $items  Array of items to index
      * @return array{indexed: int, skipped: int, errors: int} Statistics about the batch operation
      */
     private function indexItemsBatch(Indexable $indexable, array $items): array
@@ -930,7 +935,7 @@ class Indexer
 
         if ($documents !== []) {
             try {
-                $index = $this->client->index($indexable->getIndexName());
+                $index = $this->ensureClient()->index($indexable->getIndexName());
                 $index->addDocuments($documents);
             } catch (\Exception $e) {
                 $this->log('error', 'Error during batch indexing: '.$e->getMessage());
@@ -959,7 +964,7 @@ class Indexer
 
         try {
             // One GET for this index: the index list is paginated, 20 at a time
-            $this->client->getIndex($indexName);
+            $this->ensureClient()->getIndex($indexName);
             $this->indexExistsCache[$indexName] = true;
         } catch (ApiException $apiException) {
             if ($apiException->httpStatus !== 404) {

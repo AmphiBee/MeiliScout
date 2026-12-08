@@ -93,7 +93,7 @@ final class OrphanDocuments
 
             $sql = "SELECT ID FROM {$wpdb->posts} WHERE ID IN ({$in($ids, '%d')}) AND post_type IN ({$in($types, '%s')}) AND post_status IN ({$in($statuses, '%s')})";
 
-            return array_map(intval(...), $wpdb->get_col($wpdb->prepare($sql, ...$ids, ...$types, ...$statuses)));
+            return array_values(array_map(intval(...), $wpdb->get_col($wpdb->prepare($sql, ...$ids, ...$types, ...$statuses))));
         }
 
         $taxonomies = array_values((array) Settings::get('indexed_taxonomies', []));
@@ -104,6 +104,6 @@ final class OrphanDocuments
 
         $sql = "SELECT term_id FROM {$wpdb->term_taxonomy} WHERE term_id IN ({$in($ids, '%d')}) AND taxonomy IN ({$in($taxonomies, '%s')})";
 
-        return array_map(intval(...), $wpdb->get_col($wpdb->prepare($sql, ...$ids, ...$taxonomies)));
+        return array_values(array_map(intval(...), $wpdb->get_col($wpdb->prepare($sql, ...$ids, ...$taxonomies))));
     }
 }

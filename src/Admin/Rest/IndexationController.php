@@ -198,14 +198,17 @@ final class IndexationController extends Controller
 
         $errors = array_values(array_filter($entries, static fn (array $entry): bool => ($entry['type'] ?? '') === 'error'));
 
+        $indexes = [];
+
+        foreach ($progress['indexes'] ?? [] as $name => $index) {
+            // A name made of digits is an integer key
+            $indexes[] = ['name' => (string) $name, ...$index];
+        }
+
         return [
             'status' => $status,
             'mode' => $progress['mode'] ?? null,
-            'indexes' => array_map(
-                static fn (string $name, array $index): array => ['name' => $name, ...$index],
-                array_keys($progress['indexes'] ?? []),
-                $progress['indexes'] ?? []
-            ),
+            'indexes' => $indexes,
             'started_at' => $log['start_time'] ?? null,
             'ended_at' => in_array($status, ['completed', 'error'], true) ? ($log['end_time'] ?? null) : null,
             'error' => $errors !== [] ? end($errors)['message'] : null,
