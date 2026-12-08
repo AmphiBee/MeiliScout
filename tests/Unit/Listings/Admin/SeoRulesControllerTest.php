@@ -11,6 +11,7 @@ use Pollora\MeiliScout\Listings\Listings;
 
 use function Pollora\MeiliScout\Tests\Unit\Admin\forgetClients;
 use function Pollora\MeiliScout\Tests\Unit\Admin\freshSite;
+use function Pollora\MeiliScout\Tests\Unit\Admin\leaveSite;
 use function Pollora\MeiliScout\Tests\Unit\Admin\restoreDb;
 use function Pollora\MeiliScout\Tests\Unit\Admin\seoRulesDb;
 
@@ -43,6 +44,7 @@ afterEach(function () {
     Listings::forget();
     forgetClients();
     $GLOBALS['listings_wordpress'] = false;
+    leaveSite();
 });
 
 it('lists the listings with the terms their keys may name', function () {

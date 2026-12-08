@@ -34,7 +34,13 @@ namespace Pollora\MeiliScout\Tests\Unit\Admin {
 
     use Meilisearch\Client;
     use Nyholm\Psr7\Factory\Psr17Factory;
+    use Pollora\MeiliScout\Listings\Definition\DefinitionRegistry;
+    use Pollora\MeiliScout\Listings\Language\Languages;
+    use Pollora\MeiliScout\Listings\Listings;
+    use Pollora\MeiliScout\Listings\Render\Renderer;
+    use Pollora\MeiliScout\Listings\Seo\SeoPolicy;
     use Pollora\MeiliScout\Services\ClientFactory;
+    use Pollora\MeiliScout\Suggest\Definition\SuggestRegistry;
     use Symfony\Component\HttpClient\MockHttpClient;
     use Symfony\Component\HttpClient\Psr18Client;
     use Symfony\Component\HttpClient\Response\MockResponse;
@@ -292,6 +298,23 @@ namespace Pollora\MeiliScout\Tests\Unit\Admin {
             putenv($name);
         }
         forgetClients();
+    }
+
+    /**
+     * Nothing a test saved or cached is left for the next one.
+     */
+    function leaveSite(): void
+    {
+        freshSite();
+        DefinitionRegistry::reset();
+        SuggestRegistry::reset();
+        Languages::use(null);
+        Listings::forget();
+        SeoPolicy::forget();
+        Renderer::forgetForms();
+        $GLOBALS['listings_wordpress'] = false;
+        $GLOBALS['posts'] = [];
+        unset($GLOBALS['wp_version'], $GLOBALS['wp_locale'], $GLOBALS['wp_rewrite']);
     }
 
     function forgetClients(): void

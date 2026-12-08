@@ -7,18 +7,19 @@ namespace Pollora\MeiliScout\Tests\Unit\Listings\Transport;
 use Pollora\MeiliScout\Listings\Transport\ListingsKey;
 use Pollora\MeiliScout\Tests\Unit\Admin\FakeMeili;
 
-use function Pollora\MeiliScout\Tests\Unit\Admin\forgetClients;
 use function Pollora\MeiliScout\Tests\Unit\Admin\freshSite;
 use function Pollora\MeiliScout\Tests\Unit\Admin\keyRoutes;
+use function Pollora\MeiliScout\Tests\Unit\Admin\leaveSite;
 use function Pollora\MeiliScout\Tests\Unit\Admin\logged;
-use function Pollora\MeiliScout\Tests\Unit\Admin\noMeili;
 
 use const Pollora\MeiliScout\Tests\Unit\Admin\NEW_KEY_UID;
+
+use function Pollora\MeiliScout\Tests\Unit\Admin\noMeili;
 
 require_once dirname(__DIR__, 2).'/Admin/adminAreaFakes.php';
 
 beforeEach(fn () => freshSite());
-afterEach(fn () => forgetClients());
+afterEach(fn () => leaveSite());
 
 function savedListingsKey(array $saved = []): void
 {

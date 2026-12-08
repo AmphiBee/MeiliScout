@@ -11,9 +11,11 @@ use Pollora\MeiliScout\Tests\Unit\Admin\FakeMeili;
 use function Pollora\MeiliScout\Tests\Unit\Admin\forgetClients;
 use function Pollora\MeiliScout\Tests\Unit\Admin\freshSite;
 use function Pollora\MeiliScout\Tests\Unit\Admin\keyRoutes;
-use function Pollora\MeiliScout\Tests\Unit\Admin\noMeili;
+use function Pollora\MeiliScout\Tests\Unit\Admin\leaveSite;
 
 use const Pollora\MeiliScout\Tests\Unit\Admin\NEW_KEY_UID;
+
+use function Pollora\MeiliScout\Tests\Unit\Admin\noMeili;
 
 require_once dirname(__DIR__, 2).'/Admin/adminAreaFakes.php';
 
@@ -25,6 +27,7 @@ beforeEach(function () {
 
 afterEach(function () {
     forgetClients();
+    leaveSite();
 });
 
 it('shows the key without its secret, and where browsers will go', function () {

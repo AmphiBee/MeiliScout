@@ -14,6 +14,7 @@ use Pollora\MeiliScout\Tests\Unit\Admin\FakeMeili;
 use function Pollora\MeiliScout\Tests\Unit\Admin\forgetClients;
 use function Pollora\MeiliScout\Tests\Unit\Admin\freshSite;
 use function Pollora\MeiliScout\Tests\Unit\Admin\keyRoutes;
+use function Pollora\MeiliScout\Tests\Unit\Admin\leaveSite;
 
 require_once dirname(__DIR__).'/wordpress.php';
 require_once dirname(__DIR__, 2).'/Admin/adminAreaFakes.php';
@@ -34,6 +35,7 @@ afterEach(function () {
     forgetClients();
     $GLOBALS['listings_wordpress'] = false;
     unset($GLOBALS['wp_version']);
+    leaveSite();
 });
 
 it('lists the languages with their locale, the SEO plugin and the sitemap', function () {

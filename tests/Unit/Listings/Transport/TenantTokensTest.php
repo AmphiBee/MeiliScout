@@ -7,11 +7,14 @@ namespace Pollora\MeiliScout\Tests\Unit\Listings\Transport;
 use Pollora\MeiliScout\Listings\Definition\DefinitionRegistry;
 use Pollora\MeiliScout\Listings\Transport\RestController;
 use Pollora\MeiliScout\Listings\Transport\TenantTokens;
-use Pollora\MeiliScout\Tests\Unit\Admin\FakeMeili;
 
 use function Pollora\MeiliScout\Tests\Unit\Admin\claims;
+
+use Pollora\MeiliScout\Tests\Unit\Admin\FakeMeili;
+
 use function Pollora\MeiliScout\Tests\Unit\Admin\forgetClients;
 use function Pollora\MeiliScout\Tests\Unit\Admin\freshSite;
+use function Pollora\MeiliScout\Tests\Unit\Admin\leaveSite;
 use function Pollora\MeiliScout\Tests\Unit\Admin\logged;
 
 require_once dirname(__DIR__).'/wordpress.php';
@@ -33,6 +36,7 @@ afterEach(function () {
     DefinitionRegistry::reset();
     forgetClients();
     $GLOBALS['listings_wordpress'] = false;
+    leaveSite();
 });
 
 /**

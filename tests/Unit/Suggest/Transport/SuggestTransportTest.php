@@ -11,16 +11,20 @@ use Pollora\MeiliScout\Suggest\Definition\SuggestRegistry;
 use Pollora\MeiliScout\Suggest\Transport\RestController;
 use Pollora\MeiliScout\Suggest\Transport\SuggestKey;
 use Pollora\MeiliScout\Suggest\Transport\SuggestTokens;
-use Pollora\MeiliScout\Tests\Unit\Admin\FakeMeili;
 
 use function Pollora\MeiliScout\Tests\Unit\Admin\claims;
+
+use Pollora\MeiliScout\Tests\Unit\Admin\FakeMeili;
+
 use function Pollora\MeiliScout\Tests\Unit\Admin\forgetClients;
 use function Pollora\MeiliScout\Tests\Unit\Admin\freshSite;
 use function Pollora\MeiliScout\Tests\Unit\Admin\keyRoutes;
+use function Pollora\MeiliScout\Tests\Unit\Admin\leaveSite;
 use function Pollora\MeiliScout\Tests\Unit\Admin\logged;
-use function Pollora\MeiliScout\Tests\Unit\Admin\noMeili;
 
 use const Pollora\MeiliScout\Tests\Unit\Admin\NEW_KEY_UID;
+
+use function Pollora\MeiliScout\Tests\Unit\Admin\noMeili;
 
 require_once dirname(__DIR__, 2).'/Listings/wordpress.php';
 require_once dirname(__DIR__, 2).'/Admin/adminAreaFakes.php';
@@ -108,6 +112,7 @@ afterEach(function () {
     SuggestRegistry::reset();
     forgetClients();
     $GLOBALS['listings_wordpress'] = false;
+    leaveSite();
 });
 
 it('makes a search-only key for the posts and taxonomies indexes', function () {
