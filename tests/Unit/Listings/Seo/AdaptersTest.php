@@ -11,6 +11,8 @@ use Pollora\MeiliScout\Listings\Seo\Adapters\RankMathAdapter;
 use Pollora\MeiliScout\Listings\Seo\Adapters\SeoPressAdapter;
 use Pollora\MeiliScout\Listings\Seo\Adapters\YoastAdapter;
 
+use const Pollora\MeiliScout\Tests\SeoArea\BASE;
+
 use function Pollora\MeiliScout\Tests\SeoArea\current;
 use function Pollora\MeiliScout\Tests\SeoArea\filterAdded;
 use function Pollora\MeiliScout\Tests\SeoArea\isolate;
@@ -19,8 +21,6 @@ use function Pollora\MeiliScout\Tests\SeoArea\printed;
 use function Pollora\MeiliScout\Tests\SeoArea\restore;
 use function Pollora\MeiliScout\Tests\SeoArea\result;
 use function Pollora\MeiliScout\Tests\SeoArea\view;
-
-use const Pollora\MeiliScout\Tests\SeoArea\BASE;
 
 require_once __DIR__.'/support.php';
 

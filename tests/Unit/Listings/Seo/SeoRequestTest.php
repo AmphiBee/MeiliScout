@@ -6,22 +6,27 @@ namespace Pollora\MeiliScout\Tests\Unit\Listings\Seo;
 
 use Pollora\MeiliScout\Listings\Language\Languages;
 use Pollora\MeiliScout\Listings\Listings;
+use Pollora\MeiliScout\Listings\Query\ListingResult;
 use Pollora\MeiliScout\Listings\Seo\SeoPolicy;
 use Pollora\MeiliScout\Listings\Seo\SeoRule;
-use Pollora\MeiliScout\Listings\Seo\SeoView;
 use Pollora\MeiliScout\Listings\Seo\StructuredData;
 use Pollora\MeiliScout\Listings\State\ListingState;
-use Pollora\MeiliScout\Tests\SeoArea\TwoLanguages;
+
+use const Pollora\MeiliScout\Tests\SeoArea\BASE;
 
 use function Pollora\MeiliScout\Tests\SeoArea\isolate;
 use function Pollora\MeiliScout\Tests\SeoArea\listing;
 use function Pollora\MeiliScout\Tests\SeoArea\restore;
 use function Pollora\MeiliScout\Tests\SeoArea\result;
+
+use Pollora\MeiliScout\Tests\SeoArea\RulesTable;
+
 use function Pollora\MeiliScout\Tests\SeoArea\rulesTable;
 use function Pollora\MeiliScout\Tests\SeoArea\term;
-use function Pollora\MeiliScout\Tests\SeoArea\view;
 
-use const Pollora\MeiliScout\Tests\SeoArea\BASE;
+use Pollora\MeiliScout\Tests\SeoArea\TwoLanguages;
+
+use function Pollora\MeiliScout\Tests\SeoArea\view;
 
 require_once __DIR__.'/support.php';
 
@@ -137,7 +142,7 @@ it('computes the view of a result once, and gives the request\'s for the request
 
 it('names a view with the rule of its terms, in the request\'s language', function () {
     $table = rulesTable();
-    $GLOBALS['wpdb'] = $db = new class extends \Pollora\MeiliScout\Tests\SeoArea\RulesTable
+    $GLOBALS['wpdb'] = $db = new class extends RulesTable
     {
         public function get_row(string $sql, string $output): ?array
         {
@@ -291,7 +296,7 @@ it('takes the URLs of the posts when the results are a query', function () {
     $query = new \WP_Query;
     $query->posts = [new \WP_Post(1), new \WP_Post(2)];
     wpStub('get_permalink', fn (\WP_Post $post): string|false => $post->ID === 1 ? 'https://example.test/one' : false);
-    $result = new \Pollora\MeiliScout\Listings\Query\ListingResult(pathListing(), new ListingState, $query, [], null);
+    $result = new ListingResult(pathListing(), new ListingState, $query, [], null);
 
     expect(array_column(StructuredData::itemList(view(), $result)['itemListElement'], 'url'))->toBe(['https://example.test/one']);
 });

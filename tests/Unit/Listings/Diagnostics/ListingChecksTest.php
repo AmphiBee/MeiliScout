@@ -8,7 +8,6 @@ use Pollora\MeiliScout\Fields\FieldRegistry;
 use Pollora\MeiliScout\Listings\Definition\DefinitionRegistry;
 use Pollora\MeiliScout\Listings\Diagnostics\ListingChecks;
 use Pollora\MeiliScout\Listings\Language\Languages;
-use Pollora\MeiliScout\Tests\SeoArea\TwoLanguages;
 
 use function Pollora\MeiliScout\Tests\SeoArea\isolate;
 use function Pollora\MeiliScout\Tests\SeoArea\listing;
@@ -16,6 +15,8 @@ use function Pollora\MeiliScout\Tests\SeoArea\meilisearch;
 use function Pollora\MeiliScout\Tests\SeoArea\restore;
 use function Pollora\MeiliScout\Tests\SeoArea\rulesTable;
 use function Pollora\MeiliScout\Tests\SeoArea\searchAnswer;
+
+use Pollora\MeiliScout\Tests\SeoArea\TwoLanguages;
 
 require_once dirname(__DIR__).'/Seo/support.php';
 

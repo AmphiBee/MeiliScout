@@ -7,7 +7,8 @@ namespace Pollora\MeiliScout\Tests\Unit\Listings\Seo\Sitemap;
 use Pollora\MeiliScout\Listings\Definition\DefinitionRegistry;
 use Pollora\MeiliScout\Listings\Language\Languages;
 use Pollora\MeiliScout\Listings\Seo\Sitemap\SitemapEntries;
-use Pollora\MeiliScout\Tests\SeoArea\TwoLanguages;
+
+use const Pollora\MeiliScout\Tests\SeoArea\BASE;
 
 use function Pollora\MeiliScout\Tests\SeoArea\isolate;
 use function Pollora\MeiliScout\Tests\SeoArea\listing;
@@ -17,7 +18,7 @@ use function Pollora\MeiliScout\Tests\SeoArea\rulesTable;
 use function Pollora\MeiliScout\Tests\SeoArea\searchAnswer;
 use function Pollora\MeiliScout\Tests\SeoArea\term;
 
-use const Pollora\MeiliScout\Tests\SeoArea\BASE;
+use Pollora\MeiliScout\Tests\SeoArea\TwoLanguages;
 
 require_once dirname(__DIR__).'/support.php';
 

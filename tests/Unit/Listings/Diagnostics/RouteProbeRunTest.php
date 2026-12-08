@@ -6,7 +6,8 @@ namespace Pollora\MeiliScout\Tests\Unit\Listings\Diagnostics;
 
 use Pollora\MeiliScout\Listings\Diagnostics\RouteProbe;
 use Pollora\MeiliScout\Listings\Language\Languages;
-use Pollora\MeiliScout\Tests\SeoArea\TwoLanguages;
+
+use const Pollora\MeiliScout\Tests\SeoArea\BASE;
 
 use function Pollora\MeiliScout\Tests\SeoArea\isolate;
 use function Pollora\MeiliScout\Tests\SeoArea\listing;
@@ -14,7 +15,7 @@ use function Pollora\MeiliScout\Tests\SeoArea\listingEngine;
 use function Pollora\MeiliScout\Tests\SeoArea\restore;
 use function Pollora\MeiliScout\Tests\SeoArea\term;
 
-use const Pollora\MeiliScout\Tests\SeoArea\BASE;
+use Pollora\MeiliScout\Tests\SeoArea\TwoLanguages;
 
 require_once dirname(__DIR__).'/Seo/support.php';
 require_once __DIR__.'/listingEngine.php';

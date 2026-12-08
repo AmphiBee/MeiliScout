@@ -11,13 +11,17 @@ use Pollora\MeiliScout\Listings\Seo\RulesCsv;
 use Pollora\MeiliScout\Listings\Seo\SeoRule;
 use Pollora\MeiliScout\Listings\Seo\SeoRulesService;
 use Pollora\MeiliScout\Listings\State\ListingState;
-use Pollora\MeiliScout\Tests\SeoArea\TwoLanguages;
 
 use function Pollora\MeiliScout\Tests\SeoArea\isolate;
 use function Pollora\MeiliScout\Tests\SeoArea\listing;
 use function Pollora\MeiliScout\Tests\SeoArea\restore;
+
+use Pollora\MeiliScout\Tests\SeoArea\RulesTable;
+
 use function Pollora\MeiliScout\Tests\SeoArea\rulesTable;
 use function Pollora\MeiliScout\Tests\SeoArea\term;
+
+use Pollora\MeiliScout\Tests\SeoArea\TwoLanguages;
 
 require_once __DIR__.'/support.php';
 
@@ -168,7 +172,7 @@ it('previews the rule that names a view, and a page past the last', function () 
     wpStub('get_locale', 'fr_FR');
     wpStub('get_query_var', '');
     $GLOBALS['wp_options']['meiliscout_seo_rules_version'] = 1;
-    $this->table = $GLOBALS['wpdb'] = new class extends \Pollora\MeiliScout\Tests\SeoArea\RulesTable
+    $this->table = $GLOBALS['wpdb'] = new class extends RulesTable
     {
         public function get_row(string $sql, string $output): ?array
         {

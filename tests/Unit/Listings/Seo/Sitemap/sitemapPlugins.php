@@ -7,6 +7,9 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Tests\SeoArea;
 
+use Pollora\MeiliScout\Listings\Language\Languages;
+use Pollora\MeiliScout\Listings\Language\Polylang;
+
 function declareSitemapPlugins(): void
 {
     if (! class_exists('WP_Sitemaps_Provider', false)) {
@@ -40,5 +43,5 @@ function polylangServes(string $language): void
     }
 
     $GLOBALS['seo_area_pll'] = $language;
-    \Pollora\MeiliScout\Listings\Language\Languages::use(new \Pollora\MeiliScout\Listings\Language\Polylang);
+    Languages::use(new Polylang);
 }

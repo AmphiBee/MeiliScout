@@ -12,12 +12,13 @@ use Pollora\MeiliScout\Suggest\Definition\SuggestRegistry;
 use Pollora\MeiliScout\Suggest\Definition\SuggestSource;
 use Pollora\MeiliScout\Suggest\Diagnostics\SuggestChecks;
 use Pollora\MeiliScout\Suggest\Template\SuggestTemplate;
-use Pollora\MeiliScout\Tests\SeoArea\TwoLanguages;
 
 use function Pollora\MeiliScout\Tests\SeoArea\isolate;
 use function Pollora\MeiliScout\Tests\SeoArea\meilisearch;
 use function Pollora\MeiliScout\Tests\SeoArea\restore;
 use function Pollora\MeiliScout\Tests\SeoArea\searchAnswer;
+
+use Pollora\MeiliScout\Tests\SeoArea\TwoLanguages;
 
 require_once dirname(__DIR__, 2).'/Listings/Seo/support.php';
 

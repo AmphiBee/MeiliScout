@@ -6,6 +6,7 @@ namespace Pollora\MeiliScout\Tests\Unit\Integrations;
 
 use Pollora\MeiliScout\Integrations\Polylang;
 use Pollora\MeiliScout\Integrations\Wpml;
+use Pollora\MeiliScout\Listings\Query\ArrayQuery;
 
 use function Pollora\MeiliScout\Tests\SeoArea\filterAdded;
 use function Pollora\MeiliScout\Tests\SeoArea\isolate;
@@ -202,7 +203,7 @@ it('says why a query stays on MySQL', function (bool $indexed, array $asTranslat
     if ($indexed) {
         indexedWithLanguage();
     }
-    $query = new \Pollora\MeiliScout\Listings\Query\ArrayQuery($vars);
+    $query = new ArrayQuery($vars);
 
     expect(Wpml::fallback(null, $query))->toBe($reason);
 })->with([
@@ -214,5 +215,5 @@ it('says why a query stays on MySQL', function (bool $indexed, array $asTranslat
 ]);
 
 it('keeps the reason another gave', function () {
-    expect(Wpml::fallback('unsupported_arg:x', new \Pollora\MeiliScout\Listings\Query\ArrayQuery([])))->toBe('unsupported_arg:x');
+    expect(Wpml::fallback('unsupported_arg:x', new ArrayQuery([])))->toBe('unsupported_arg:x');
 });

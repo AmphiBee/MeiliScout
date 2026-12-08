@@ -9,13 +9,14 @@ use Pollora\MeiliScout\Listings\Seo\Sitemap\CoreProvider;
 use Pollora\MeiliScout\Listings\Seo\Sitemap\RankMathProvider;
 use Pollora\MeiliScout\Listings\Seo\Sitemap\Sitemaps;
 use Pollora\MeiliScout\Listings\Seo\Sitemap\YoastProvider;
-use Pollora\MeiliScout\Tests\SeoArea\TwoLanguages;
 
 use function Pollora\MeiliScout\Tests\SeoArea\declareSitemapPlugins;
 use function Pollora\MeiliScout\Tests\SeoArea\isolate;
 use function Pollora\MeiliScout\Tests\SeoArea\polylangServes;
 use function Pollora\MeiliScout\Tests\SeoArea\printed;
 use function Pollora\MeiliScout\Tests\SeoArea\restore;
+
+use Pollora\MeiliScout\Tests\SeoArea\TwoLanguages;
 
 require_once dirname(__DIR__).'/support.php';
 require_once __DIR__.'/sitemapPlugins.php';

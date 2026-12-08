@@ -8,10 +8,12 @@ use Pollora\MeiliScout\Listings\Seo\DuplicateSeoRuleException;
 use Pollora\MeiliScout\Listings\Seo\SeoRule;
 use Pollora\MeiliScout\Listings\Seo\SeoRuleNotSavedException;
 use Pollora\MeiliScout\Listings\Seo\SeoRules;
-use Pollora\MeiliScout\Tests\SeoArea\RulesTable;
 
 use function Pollora\MeiliScout\Tests\SeoArea\isolate;
 use function Pollora\MeiliScout\Tests\SeoArea\restore;
+
+use Pollora\MeiliScout\Tests\SeoArea\RulesTable;
+
 use function Pollora\MeiliScout\Tests\SeoArea\rulesTable;
 
 require_once __DIR__.'/support.php';
