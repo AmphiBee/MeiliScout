@@ -65,19 +65,10 @@ jobs:
       # Several workers: some tests request the site from a request of the site
       - name: Serve the site
         run: |
-          PHP_CLI_SERVER_WORKERS=6 nohup wp server --path="$WP_PATH" --host=localhost --port=8080 > "$RUNNER_TEMP/server.log" 2>&1 &
+          PHP_CLI_SERVER_WORKERS=6 nohup php -S localhost:8080 -t "$WP_PATH" tests/Integration/site/router.php > "$RUNNER_TEMP/server.log" 2>&1 &
           for _ in $(seq 1 30); do curl -fs -o /dev/null "$SITE_URL/" && exit 0; sleep 1; done
           cat "$RUNNER_TEMP/server.log"
           exit 1
-
-      - name: Debug (temporary)
-        run: |
-          wp --path="$WP_PATH" rewrite list --fields=match,query --format=csv | grep -iE "realisations|type/|filtrables" | head -30
-          for u in / /realisations-filtrables/ /realisations-filtrables/type/refonte/ /en/filterable-projects/ /en/filterable-projects/kind/redesign/ /realisations-bloc/; do
-            curl -s -o /dev/null -w "%{http_code} $u -> %{redirect_url}\n" "$SITE_URL$u"
-          done
-          wp --path="$WP_PATH" post list --post_type=page --include=756,757,766,767 --fields=ID,post_name,post_status,url
-          wp --path="$WP_PATH" option get meiliscout/block_listings --format=json
 
       - name: Integration tests
         run: env -u MEILI_HOST -u MEILI_KEY composer test:integration
