@@ -223,12 +223,29 @@ test('the REST transport applies the source\'s filter and returns only the field
     }
 });
 
-test('the checks count the index\'s documents and say browsers read them whole', function () {
+test('the checks count the documents the source\'s filter lets through and say browsers read them whole', function () {
     $report = SuggestChecks::report('places-open');
 
     expect($report['valid'])->toBeTrue()
-        ->and($report['sources'][0])->toMatchArray(['key' => 'places', 'type' => 'index', 'documents' => 2 + 1])
+        ->and($report['sources'][0])->toMatchArray(['key' => 'places', 'type' => 'index', 'documents' => 2])
         ->and(array_column($report['checks'], 'code'))->toContain('index_fields')->not->toContain('empty_source')->not->toContain('token_refused');
+});
+
+test('without a filter, the checks count the whole index', function () {
+    expect(SuggestChecks::report('places-all')['sources'][0]['documents'])->toBe(3);
+});
+
+test('a filter no document passes is said to be the reason the source is empty', function () {
+    SuggestRegistry::remove('places-open');
+    SuggestRegistry::declare('places-open', [
+        'sources' => ['places' => ['type' => 'index', 'index' => ITEST_PLACES, 'title' => 'label', 'filter' => 'open = true AND open = false']],
+    ]);
+
+    $report = SuggestChecks::report('places-open');
+    $warnings = array_column($report['checks'], 'message', 'code');
+
+    expect($report['sources'][0]['documents'])->toBe(0)
+        ->and($warnings['empty_source'] ?? '')->toMatch('/filt(er|re)/');
 });
 
 test('without the plugin that declares it, the field is refused with its reason', function () {
