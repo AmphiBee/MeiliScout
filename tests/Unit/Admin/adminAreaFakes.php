@@ -40,6 +40,7 @@ namespace Pollora\MeiliScout\Tests\Unit\Admin {
     use Pollora\MeiliScout\Listings\Render\Renderer;
     use Pollora\MeiliScout\Listings\Seo\SeoPolicy;
     use Pollora\MeiliScout\Services\ClientFactory;
+    use Pollora\MeiliScout\Services\IndexingLogger;
     use Pollora\MeiliScout\Suggest\Definition\SuggestRegistry;
     use Symfony\Component\HttpClient\MockHttpClient;
     use Symfony\Component\HttpClient\Psr18Client;
@@ -226,6 +227,83 @@ namespace Pollora\MeiliScout\Tests\Unit\Admin {
     }
 
     /**
+     * The tables the admin counts in and samples meta values from.
+     */
+    final class FakeContentDb
+    {
+        public string $posts = 'wp_posts';
+
+        public string $postmeta = 'wp_postmeta';
+
+        public string $terms = 'wp_terms';
+
+        public string $termmeta = 'wp_termmeta';
+
+        public string $term_taxonomy = 'wp_term_taxonomy';
+
+        /** @var array<string, array<string, list<string>>> Meta values, by table then key */
+        public array $values = [];
+
+        public int $postCount = 0;
+
+        public int $termCount = 0;
+
+        public function prepare(string $sql, mixed ...$args): string
+        {
+            return (string) json_encode([$sql, $args]);
+        }
+
+        public function get_var(string $query): int
+        {
+            return str_contains($query, 'wp_term_taxonomy') ? $this->termCount : $this->postCount;
+        }
+
+        public function get_col(string $query): array
+        {
+            [$sql, $args] = json_decode($query, true);
+
+            return $this->values[str_contains($sql, 'wp_termmeta') ? 'term' : 'post'][$args[0]] ?? [];
+        }
+    }
+
+    function contentDb(): FakeContentDb
+    {
+        $GLOBALS['admin_area_previous_wpdb'] = $GLOBALS['wpdb'] ?? null;
+
+        return $GLOBALS['wpdb'] = new FakeContentDb;
+    }
+
+    /**
+     * A new indexing log in a directory of its own, as WordPress's uploads.
+     */
+    function freshLogs(): string
+    {
+        $directory = sys_get_temp_dir().'/ms-admin-'.bin2hex(random_bytes(6));
+        mkdir($directory);
+        \wpStub('wp_upload_dir', ['basedir' => $directory]);
+        \wpStub('wp_mkdir_p', fn (string $path): bool => is_dir($path) || mkdir($path, 0777, true));
+        \wpStub('wp_generate_password', str_repeat('a', 32));
+        forgetLogger();
+
+        return $directory;
+    }
+
+    function forgetLogger(?string $directory = null): void
+    {
+        \Closure::bind(function (): void {
+            self::$instance = null;
+        }, null, IndexingLogger::class)();
+
+        if ($directory !== null) {
+            $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($directory, \FilesystemIterator::SKIP_DOTS), \RecursiveIteratorIterator::CHILD_FIRST);
+            foreach ($files as $file) {
+                $file->isDir() ? rmdir($file->getPathname()) : unlink($file->getPathname());
+            }
+            rmdir($directory);
+        }
+    }
+
+    /**
      * Installs the rules' table; restore $GLOBALS['wpdb'] afterwards (restoreDb()).
      */
     function seoRulesDb(): FakeSeoRulesDb
@@ -243,6 +321,16 @@ namespace Pollora\MeiliScout\Tests\Unit\Admin {
         if ($GLOBALS['wpdb'] === null) {
             unset($GLOBALS['wpdb']);
         }
+    }
+
+    /**
+     * A search answer, as Meilisearch writes it.
+     *
+     * @return array<string, mixed>
+     */
+    function searchAnswer(array $hits = [], array $facets = [], int $total = 0): array
+    {
+        return ['hits' => $hits, 'query' => '', 'processingTimeMs' => 3, 'limit' => 20, 'offset' => 0, 'estimatedTotalHits' => $total, 'facetDistribution' => $facets];
     }
 
     /**
