@@ -13,6 +13,7 @@ require_once __DIR__.'/adminAreaFakes.php';
 beforeEach(function () {
     freshSite();
     ActivityLog::reset();
+    $GLOBALS['cron'] = [];
     $this->logs = freshLogs();
     $this->db = contentDb();
     wpStub('_get_cron_array', []);
@@ -22,6 +23,7 @@ afterEach(function () {
     forgetLogger($this->logs);
     restoreDb();
     ActivityLog::reset();
+    $GLOBALS['cron'] = [];
     leaveSite();
 });
 
@@ -127,7 +129,6 @@ it('schedules a run on WP-Cron and wakes it', function (?string $mode, bool $reb
         ->and($data['status'])->toBe('waiting')
         ->and($data['mode'])->toBe($rebuild ? 'rebuild' : 'update')
         ->and($data['entries'][0]['message'])->toBe('Indexation will start soon...');
-    $GLOBALS['cron'] = [];
 })->with(['rebuild' => ['rebuild', true], 'update' => ['update', false], 'by default' => [null, false]]);
 
 it('starts no second run while one is going', function () {
