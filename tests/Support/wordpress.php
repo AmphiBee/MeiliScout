@@ -373,7 +373,7 @@ if (! function_exists('get_term')) {
 }
 
 if (! function_exists('get_term_by')) {
-    function get_term_by($field, $value, $taxonomy)
+    function get_term_by($field, $value, $taxonomy = '')
     {
         $GLOBALS['wp_calls']['get_term_by'][] = func_get_args();
 
@@ -2035,5 +2035,16 @@ if (! class_exists('WP_CLI', false)) {
 foreach (['WP_User', 'WP_Post_Type', 'WP_Taxonomy', 'WP_Block'] as $class) {
     if (! class_exists($class, false)) {
         eval("#[AllowDynamicProperties] class {$class} {}");
+    }
+}
+
+if (! class_exists('WP', false)) {
+    #[AllowDynamicProperties]
+    class WP
+    {
+        public string $request = '';
+
+        /** @var list<string> */
+        public array $public_query_vars = [];
     }
 }

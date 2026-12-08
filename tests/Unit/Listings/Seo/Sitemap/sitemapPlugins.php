@@ -32,16 +32,12 @@ function declareSitemapPlugins(): void
 }
 
 /**
- * Polylang answering that language to the listings' adapter. Declared in the
- * adapter's namespace, so that function_exists('pll_current_language') stays
- * false for the rest of the suite.
+ * Polylang answering that language to the listings' adapter.
  */
 function polylangServes(string $language): void
 {
-    if (! function_exists('Pollora\MeiliScout\Listings\Language\pll_current_language')) {
-        eval('namespace Pollora\MeiliScout\Listings\Language; function pll_current_language() { return $GLOBALS["seo_area_pll"] ?? (function_exists("\\pll_current_language") ? \\pll_current_language() : false); }');
-    }
+    require_once dirname(__DIR__, 2).'/Language/polylangStandIns.php';
 
-    $GLOBALS['seo_area_pll'] = $language;
+    wpStub('pll_current_language', $language);
     Languages::use(new Polylang);
 }

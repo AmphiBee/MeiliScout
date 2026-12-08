@@ -9,16 +9,6 @@ declare(strict_types=1);
 namespace {
     require_once __DIR__.'/cases.php';
 
-    if (! class_exists('WP', false)) {
-        class WP
-        {
-            public string $request = '';
-
-            /** @var list<string> */
-            public array $public_query_vars = [];
-        }
-    }
-
     // Answers nothing unless a test says so, as a theme without a palette
     if (! function_exists('wp_get_global_settings')) {
         function wp_get_global_settings(...$args)

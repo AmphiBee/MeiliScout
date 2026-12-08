@@ -13,11 +13,6 @@ namespace {
     defined('DAY_IN_SECONDS') || define('DAY_IN_SECONDS', 86400);
     defined('ARRAY_A') || define('ARRAY_A', 'ARRAY_A');
     defined('ABSPATH') || define('ABSPATH', __DIR__.'/abspath/');
-
-    if (! class_exists('WP', false)) {
-        #[AllowDynamicProperties]
-        class WP {}
-    }
 }
 
 namespace Pollora\MeiliScout\Tests\SeoArea {
