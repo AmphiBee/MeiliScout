@@ -41,7 +41,12 @@ namespace Pollora\MeiliScout\Tests\SeoArea {
 
     const BASE = 'https://example.test/projects/';
 
-    const GLOBALS_TOUCHED = ['wp_options', 'wpdb', 'wp', 'wp_query', 'sitepress', 'actions', 'transients', 'listings_wordpress', 'wp_rewrite', 'tax_terms', 'terms', 'posts', 'wp_locale'];
+    // What the stand-ins and WordPress read: set by these tests, or left by others
+    const GLOBALS_TOUCHED = [
+        'wp_options', 'wpdb', 'wp', 'wp_query', 'wp_locale', 'wp_rewrite', 'sitepress', 'actions', 'transients', 'listings_wordpress',
+        'tax_terms', 'terms', 'term_children', 'hierarchical', 'ancestors', 'posts', 'meta', 'users', 'capabilities', 'post_counts',
+        'current_filter', 'current_user_id', 'doing_action', 'doing_ajax', 'is_admin', 'logged_in',
+    ];
 
     /**
      * A clean request, to call before each test: globals kept aside, static caches emptied.
