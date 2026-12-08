@@ -1,7 +1,7 @@
 includes:
     - vendor/pollora/harness/presets/phpstan/base.neon
 parameters:
-    level: 5
+    level: 8
     # The plugin's minimum PHP version
     phpVersion: 80300
     paths:
