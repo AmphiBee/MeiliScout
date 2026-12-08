@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Tests\Unit\Search;
 
+use Meilisearch\Client;
 use Pollora\MeiliScout\Config\Settings;
+use Pollora\MeiliScout\Search\InvalidSearchParameterException;
 use Pollora\MeiliScout\Search\SearchWeights;
 use Pollora\MeiliScout\Search\WeightedSearch;
 
@@ -106,6 +108,19 @@ test('an ordinary search is limited to the fields the searched types weigh', fun
     expect(WeightedSearch::restrict(['q' => 'x'], '', ['post'])['attributesToSearchOn'])->toBe(['post_title'])
         ->and(WeightedSearch::restrict(['q' => ''], '', ['post']))->not->toHaveKey('attributesToSearchOn');
 });
+
+test('a value Meilisearch would refuse stops the weighted search before it is sent', function (array $params) {
+    Settings::save(SearchWeights::SETTING, ['post' => ['post_title' => 4, 'content_text' => 1]]);
+
+    expect(fn () => WeightedSearch::run(new Client('http://127.0.0.1:1'), '', ['q' => 'shoes', ...$params], ['post']))
+        ->toThrow(InvalidSearchParameterException::class);
+})->with([
+    'a negative limit' => [['limit' => -1]],
+    'a negative offset' => [['offset' => -1]],
+    'an unknown matching strategy' => [['matchingStrategy' => 'some']],
+    'highlighted attributes that are no list' => [['attributesToHighlight' => [1 => 'post_title']]],
+    'a highlighted attribute that is no string' => [['attributesToHighlight' => [3]]],
+]);
 
 test('weights are saved for indexed types and known fields only', function () {
     Settings::save('indexed_meta_keys', ['budget']);

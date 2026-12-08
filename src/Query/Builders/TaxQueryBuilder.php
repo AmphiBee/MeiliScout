@@ -49,7 +49,7 @@ class TaxQueryBuilder extends AbstractFilterBuilder
      * outcomes of WP_Tax_Query::get_sql_for_clause(): no term to look for
      * is no post for IN, and no restriction for NOT IN and AND.
      *
-     * @param  array  $query  The taxonomy query clause
+     * @param  array<mixed>  $query  The taxonomy query clause
      * @return string The MeiliSearch filter expression
      */
     protected function buildSingleFilter(array $query): string
@@ -249,6 +249,8 @@ class TaxQueryBuilder extends AbstractFilterBuilder
      *
      * Meilisearch matches terms.taxonomy and terms.slug independently there:
      * a tag named like a category satisfies the category filter.
+     *
+     * @param  array<mixed>  $query  The taxonomy query clause
      */
     private function buildLegacyFilter(array $query): string
     {

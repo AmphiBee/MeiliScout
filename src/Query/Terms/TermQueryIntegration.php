@@ -112,7 +112,7 @@ final class TermQueryIntegration
 
         $taxonomies = array_values(array_map(strval(...), (array) ($query->query_vars['taxonomy'] ?? [])));
 
-        return (new ObjectTerms($this->client))->of(array_map(intval(...), (array) $objectIds), $taxonomies);
+        return (new ObjectTerms($this->client))->of(array_values(array_map(intval(...), (array) $objectIds)), $taxonomies);
     }
 
     /**

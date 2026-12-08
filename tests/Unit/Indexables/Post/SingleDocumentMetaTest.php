@@ -72,6 +72,39 @@ namespace Pollora\MeiliScout\Tests\Unit\Indexables\Post {
         expect($document['metas'])->toBe(['_price' => 25.5]);
     });
 
+    // postmeta.meta_key is nullable, and a NULL key used to stop the indexation with a TypeError
+    test('a meta row without a key is not taken for a meta key', function () {
+        $GLOBALS['wp_options'] = [];
+        $GLOBALS['meta'] = ['color' => ['red']];
+        $previous = $GLOBALS['wpdb'] ?? null;
+        $GLOBALS['wpdb'] = new class
+        {
+            public string $postmeta = 'wp_postmeta';
+
+            public string $posts = 'wp_posts';
+
+            public function prepare(string $query, mixed ...$args): string
+            {
+                return $query;
+            }
+
+            public function get_col(string $query): array
+            {
+                return [null, 'color'];
+            }
+        };
+
+        try {
+            $indexable = new PostIndexable;
+            $document = $indexable->formatForIndexing(new \WP_Post(7, 'post', 'Colors'));
+        } finally {
+            $GLOBALS['wpdb'] = $previous;
+        }
+
+        expect($indexable->getMetaKeys())->toBe(['color'])
+            ->and($document['metas'])->toBe(['color' => 'red']);
+    });
+
     test('a document carries every value of a meta key, the empty ones too, and notes what they are like', function () {
         update_option('meiliscout/indexed_meta_keys', ['color', 'note', 'size']);
         $GLOBALS['meta'] = ['color' => ['red', 'blue'], 'note' => [''], 'size' => ['12']];
