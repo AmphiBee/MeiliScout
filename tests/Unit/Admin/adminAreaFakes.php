@@ -258,6 +258,11 @@ namespace Pollora\MeiliScout\Tests\Unit\Admin {
             return str_contains($query, 'wp_term_taxonomy') ? $this->termCount : $this->postCount;
         }
 
+        public function get_results(string $query, mixed $output = null): array
+        {
+            return [];
+        }
+
         public function get_col(string $query): array
         {
             [$sql, $args] = json_decode($query, true);
