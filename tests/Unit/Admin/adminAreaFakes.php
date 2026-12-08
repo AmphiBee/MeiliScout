@@ -321,6 +321,11 @@ namespace Pollora\MeiliScout\Tests\Unit\Admin {
 
     function restoreDb(): void
     {
+        // Nothing was swapped: whoever set $wpdb keeps it
+        if (! array_key_exists('admin_area_previous_wpdb', $GLOBALS)) {
+            return;
+        }
+
         $GLOBALS['wpdb'] = $GLOBALS['admin_area_previous_wpdb'] ?? null;
         unset($GLOBALS['admin_area_previous_wpdb']);
         if ($GLOBALS['wpdb'] === null) {
