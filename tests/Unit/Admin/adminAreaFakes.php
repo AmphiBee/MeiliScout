@@ -123,6 +123,123 @@ namespace Pollora\MeiliScout\Tests\Unit\Admin {
     }
 
     /**
+     * The SEO rules' table in memory, as the queries of SeoRules read and write it.
+     */
+    final class FakeSeoRulesDb
+    {
+        public string $prefix = 'wp_';
+
+        public string $last_error = '';
+
+        public int $insert_id = 0;
+
+        public bool $refuses = false;
+
+        /** @var array<int, array<string, mixed>> */
+        public array $rows = [];
+
+        public function get_charset_collate(): string
+        {
+            return '';
+        }
+
+        public function add(string $listing, string $locale = '', string $key = '', array $fields = ['title' => 'A title']): int
+        {
+            $this->insert('', ['listing' => $listing, 'locale' => $locale, 'rule_key' => $key, 'specificity' => 0, 'fields' => json_encode($fields), 'updated_at' => '2026-01-02 03:04:05']);
+
+            return $this->insert_id;
+        }
+
+        public function prepare(string $sql, mixed ...$args): string
+        {
+            return (string) json_encode([$sql, $args]);
+        }
+
+        public function get_results(string $query): array
+        {
+            if (! str_starts_with($query, '["')) {
+                return array_values($this->rows);
+            }
+
+            // The prepared WHERE listing = %s, with the ORDER BY appended after it
+            [, $args] = json_decode(substr($query, 0, (int) strrpos($query, ']') + 1), true);
+
+            return array_values(array_filter($this->rows, fn (array $row): bool => $row['listing'] === $args[0]));
+        }
+
+        public function get_row(string $query): ?array
+        {
+            [, $args] = json_decode($query, true);
+
+            return $this->rows[$args[0]] ?? null;
+        }
+
+        public function get_var(string $query): ?int
+        {
+            [, [$listing, $locale, $key]] = json_decode($query, true);
+
+            foreach ($this->rows as $id => $row) {
+                if ($row['listing'] === $listing && $row['locale'] === $locale && $row['rule_key'] === $key) {
+                    return $id;
+                }
+            }
+
+            return null;
+        }
+
+        public function insert(string $table, array $data): int|false
+        {
+            if ($this->refuses) {
+                return false;
+            }
+
+            $this->insert_id = $this->rows === [] ? 1 : max(array_keys($this->rows)) + 1;
+            $this->rows[$this->insert_id] = ['id' => $this->insert_id] + $data;
+
+            return 1;
+        }
+
+        public function update(string $table, array $data, array $where): int|false
+        {
+            if ($this->refuses) {
+                return false;
+            }
+
+            $this->rows[$where['id']] = $data + $this->rows[$where['id']];
+
+            return 1;
+        }
+
+        public function delete(string $table, array $where): int
+        {
+            $found = isset($this->rows[$where['id']]);
+            unset($this->rows[$where['id']]);
+
+            return (int) $found;
+        }
+    }
+
+    /**
+     * Installs the rules' table; restore $GLOBALS['wpdb'] afterwards (restoreDb()).
+     */
+    function seoRulesDb(): FakeSeoRulesDb
+    {
+        $GLOBALS['admin_area_previous_wpdb'] = $GLOBALS['wpdb'] ?? null;
+        $GLOBALS['wp_options']['meiliscout_seo_rules_version'] = 1;
+
+        return $GLOBALS['wpdb'] = new FakeSeoRulesDb;
+    }
+
+    function restoreDb(): void
+    {
+        $GLOBALS['wpdb'] = $GLOBALS['admin_area_previous_wpdb'] ?? null;
+        unset($GLOBALS['admin_area_previous_wpdb']);
+        if ($GLOBALS['wpdb'] === null) {
+            unset($GLOBALS['wpdb']);
+        }
+    }
+
+    /**
      * The routes of Meilisearch's keys: one is made with the uid WordPress generates.
      *
      * @return array<string, mixed>
