@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Search fields with suggestions
+
+- Diagnostics: an index source with a `filter` counts the documents its filter lets through, not the whole index, and says when none passes it.
+
 ## [3.2.0](https://github.com/Pollora/MeiliScout/releases/tag/3.2.0) - 2026-12-08
 
 ### Search fields with suggestions
