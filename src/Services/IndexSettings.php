@@ -46,6 +46,8 @@ final class IndexSettings
      * The most results a search can reach: posts_per_page -1 stops there, and so does paging.
      *
      * Set in the admin (Settings, Advanced); the meiliscout/max_total_hits filter has the last word.
+     *
+     * @return int<1, max>
      */
     public static function maxTotalHits(): int
     {

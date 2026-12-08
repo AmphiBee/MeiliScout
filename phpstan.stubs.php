@@ -214,3 +214,16 @@ namespace WP_CLI\Utils {
      */
     function get_flag_value($assoc_args, $flag, $default = null) {}
 }
+
+namespace Yoast\WP\SEO\Presentations {
+    // wordpress-seo 28.6, src/presentations/indexable-presentation.php (magic properties)
+
+    class Indexable_Presentation
+    {
+        /** @var string */
+        public $rel_prev;
+
+        /** @var string */
+        public $rel_next;
+    }
+}

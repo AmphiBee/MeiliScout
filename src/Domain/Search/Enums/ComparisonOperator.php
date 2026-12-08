@@ -25,6 +25,9 @@ enum ComparisonOperator: string
     case RLIKE = 'RLIKE';
     case AND = 'AND';
 
+    /**
+     * @return list<self>
+     */
     public static function getMetaOperators(): array
     {
         return [
@@ -48,6 +51,9 @@ enum ComparisonOperator: string
         ];
     }
 
+    /**
+     * @return list<self>
+     */
     public static function getTaxonomyOperators(): array
     {
         return [
@@ -59,6 +65,9 @@ enum ComparisonOperator: string
         ];
     }
 
+    /**
+     * @return list<self>
+     */
     public static function getDateOperators(): array
     {
         return [

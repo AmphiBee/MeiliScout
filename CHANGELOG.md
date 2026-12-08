@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+
+- A post meta row without a key no longer stops the indexation.
+- Terms ordered by `include` or `slug__in` follow the order of the array, whatever its keys.
+- No fatal error when the indexing mode turns asynchronous in the middle of a request: the post is indexed at the end of it.
+- The route check of the listings gives both addresses of a duplicated `Location` header.
+
+### Development
+
+- PHPStan at level 8, without baseline or ignored error.
+
 ## [3.2.1](https://github.com/Pollora/MeiliScout/releases/tag/3.2.1) - 2026-12-08
 
 ### Search fields with suggestions

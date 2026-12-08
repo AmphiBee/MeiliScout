@@ -46,8 +46,8 @@ class IndexCommand
      *     # Purge all indices without reindexing
      *     $ wp meiliscout index --purge
      *
-     * @param  array  $args  Positional arguments passed to the command
-     * @param  array  $assoc_args  Named arguments passed to the command
+     * @param  array<int, string>  $args  Positional arguments passed to the command
+     * @param  array<string, mixed>  $assoc_args  Named arguments passed to the command
      */
     public function __invoke($args, array $assoc_args): void
     {
@@ -88,6 +88,9 @@ class IndexCommand
      * ## EXAMPLES
      *
      *     wp meiliscout status
+     *
+     * @param  array<int, string>  $args
+     * @param  array<string, mixed>  $assoc_args
      */
     public function status($args, $assoc_args): void
     {
@@ -114,6 +117,9 @@ class IndexCommand
      * ## EXAMPLES
      *
      *     wp meiliscout delete-legacy-indexes
+     *
+     * @param  array<int, string>  $args
+     * @param  array<string, mixed>  $assoc_args
      */
     public function delete_legacy_indexes($args, $assoc_args): void
     {
@@ -142,8 +148,8 @@ class IndexCommand
      * [--clear]
      * : Clears indices before indexing
      *
-     * @param  array  $args  Positional arguments passed to the command
-     * @param  array  $assoc_args  Named arguments passed to the command
+     * @param  array<int, string>  $args  Positional arguments passed to the command
+     * @param  array<string, mixed>  $assoc_args  Named arguments passed to the command
      *
      * @subcommand index-chunk
      */

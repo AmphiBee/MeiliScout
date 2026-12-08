@@ -102,6 +102,12 @@ final class SqlFilters
         }
 
         $hook = current_filter();
+
+        // Not called by a filter: nothing was given to compare with
+        if ($hook === false) {
+            return $value;
+        }
+
         $given = self::$given[$query] ?? [];
 
         if (array_key_exists($hook, $given) && $given[$hook] !== $value) {

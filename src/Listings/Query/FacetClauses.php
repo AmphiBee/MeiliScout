@@ -32,7 +32,7 @@ final class FacetClauses
     /**
      * The WP_Query arguments of a facet's selection, empty when it has none.
      *
-     * @return array{tax_query?: list<array<string, mixed>>, meta_query?: list<array<string, mixed>>, author__in?: list<int>}
+     * @return array{tax_query?: list<array<string, mixed>>, meta_query?: list<array<string, mixed>>, date_query?: list<array<int|string, mixed>>, author__in?: list<int>}
      */
     public static function args(FacetDefinition $facet, ListingState $state): array
     {

@@ -44,6 +44,9 @@ class PostIndexable implements Indexable
      */
     public const INDEX_PRIVATE = 'index_private';
 
+    /**
+     * @var string[]
+     */
     private array $metaKeys = [];
 
     /**
@@ -108,6 +111,9 @@ class PostIndexable implements Indexable
         return 'ID';
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function getIndexSettings(): array
     {
         Settings::get('indexed_post_types', []);
@@ -211,6 +217,9 @@ class PostIndexable implements Indexable
         ));
     }
 
+    /**
+     * @return iterable<WP_Post>
+     */
     public function getItems(?int $offset = null, ?int $limit = null): iterable
     {
         $postTypes = array_values((array) Settings::get('indexed_post_types', []));
@@ -357,7 +366,7 @@ class PostIndexable implements Indexable
     /**
      * Sets the meta keys to use for indexing.
      *
-     * @param  array  $metaKeys  Array of meta key names
+     * @param  string[]  $metaKeys  Array of meta key names
      */
     public function setMetaKeys(array $metaKeys): void
     {
@@ -367,13 +376,16 @@ class PostIndexable implements Indexable
     /**
      * Gets the current meta keys.
      *
-     * @return array Array of meta key names
+     * @return string[] Array of meta key names
      */
     public function getMetaKeys(): array
     {
         return $this->metaKeys;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function formatForIndexing(mixed $item): array
     {
         if (! $item instanceof WP_Post) {
@@ -406,11 +418,18 @@ class PostIndexable implements Indexable
         return mb_strtolower(trim($title));
     }
 
+    /**
+     * @param  array<string, mixed>  $hit
+     */
     public function formatForSearch(array $hit): mixed
     {
         return new WP_Post((object) $hit);
     }
 
+    /**
+     * @param  string[]  $postTypes
+     * @return string[]
+     */
     private function gatherMetaKeys(array $postTypes): array
     {
         global $wpdb;
@@ -421,12 +440,13 @@ class PostIndexable implements Indexable
 
         $placeholders = implode(', ', array_fill(0, count($postTypes), '%s'));
 
-        return $wpdb->get_col($wpdb->prepare("
+        // meta_key is nullable: a row without a key is no meta to index
+        return array_values(array_filter($wpdb->get_col($wpdb->prepare("
             SELECT DISTINCT meta_key
             FROM {$wpdb->postmeta} pm
             JOIN {$wpdb->posts} p ON p.ID = pm.post_id
             WHERE p.post_type IN ({$placeholders})
-        ", array_map(strval(...), array_values($postTypes))));
+        ", array_map(strval(...), array_values($postTypes)))), is_string(...)));
     }
 
     /**
@@ -523,7 +543,7 @@ class PostIndexable implements Indexable
      * The post's featured image as browsers show it (schema 6): its URL in one
      * size, the size's dimensions and the alternative text. Null without one.
      *
-     * @return array{url: string, width: int, height: int, alt: string}|null
+     * @return non-empty-array<mixed>|null That shape, unless the meiliscout/post/thumbnail filter returns another
      */
     private function thumbnail(WP_Post $post): ?array
     {
@@ -702,6 +722,9 @@ class PostIndexable implements Indexable
         return $entry;
     }
 
+    /**
+     * @return array<array<string, mixed>>
+     */
     private function getFlattenedTerms(WP_Post $post): array
     {
         // Use preloaded data if available (batch mode)
@@ -766,6 +789,9 @@ class PostIndexable implements Indexable
         return ! empty($configured) ? $configured : $this->gatherMetaKeys($postTypes);
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function getMetaData(WP_Post $post): array
     {
         // Use preloaded data if available (batch mode)

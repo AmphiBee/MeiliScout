@@ -18,7 +18,7 @@ interface QueryBuilderInterface
      * Builds search parameters from a query.
      *
      * @param  QueryInterface  $query  The query to build parameters from
-     * @param  array  $searchParams  The search parameters to modify
+     * @param  array<string, mixed>  $searchParams  The search parameters to modify
      */
     public function build(QueryInterface $query, array &$searchParams): void;
 }

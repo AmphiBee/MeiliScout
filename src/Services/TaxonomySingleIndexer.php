@@ -47,7 +47,8 @@ class TaxonomySingleIndexer extends AbstractSingleIndexer
         $termObject = $this->normalizeTerm($term);
 
         if (! $termObject instanceof WP_Term) {
-            $this->logOperation('error', "Term with ID {$term} not found");
+            $id = $term instanceof WP_Term ? $term->term_id : $term;
+            $this->logOperation('error', "Term with ID {$id} not found");
 
             return false;
         }

@@ -218,7 +218,7 @@ final class BlockSuggests
      */
     public static function editorConfig(): \WP_REST_Response
     {
-        $label = static fn (object $object): string => html_entity_decode((string) $object->labels->name, ENT_QUOTES, 'UTF-8');
+        $label = static fn (\WP_Post_Type|\WP_Taxonomy $object): string => html_entity_decode((string) $object->labels->name, ENT_QUOTES, 'UTF-8');
 
         $types = [];
         foreach ((array) Settings::get('indexed_post_types', []) as $type) {
@@ -245,7 +245,7 @@ final class BlockSuggests
     /**
      * The suggest blocks of a list of parsed blocks, nested ones too.
      *
-     * @param  array<int, array<string, mixed>>  $blocks
+     * @param  array<mixed>  $blocks
      * @return list<array<string, mixed>>
      */
     private static function blocks(array $blocks): array
@@ -253,6 +253,10 @@ final class BlockSuggests
         $found = [];
 
         foreach ($blocks as $block) {
+            if (! is_array($block)) {
+                continue;
+            }
+
             if (($block['blockName'] ?? '') === self::BLOCK) {
                 $found[] = $block;
             }

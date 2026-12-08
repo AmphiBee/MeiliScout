@@ -517,7 +517,11 @@ final class Renderer
 
         while ($query->have_posts()) {
             $query->the_post();
-            $html .= '<li class="meiliscout-result">'.Cards::render(get_post(), $result->definition).'</li>';
+            $post = get_post();
+            if (! $post instanceof \WP_Post) {
+                continue;
+            }
+            $html .= '<li class="meiliscout-result">'.Cards::render($post, $result->definition).'</li>';
         }
         wp_reset_postdata();
 

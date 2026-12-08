@@ -38,6 +38,7 @@ abstract class Controller
     /**
      * Registers a route for administrators.
      *
+     * @param  non-falsy-string  $path
      * @param  array<string, mixed>  $args
      */
     protected function route(string $path, string $methods, callable $callback, array $args = []): void
@@ -68,7 +69,7 @@ abstract class Controller
     }
 
     /**
-     * @param  mixed  $data
+     * @param  array<mixed>  $data  Never a WP_Error: errors are returned as they are
      */
     protected function respond($data): WP_REST_Response
     {

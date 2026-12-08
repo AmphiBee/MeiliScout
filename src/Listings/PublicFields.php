@@ -122,8 +122,10 @@ final class PublicFields
     }
 
     /**
-     * @param  list<string>  $attributes
-     * @return list<string>
+     * @template T of array<mixed>  What another filter left: only ['*'] is replaced
+     *
+     * @param  T  $attributes
+     * @return T|list<string>
      */
     public static function restrict(array $attributes): array
     {
@@ -132,8 +134,10 @@ final class PublicFields
     }
 
     /**
-     * @param  list<string>  $attributes
-     * @return list<string>
+     * @template T of array<mixed>  What another filter left: only ['*'] is replaced
+     *
+     * @param  T  $attributes
+     * @return T|list<string>
      */
     public static function restrictTerms(array $attributes): array
     {

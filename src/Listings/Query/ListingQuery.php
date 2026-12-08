@@ -37,7 +37,7 @@ final class ListingQuery
 
         if ($client && $template !== null && $results !== null) {
             $date = Hits::dateNames();
-            $hits = array_map(fn (array $hit): array => Hits::fromDocument($hit, $definition->publicMetas, $date), (array) ($results['hits'] ?? []));
+            $hits = array_values(array_map(fn (array $hit): array => Hits::fromDocument($hit, $definition->publicMetas, $date), (array) ($results['hits'] ?? [])));
 
             return new ListingResult($definition, $state, null, $facets, $template, null, $hits, (int) ($results['estimatedTotalHits'] ?? $results['totalHits'] ?? 0));
         }
@@ -66,13 +66,15 @@ final class ListingQuery
         $authors = null;
 
         foreach ($definition->facets as $facet) {
-            foreach (FacetClauses::args($facet, $state) as $clause => $entries) {
-                if ($clause === 'author__in') {
-                    // Two author facets: the authors of both
-                    $authors = $authors === null ? $entries : (array_values(array_intersect($authors, $entries)) ?: [0]);
+            $clauses = FacetClauses::args($facet, $state);
 
-                    continue;
-                }
+            if (isset($clauses['author__in'])) {
+                // Two author facets: the authors of both
+                $authors = $authors === null ? $clauses['author__in'] : (array_values(array_intersect($authors, $clauses['author__in'])) ?: [0]);
+                unset($clauses['author__in']);
+            }
+
+            foreach ($clauses as $clause => $entries) {
                 array_push($groups[$clause], ...$entries);
             }
         }
@@ -152,17 +154,18 @@ final class ListingQuery
         if (isset($search['q'])) {
             $query->setQuery((string) $search['q']);
         }
-        if (isset($search['filter'])) {
-            $query->setFilter([(string) $search['filter']]);
+        $filter = (string) ($search['filter'] ?? '');
+        if ($filter !== '') {
+            $query->setFilter([$filter]);
         }
         if (isset($search['facets'])) {
             $query->setFacets($search['facets']);
         }
         if (array_key_exists('limit', $search)) {
-            $query->setLimit((int) $search['limit']);
+            $query->setLimit(max(0, (int) $search['limit']));
         }
         if (isset($search['offset'])) {
-            $query->setOffset((int) $search['offset']);
+            $query->setOffset(max(0, (int) $search['offset']));
         }
         if (isset($search['sort'])) {
             $query->setSort($search['sort']);
@@ -174,7 +177,7 @@ final class ListingQuery
             $query->setAttributesToCrop($search['attributesToCrop']);
         }
         if (isset($search['cropLength'])) {
-            $query->setCropLength((int) $search['cropLength']);
+            $query->setCropLength(max(1, (int) $search['cropLength']));
         }
 
         return $query;
@@ -329,7 +332,7 @@ final class ListingQuery
     private static function authors(array $ids, array $selected): array
     {
         $users = $ids === [] ? [] : get_users(['include' => array_map(intval(...), $ids), 'fields' => ['ID', 'user_nicename', 'display_name']]);
-        $slugs = array_map(fn (object $user): string => (string) $user->user_nicename, $users);
+        $slugs = array_column($users, 'user_nicename');
 
         foreach (array_diff($selected, $slugs) as $slug) {
             $user = get_user_by('slug', $slug);
@@ -338,13 +341,20 @@ final class ListingQuery
             }
         }
 
-        $values = array_map(fn (object $user): array => [
-            'value' => (string) $user->user_nicename,
-            'id' => (string) $user->ID,
-            'label' => html_entity_decode((string) $user->display_name, ENT_QUOTES | ENT_HTML5, 'UTF-8'),
-            'depth' => 0,
-            'parent' => '',
-        ], $users);
+        $values = [];
+        foreach ($users as $user) {
+            if (! isset($user->ID, $user->user_nicename, $user->display_name)) {
+                continue;
+            }
+
+            $values[] = [
+                'value' => (string) $user->user_nicename,
+                'id' => (string) $user->ID,
+                'label' => html_entity_decode((string) $user->display_name, ENT_QUOTES | ENT_HTML5, 'UTF-8'),
+                'depth' => 0,
+                'parent' => '',
+            ];
+        }
         usort($values, fn (array $a, array $b): int => self::compare($a['label'], $b['label']));
 
         return $values;
@@ -353,7 +363,7 @@ final class ListingQuery
     /**
      * Terms by name; in a tree, each followed by its children.
      *
-     * @param  list<\WP_Term>  $terms
+     * @param  array<\WP_Term>  $terms
      * @return list<array{value: string, id: string, label: string, depth: int, parent: string}>
      */
     private static function ordered(FacetDefinition $facet, array $terms): array

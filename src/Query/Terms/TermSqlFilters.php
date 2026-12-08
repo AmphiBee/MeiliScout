@@ -106,8 +106,7 @@ final class TermSqlFilters
     {
         $changed = [];
 
-        for ($index = count(self::$frames) - 1; $index >= 0; $index--) {
-            $frame = array_pop(self::$frames);
+        while (($frame = array_pop(self::$frames)) !== null) {
             $changed = [...$changed, ...array_keys($frame['changed'])];
 
             if ($frame['query'] === $query) {

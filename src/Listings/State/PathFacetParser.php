@@ -39,7 +39,9 @@ final class PathFacetParser
     {
         self::$listing = null;
         $uri = (string) ($_SERVER['REQUEST_URI'] ?? '');
-        [$path, $query] = array_pad(explode('?', $uri, 2), 2, null);
+        $parts = explode('?', $uri, 2);
+        $path = $parts[0];
+        $query = $parts[1] ?? null;
 
         foreach (self::candidates() as $definition) {
             $base = self::baseMatching($definition, $path);

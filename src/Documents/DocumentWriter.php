@@ -106,6 +106,9 @@ final class DocumentWriter
         }
     }
 
+    /**
+     * @return int<1, max>
+     */
     private static function batchSize(): int
     {
         return max(1, (int) apply_filters('meiliscout/bulk_batch_size', Indexer::batchSize()));

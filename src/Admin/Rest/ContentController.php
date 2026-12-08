@@ -150,10 +150,10 @@ final class ContentController extends Controller
         $exclude = $this->strings($request, 'exclude');
 
         if ($isTerm) {
-            return $this->respond($this->termKeys($search, $exclude, $this->strings($request, 'taxonomies') ?: (array) Settings::get('indexed_taxonomies', [])));
+            return $this->respond($this->termKeys($search, $exclude, $this->strings($request, 'taxonomies') ?: array_values((array) Settings::get('indexed_taxonomies', []))));
         }
 
-        $scope = $this->strings($request, 'post_types') ?: (array) Settings::get('indexed_post_types', []);
+        $scope = $this->strings($request, 'post_types') ?: array_values((array) Settings::get('indexed_post_types', []));
 
         return $this->respond($this->postKeys($search, $exclude, $scope, sanitize_key((string) $request->get_param('source'))));
     }
@@ -262,8 +262,8 @@ final class ContentController extends Controller
      */
     private function payload(): array
     {
-        $selectedTypes = (array) Settings::get('indexed_post_types', []);
-        $selectedTaxonomies = (array) Settings::get('indexed_taxonomies', []);
+        $selectedTypes = array_values((array) Settings::get('indexed_post_types', []));
+        $selectedTaxonomies = array_values((array) Settings::get('indexed_taxonomies', []));
         $selectedKeys = array_values(array_filter((array) Settings::get('indexed_meta_keys', []), is_string(...)));
 
         $catalog = $this->catalog->keys($selectedTypes);

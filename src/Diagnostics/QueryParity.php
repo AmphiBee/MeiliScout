@@ -94,8 +94,8 @@ final class QueryParity
     public static function cases(): array
     {
         $d = SiteData::collect();
-        $case = static fn (string $label, ?array $args, string $mode = self::MODE_ORDER, array $keys = []): array => ['label' => $label, 'args' => $args, 'mode' => $mode, 'keys' => $keys];
-        $sorted = static fn (string $label, ?array $args, string ...$keys): array => $case($label, $args, self::MODE_SORTED, $keys);
+        $case = self::entry(...);
+        $sorted = static fn (string $label, ?array $args, string ...$keys): array => self::entry($label, $args, self::MODE_SORTED, array_values($keys));
         $when = static fn (bool $ok, array $args): ?array => $ok ? $args : null;
 
         $posts = $d['posts'];
@@ -346,7 +346,7 @@ final class QueryParity
     /**
      * Runs the built-in cases, or the ones whose label contains $filter.
      *
-     * @return list<array<string, mixed>>
+     * @return list<array{outcome: string, ...<string, mixed>}>
      */
     public static function runCases(?string $filter = null): array
     {
@@ -503,6 +503,16 @@ final class QueryParity
     }
 
     /**
+     * @param  array<string, mixed>|null  $args
+     * @param  list<string>  $keys
+     * @return array{label: string, args: array<string, mixed>|null, mode: string, keys: list<string>}
+     */
+    private static function entry(string $label, ?array $args, string $mode = self::MODE_ORDER, array $keys = []): array
+    {
+        return ['label' => $label, 'args' => $args, 'mode' => $mode, 'keys' => $keys];
+    }
+
+    /**
      * @param  array<string, mixed>  $args
      * @return array{ids: list<int>, found: int, count: int, pages: int, served: bool, reason: string|null, params: array<string, mixed>|null, first: mixed, shape: string}
      */
@@ -526,11 +536,11 @@ final class QueryParity
             remove_filter('posts_where', $filter);
         }
 
-        $posts = $query->posts;
+        $posts = $query->posts ?? [];
         $info = $query->meiliscout ?? null;
 
         return [
-            'ids' => array_map(static fn ($post): int => is_object($post) ? (int) $post->ID : (int) $post, $posts),
+            'ids' => array_values(array_map(static fn ($post): int => is_object($post) ? (int) $post->ID : (int) $post, $posts)),
             'found' => (int) $query->found_posts,
             'count' => (int) $query->post_count,
             'pages' => (int) $query->max_num_pages,

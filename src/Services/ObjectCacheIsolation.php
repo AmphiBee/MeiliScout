@@ -115,7 +115,8 @@ final class ObjectCacheIsolation
      */
     private static function groupTypes(object $cache): array
     {
-        return (fn () => $this->group_type)->call($cache);
+        // Private in the drop-ins that have it
+        return (new \ReflectionProperty($cache, 'group_type'))->getValue($cache);
     }
 
     /**
@@ -123,8 +124,6 @@ final class ObjectCacheIsolation
      */
     private static function setGroupTypes(object $cache, array $types): void
     {
-        (function () use ($types): void {
-            $this->group_type = $types;
-        })->call($cache);
+        (new \ReflectionProperty($cache, 'group_type'))->setValue($cache, $types);
     }
 }

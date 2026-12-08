@@ -39,7 +39,7 @@ final class Blade
 
         try {
             $app = app();
-            if (is_object($app) && method_exists($app, 'bound') && $app->bound('blade.compiler')) {
+            if (is_object($app) && method_exists($app, 'bound') && method_exists($app, 'make') && $app->bound('blade.compiler')) {
                 self::register($app->make('blade.compiler'));
             }
         } catch (\Throwable $throwable) {

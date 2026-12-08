@@ -180,7 +180,7 @@ final class TermQueryBuilder
             return null;
         }
 
-        $taxonomy = $taxonomies[0] ?? false;
+        $taxonomy = $taxonomies[0] ?? '';
         $folded = array_map(
             static fn ($name): string => PostIndexable::titleSortKey(stripslashes((string) sanitize_term_field('name', $name, 0, $taxonomy, 'db'))),
             $names
@@ -281,13 +281,13 @@ final class TermQueryBuilder
         }
 
         if ($orderby === 'include' && ! empty($args['include'])) {
-            $plan->listOrder = ['field' => 'term_id', 'values' => wp_parse_id_list($args['include']), 'desc' => $direction === 'desc'];
+            $plan->listOrder = ['field' => 'term_id', 'values' => array_values(wp_parse_id_list($args['include'])), 'desc' => $direction === 'desc'];
 
             return;
         }
 
         if ($orderby === 'slug__in' && ! empty($args['slug']) && is_array($args['slug'])) {
-            $plan->listOrder = ['field' => 'slug', 'values' => array_map(sanitize_title_for_query(...), $args['slug']), 'desc' => $direction === 'desc'];
+            $plan->listOrder = ['field' => 'slug', 'values' => array_values(array_map(sanitize_title_for_query(...), $args['slug'])), 'desc' => $direction === 'desc'];
 
             return;
         }

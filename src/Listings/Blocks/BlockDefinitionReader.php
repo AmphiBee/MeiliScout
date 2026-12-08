@@ -127,7 +127,7 @@ final class BlockDefinitionReader
     /**
      * Every listing block of a list of parsed blocks, nested ones included.
      *
-     * @param  list<array<string, mixed>>  $blocks
+     * @param  array<mixed>  $blocks
      * @return list<array<string, mixed>>
      */
     public static function listingBlocks(array $blocks): array
@@ -136,7 +136,7 @@ final class BlockDefinitionReader
     }
 
     /**
-     * @param  list<array<string, mixed>>  $blocks
+     * @param  array<mixed>  $blocks
      * @return list<array<string, mixed>>
      */
     private static function facetBlocks(array $blocks): array
@@ -146,7 +146,7 @@ final class BlockDefinitionReader
     }
 
     /**
-     * @param  list<array<string, mixed>>  $blocks
+     * @param  array<mixed>  $blocks
      * @return list<array<string, mixed>>
      */
     private static function find(array $blocks, string $name, bool $intoListings): array
@@ -154,6 +154,10 @@ final class BlockDefinitionReader
         $found = [];
 
         foreach ($blocks as $block) {
+            if (! is_array($block)) {
+                continue;
+            }
+
             if (($block['blockName'] ?? null) === $name) {
                 $found[] = $block;
             }

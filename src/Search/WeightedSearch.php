@@ -91,12 +91,18 @@ final class WeightedSearch
      *
      * @param  array<string, mixed>  $params
      * @param  list<string>  $types
+     *
+     * @throws InvalidSearchParameterException For a value Meilisearch would refuse
      */
     public static function run(Client $client, string $index, array $params, array $types): SearchResult
     {
         $paged = isset($params['hitsPerPage']);
         $perPage = (int) ($paged ? $params['hitsPerPage'] : ($params['limit'] ?? 20));
         $offset = $paged ? ((int) ($params['page'] ?? 1) - 1) * $perPage : (int) ($params['offset'] ?? 0);
+
+        if ($perPage < 0 || $offset < 0) {
+            throw new InvalidSearchParameterException('A negative limit or offset.');
+        }
 
         $queries = array_map(static function (array $query): SearchQuery {
             $search = (new SearchQuery)->setIndexUid($query['indexUid'])->setQuery($query['q'])->setFilter($query['filter'])
@@ -106,10 +112,16 @@ final class WeightedSearch
                 $search->setAttributesToRetrieve((array) $query['attributesToRetrieve']);
             }
             if (isset($query['attributesToHighlight'])) {
-                $search->setAttributesToHighlight((array) $query['attributesToHighlight']);
+                $search->setAttributesToHighlight(self::attributeNames((array) $query['attributesToHighlight']));
             }
             if (isset($query['matchingStrategy'])) {
-                $search->setMatchingStrategy((string) $query['matchingStrategy']);
+                $strategy = (string) $query['matchingStrategy'];
+
+                if (! in_array($strategy, ['all', 'frequency', 'last'], true)) {
+                    throw new InvalidSearchParameterException('Unknown matching strategy: '.$strategy);
+                }
+
+                $search->setMatchingStrategy($strategy);
             }
             if (isset($query['showRankingScore'])) {
                 $search->setShowRankingScore((bool) $query['showRankingScore']);
@@ -142,6 +154,7 @@ final class WeightedSearch
      * The top posts of a type for a search, with weights that may not be saved yet, and why each ranks where it does.
      *
      * @param  array<string, float|int|string>  $weights  field => weight
+     * @param  int<0, max>  $limit
      * @return list<array{id: int, title: string, url: string, score: float, weight: float, fields: list<string>}>
      */
     public static function preview(Client $client, string $index, string $type, string $q, array $weights, int $limit = 8): array
@@ -192,6 +205,35 @@ final class WeightedSearch
         }
 
         return $tiers;
+    }
+
+    /**
+     * The attribute names of a list; an empty one names nothing and is left out.
+     *
+     * @param  array<mixed>  $attributes
+     * @return list<non-empty-string>
+     *
+     * @throws InvalidSearchParameterException
+     */
+    private static function attributeNames(array $attributes): array
+    {
+        if (! array_is_list($attributes)) {
+            throw new InvalidSearchParameterException('Attribute names must be a list.');
+        }
+
+        $names = [];
+
+        foreach ($attributes as $attribute) {
+            if (! is_string($attribute)) {
+                throw new InvalidSearchParameterException('An attribute name must be a string.');
+            }
+
+            if ($attribute !== '') {
+                $names[] = $attribute;
+            }
+        }
+
+        return $names;
     }
 
     /**
