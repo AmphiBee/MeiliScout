@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## [3.2.2](https://github.com/Pollora/MeiliScout/releases/tag/3.2.2) - 2026-12-08
 
 ### Fixes
 
