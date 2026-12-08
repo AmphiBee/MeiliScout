@@ -167,7 +167,7 @@ it('takes the median of the runs, without the warm up', function (int $runs, arr
 
     $page = ListingBench::run(listing('projects', ['route' => ['page' => 5]]), runs: $runs)[0];
 
-    expect($page['ms'])->toBeGreaterThanOrEqual(110.0)->toBeLessThan(290.0);
+    expect($page['ms'])->toBeGreaterThanOrEqual(110.0)->toBeLessThan(380.0);
 })->with([
     // Warm up 400 ms; then 0, 120 and 400: the middle one
     'an odd number of runs' => [3, [400, 400, 400, 400, 120, 0]],

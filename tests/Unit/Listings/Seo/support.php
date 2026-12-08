@@ -23,6 +23,7 @@ namespace {
 namespace Pollora\MeiliScout\Tests\SeoArea {
 
     use Nyholm\Psr7\Factory\Psr17Factory;
+    use Pollora\MeiliScout\Fields\FieldRegistry;
     use Pollora\MeiliScout\Listings\Definition\DefinitionRegistry;
     use Pollora\MeiliScout\Listings\Definition\ListingDefinition;
     use Pollora\MeiliScout\Listings\Language\LanguageAdapter;
@@ -33,6 +34,7 @@ namespace Pollora\MeiliScout\Tests\SeoArea {
     use Pollora\MeiliScout\Listings\Seo\SeoPolicy;
     use Pollora\MeiliScout\Listings\Seo\SeoView;
     use Pollora\MeiliScout\Listings\State\ListingState;
+    use Pollora\MeiliScout\Query\QueryLog;
     use Pollora\MeiliScout\Services\ClientFactory;
     use Pollora\MeiliScout\Suggest\Definition\SuggestRegistry;
     use Symfony\Component\HttpClient\MockHttpClient;
@@ -40,6 +42,19 @@ namespace Pollora\MeiliScout\Tests\SeoArea {
     use Symfony\Component\HttpClient\Response\MockResponse;
 
     const BASE = 'https://example.test/projects/';
+
+    // The static caches of src/ these tests touch, with their value on a new request
+    const STATICS = [
+        DefinitionRegistry::class => ['declared' => [], 'built' => []],
+        SuggestRegistry::class => ['declared' => [], 'built' => []],
+        FieldRegistry::class => ['declared' => [], 'all' => null],
+        Listings::class => ['results' => [], 'requests' => []],
+        SeoPolicy::class => ['current' => null, 'views' => null],
+        Adapters::class => ['hooked' => null],
+        Languages::class => ['adapter' => null],
+        ClientFactory::class => ['instance' => null, 'searchInstance' => null, 'httpClient' => null],
+        QueryLog::class => ['entries' => []],
+    ];
 
     // What the stand-ins and WordPress read: set by these tests, or left by others
     const GLOBALS_TOUCHED = [
@@ -67,7 +82,14 @@ namespace Pollora\MeiliScout\Tests\SeoArea {
         $GLOBALS['wp_rewrite'] = new \WP_Rewrite;
         // What the plugin logs stays out of the test run's output
         $GLOBALS['seo_area_error_log'] = (string) ini_set('error_log', '/dev/null');
-        forgetStatics();
+
+        foreach (STATICS as $class => $properties) {
+            foreach ($properties as $name => $empty) {
+                $property = new \ReflectionProperty($class, $name);
+                $GLOBALS['seo_area_statics'][] = [$property, $property->getValue()];
+                $property->setValue(null, $empty);
+            }
+        }
     }
 
     /**
@@ -75,7 +97,10 @@ namespace Pollora\MeiliScout\Tests\SeoArea {
      */
     function restore(): void
     {
-        forgetStatics();
+        foreach ($GLOBALS['seo_area_statics'] ?? [] as [$property, $value]) {
+            $property->setValue(null, $value);
+        }
+        unset($GLOBALS['seo_area_statics']);
 
         foreach ($GLOBALS['seo_area_saved'] ?? [] as $name => $value) {
             if ($value === null) {
@@ -87,18 +112,6 @@ namespace Pollora\MeiliScout\Tests\SeoArea {
 
         ini_set('error_log', $GLOBALS['seo_area_error_log'] ?? '');
         unset($GLOBALS['seo_area_saved'], $GLOBALS['seo_area_error_log']);
-    }
-
-    function forgetStatics(): void
-    {
-        DefinitionRegistry::reset();
-        SuggestRegistry::reset();
-        Listings::forget();
-        SeoPolicy::forget();
-        Languages::use(null);
-        ClientFactory::reset();
-        (new \ReflectionProperty(ClientFactory::class, 'httpClient'))->setValue(null, null);
-        (new \ReflectionProperty(Adapters::class, 'hooked'))->setValue(null, null);
     }
 
     /**

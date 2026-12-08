@@ -46,11 +46,9 @@ function panel(): Output
 beforeEach(function () {
     isolate();
     declareQueryMonitor();
-    QueryLog::reset();
 });
 afterEach(function () {
     unset($GLOBALS['seo_area_collectors']);
-    QueryLog::reset();
     restore();
 });
 

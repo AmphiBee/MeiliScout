@@ -87,12 +87,8 @@ beforeEach(function () {
     wpStub('get_post_status', 'publish');
     wpStub('get_permalink', fn (mixed $post): string => 'https://example.test/?p='.(is_object($post) ? $post->ID : $post));
     wpStub('get_locale', 'fr_FR');
-    FieldRegistry::flush(true);
 });
-afterEach(function () {
-    FieldRegistry::flush(true);
-    restore();
-});
+afterEach(fn () => restore());
 
 it('describes a healthy listing, with nothing to say', function () {
     rulesTable();
