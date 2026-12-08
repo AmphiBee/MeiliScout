@@ -66,8 +66,6 @@ class BenchListingsCommand
             $definition = DefinitionRegistry::get($args[0]);
         } catch (InvalidListing|\OutOfBoundsException $e) {
             WP_CLI::error($e->getMessage());
-
-            return;
         }
 
         if ($definition->route === []) {

@@ -66,7 +66,6 @@ final class QueryVars
         $wp = self::wp($query);
 
         // Set by WP_Query::get_posts(), before posts_pre_query
-        // @phpstan-ignore instanceof.alwaysTrue
         if ($wp instanceof WP_Query && $wp->meta_query instanceof WP_Meta_Query) {
             return $wp->meta_query->queries;
         }
