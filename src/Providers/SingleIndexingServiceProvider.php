@@ -90,7 +90,7 @@ class SingleIndexingServiceProvider extends ServiceProvider
     /**
      * Ancestors of the terms being deleted, recorded before: their tree counts change.
      *
-     * @var array<int, list<int>>
+     * @var array<int, array<int>>
      */
     private array $ancestorsBeforeDelete = [];
 
@@ -214,7 +214,7 @@ class SingleIndexingServiceProvider extends ServiceProvider
      * This method re-indexes a post when its metadata is updated,
      * ensuring the search index reflects the latest meta values.
      *
-     * @param  int|array  $metaId  The ID of the meta entry
+     * @param  int|array<mixed>  $metaId  The ID of the meta entry
      * @param  int  $postId  The ID of the post
      * @param  string  $metaKey  The meta key being updated
      * @param  mixed  $metaValue  The new meta value
@@ -445,7 +445,7 @@ class SingleIndexingServiceProvider extends ServiceProvider
      * This method re-indexes a term when its metadata is updated,
      * ensuring the search index reflects the latest meta values.
      *
-     * @param  int|array  $metaId  The ID of the meta entry
+     * @param  int|array<mixed>  $metaId  The ID of the meta entry
      * @param  int  $termId  The ID of the term
      * @param  string  $metaKey  The meta key being updated
      * @param  mixed  $metaValue  The new meta value
@@ -685,7 +685,8 @@ class SingleIndexingServiceProvider extends ServiceProvider
      */
     private function queue(string $type, string $action, int $id, array $extra = []): void
     {
-        if ($this->isAsyncMode()) {
+        // No queue when the mode turned async after the hooks were registered: sent with the request
+        if ($this->isAsyncMode() && $this->asyncQueue instanceof AsyncIndexingQueue) {
             $this->asyncQueue->enqueue($type, $action, $id, $extra);
 
             return;

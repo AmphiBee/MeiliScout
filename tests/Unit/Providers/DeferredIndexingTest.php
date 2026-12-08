@@ -27,6 +27,7 @@ namespace {
 
 namespace Pollora\MeiliScout\Tests\Unit\Providers {
 
+    use Pollora\MeiliScout\Config\RealtimeIndexing;
     use Pollora\MeiliScout\Providers\SingleIndexingServiceProvider;
     use Pollora\MeiliScout\Services\PostSingleIndexer;
     use ReflectionProperty;
@@ -108,6 +109,18 @@ namespace Pollora\MeiliScout\Tests\Unit\Providers {
         expect($indexer->operations)->toBe([])
             ->and($GLOBALS['actions']['shutdown'])->toHaveCount(1);
 
+        $provider->runPendingTasks();
+
+        expect($indexer->operations)->toBe(['index 7']);
+    });
+
+    test('a post saved after the mode turned async during the request is sent with that request', function () {
+        $indexer = new OperationsRecorder;
+        // Built while the mode was not async: it has no queue
+        $provider = deferring($indexer);
+        RealtimeIndexing::save(RealtimeIndexing::ASYNC);
+
+        $provider->handlePostSave(7, $GLOBALS['posts'][7], true);
         $provider->runPendingTasks();
 
         expect($indexer->operations)->toBe(['index 7']);
