@@ -92,7 +92,7 @@ it('reads the status of a run from its log', function (array $progress, string $
     'quiet for a while' => [['indexes' => ['posts' => ['done' => 1]]], 'pending', 200, 'running'],
     'dead' => [['indexes' => ['posts' => ['done' => 1]]], 'pending', 400, 'stalled'],
     'completed' => [[], 'completed', 0, 'completed'],
-    'failed' => [[], 'error', 0, 'error'],
+    'error' => [[], 'error', 0, 'error'],
 ]);
 
 it('lists the indexes of a run, its last lines and its last error', function () {
@@ -162,16 +162,16 @@ it('says when the backlog cannot be read', function () {
 });
 
 it('lists the activity without the tasks, saying which can run again', function () {
-    $GLOBALS['wp_options']['meiliscout/activity'] = [entry('a', 'post', 'failed', ['type' => 'post']), entry('b', 'term', 'success')];
+    $GLOBALS['wp_options']['meiliscout/activity'] = [entry('a', 'post', 'error', ['type' => 'post']), entry('b', 'term', 'success')];
 
     expect((new IndexationController)->activity(new \WP_REST_Request([]))->get_data())->toBe([
-        ['id' => 'a', 'kind' => 'post', 'status' => 'failed', 'retryable' => true],
+        ['id' => 'a', 'kind' => 'post', 'status' => 'error', 'retryable' => true],
         ['id' => 'b', 'kind' => 'term', 'status' => 'success', 'retryable' => false],
     ]);
 });
 
 it('filters the activity by kind and status, up to a limit', function (array $params, array $ids) {
-    $GLOBALS['wp_options']['meiliscout/activity'] = [entry('a', 'post', 'failed'), entry('b', 'term', 'success'), entry('c', 'post', 'success')];
+    $GLOBALS['wp_options']['meiliscout/activity'] = [entry('a', 'post', 'error'), entry('b', 'term', 'success'), entry('c', 'post', 'success')];
 
     expect(array_column((new IndexationController)->activity(new \WP_REST_Request($params))->get_data(), 'id'))->toBe($ids);
 })->with([
@@ -186,7 +186,7 @@ it('filters the activity by kind and status, up to a limit', function (array $pa
 it('runs a failed task again, once', function () {
     (new FakeMeili)->install();
     $task = ['type' => 'unknown', 'action' => 'index', 'id' => 5, 'extra' => ['label' => 'A post']];
-    $GLOBALS['wp_options']['meiliscout/activity'] = [entry('abc', 'post', 'failed', $task)];
+    $GLOBALS['wp_options']['meiliscout/activity'] = [entry('abc', 'post', 'error', $task)];
 
     $data = (new IndexationController)->retry(new \WP_REST_Request(['id' => 'abc']))->get_data();
     $again = (new IndexationController)->retry(new \WP_REST_Request(['id' => 'abc']));
@@ -201,7 +201,7 @@ it('runs a failed task again, once', function () {
 
 it('records a task that fails again instead of failing the request', function () {
     (new FakeMeili)->install();
-    $GLOBALS['wp_options']['meiliscout/activity'] = [entry('abc', 'post', 'failed', ['type' => 'post', 'action' => 'index', 'id' => 5, 'extra' => []])];
+    $GLOBALS['wp_options']['meiliscout/activity'] = [entry('abc', 'post', 'error', ['type' => 'post', 'action' => 'index', 'id' => 5, 'extra' => []])];
     wpStub('get_post', function () {
         static $calls = 0;
         if ($calls++ > 0) {
@@ -213,12 +213,13 @@ it('records a task that fails again instead of failing the request', function ()
 
     $data = (new IndexationController)->retry(new \WP_REST_Request(['id' => 'abc']))->get_data();
 
-    expect($data['status'])->not->toBe('success')
-        ->and(json_encode($data))->toContain('database gone');
+    expect($data['status'])->toBe('error')
+        ->and($data['error'])->toBe('database gone')
+        ->and($data['retryable'])->toBeTrue();
 });
 
 it('keeps the task to run it later when Meilisearch is unreachable', function () {
-    $GLOBALS['wp_options']['meiliscout/activity'] = [entry('abc', 'post', 'failed', ['type' => 'post'])];
+    $GLOBALS['wp_options']['meiliscout/activity'] = [entry('abc', 'post', 'error', ['type' => 'post'])];
 
     $response = (new IndexationController)->retry(new \WP_REST_Request(['id' => 'abc']));
 

@@ -153,6 +153,7 @@ it('check-queries compares the query given, and passes when MySQL answers it', f
 });
 
 it('check-queries fails when a comparison errors', function () {
+    // The stand-in WP_Term_Query has no query(): any term comparison errors
     (new CheckQueriesCommand)([], ['args' => '{}', 'terms' => true, 'format' => 'json']);
     $report = json_decode(printed()[0], true);
 

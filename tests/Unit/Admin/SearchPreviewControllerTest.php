@@ -170,8 +170,10 @@ it('runs the compared queries as the user testing, whatever the arguments say', 
 });
 
 it('compares term queries when asked', function () {
+    // The stand-in WP_Term_Query has no query(): a term comparison errors where a post one does not
     $data = (new SearchPreviewController)->wpQuery(new \WP_REST_Request(['args' => ['_user' => 1], 'kind' => 'terms', 'mode' => 'count']))->get_data();
 
-    expect($data['outcome'])->toBeIn([QueryParity::FALLBACK, QueryParity::ERROR])
+    expect($data['outcome'])->toBe(QueryParity::ERROR)
+        ->and($data['notes'][0])->toContain('WP_Term_Query')
         ->and(array_unique(array_column(wpCalls('wp_set_current_user'), 0)))->toBe([8]);
 });

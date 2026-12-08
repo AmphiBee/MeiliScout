@@ -129,5 +129,5 @@ it('says in which languages a rule was created', function () {
 });
 
 it('refuses to preview a URL no listing serves', function () {
-    expect(fn () => (new SeoRulesCommand)->preview(['https://example.test/elsewhere/'], []))->toThrow(\RuntimeException::class);
+    expect(fn () => (new SeoRulesCommand)->preview(['https://example.test/elsewhere/'], []))->toThrow(\RuntimeException::class, 'No listing has this URL as its page');
 });
