@@ -56,7 +56,7 @@ final class TermResults
 
         if ($plan->pagedByMeilisearch()) {
             $hits = $this->search([...$params, 'offset' => $plan->offset, 'limit' => $plan->number, 'attributesToRetrieve' => self::LIGHT])->getHits();
-            $terms = $this->load($this->stubs($hits), $plan);
+            $terms = $this->load($this->stubs(array_values($hits)), $plan);
 
             if ($plan->padCounts && $plan->fields === 'all') {
                 $this->padCounts($terms, $plan);
@@ -115,7 +115,7 @@ final class TermResults
             throw new UnsupportedQuery('too_many_terms');
         }
 
-        $terms = $this->stubs($hits);
+        $terms = $this->stubs(array_values($hits));
 
         if ($plan->listOrder !== null) {
             $terms = $this->inListOrder($terms, $plan->listOrder);
@@ -211,9 +211,9 @@ final class TermResults
     /**
      * Adds the posts of their descendants among the terms to their counts, as WordPress does.
      *
-     * @param  array<object>  $terms
+     * @param  array<object>  $terms  Their count property is changed, not the list
      */
-    private function padCounts(array &$terms, TermQueryPlan $plan): void
+    private function padCounts(array $terms, TermQueryPlan $plan): void
     {
         foreach ($plan->taxonomies as $taxonomy) {
             _pad_term_counts($terms, $taxonomy);

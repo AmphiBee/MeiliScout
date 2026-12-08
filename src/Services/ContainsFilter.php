@@ -89,12 +89,18 @@ final class ContainsFilter
             return null;
         }
 
-        $response = wp_remote_request(rtrim($host, '/').'/experimental-features', [
+        $args = [
             'method' => $method,
             'timeout' => ClientFactory::timeout(),
             'headers' => ['Authorization' => 'Bearer '.$key, 'Content-Type' => 'application/json'],
-            'body' => $body === null ? null : (string) wp_json_encode($body),
-        ]);
+        ];
+
+        // Left out, the body is null: WordPress's default
+        if ($body !== null) {
+            $args['body'] = (string) wp_json_encode($body);
+        }
+
+        $response = wp_remote_request(rtrim($host, '/').'/experimental-features', $args);
 
         if (is_wp_error($response)) {
             return $response->get_error_message();

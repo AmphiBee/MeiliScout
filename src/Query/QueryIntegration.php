@@ -13,6 +13,7 @@ use Pollora\MeiliScout\Search\SearchWeights;
 use Pollora\MeiliScout\Search\WeightedSearch;
 use Pollora\MeiliScout\Services\ClientFactory;
 use Pollora\MeiliScout\Services\IndexNames;
+use Pollora\MeiliScout\Services\MeilisearchUnavailableException;
 use Pollora\MeiliScout\Services\SearchFallbacks;
 use WP_Post;
 use WP_Query;
@@ -128,7 +129,7 @@ class QueryIntegration
             return $this->fallBack($query, 'engine_error');
         }
 
-        $hits = $results->getHits();
+        $hits = array_values($results->getHits());
 
         if (! empty($params['showRankingScore'])) {
             $query->meiliscout['ranking_scores'] = $this->rankingScores($hits);
@@ -208,6 +209,16 @@ class QueryIntegration
     public function buildSearchParams(WP_Query $query): array
     {
         return $this->builder->build(new WPQueryAdapter($query));
+    }
+
+    /**
+     * The client a search needs: without one the queries are not intercepted.
+     *
+     * @throws MeilisearchUnavailableException Caught where the search is, to run the query on MySQL
+     */
+    private function client(): Client
+    {
+        return $this->client ?? throw new MeilisearchUnavailableException('No Meilisearch client.');
     }
 
     private function fallBack(WP_Query $query, string $reason): null
@@ -298,7 +309,7 @@ class QueryIntegration
             $q = $params['q'] ?? '';
             unset($params['q']);
 
-            return $this->client->index($index)->search($q, $params);
+            return $this->client()->index($index)->search($q, $params);
         }, $memoized);
 
         if ($memoized) {
@@ -336,7 +347,7 @@ class QueryIntegration
             $answer = SearchMemo::remember(
                 $index,
                 [...$params, 'weighted' => $queries],
-                fn (): SearchResult => WeightedSearch::run($this->client, $index, $params, $types),
+                fn (): SearchResult => WeightedSearch::run($this->client(), $index, $params, $types),
                 $memoized
             );
         } catch (\Throwable $throwable) {

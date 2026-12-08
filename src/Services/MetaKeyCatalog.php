@@ -58,7 +58,7 @@ final class MetaKeyCatalog
         $cached = get_transient($cacheKey);
 
         if (is_array($cached)) {
-            return $cached;
+            return array_values($cached);
         }
 
         global $wpdb;
@@ -116,7 +116,7 @@ final class MetaKeyCatalog
         $cached = get_transient($cacheKey);
 
         if (is_array($cached)) {
-            return $cached;
+            return array_values($cached);
         }
 
         global $wpdb;
@@ -171,7 +171,7 @@ final class MetaKeyCatalog
                 self::SAMPLE_SIZE
             ));
 
-            $types[$key] = self::detect(array_map(strval(...), (array) $values));
+            $types[$key] = self::detect(array_values(array_map(strval(...), (array) $values)));
         }
 
         return $types;

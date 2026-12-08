@@ -71,12 +71,30 @@ final class RouteProbe
                 }
             }
 
-            return array_map(fn (array $probe): array => array_diff_key($probe, ['body' => true, 'location' => true]), $probes);
+            return array_map(self::report(...), $probes);
         });
     }
 
     /**
+     * A probe as reported: without what only its checks read.
+     *
+     * @param  array{label: string, url: string, expected: int, status: int, ok: bool, note: string}  $probe
      * @return array{label: string, url: string, expected: int, status: int, ok: bool, note: string}
+     */
+    private static function report(array $probe): array
+    {
+        return [
+            'label' => $probe['label'],
+            'url' => $probe['url'],
+            'expected' => $probe['expected'],
+            'status' => $probe['status'],
+            'ok' => $probe['ok'],
+            'note' => $probe['note'],
+        ];
+    }
+
+    /**
+     * @return array{label: string, url: string, expected: int, status: int, ok: bool, note: string, body: string, location: string}
      */
     private static function fragment(ListingDefinition $definition, string $base, string $language): array
     {
@@ -97,7 +115,7 @@ final class RouteProbe
     /**
      * Two values in the other order: a 301 to the canonical URL.
      *
-     * @return array{label: string, url: string, expected: int, status: int, ok: bool, note: string}
+     * @return array{label: string, url: string, expected: int, status: int, ok: bool, note: string, body: string, location: string}
      */
     private static function reordered(ListingDefinition $definition, FacetDefinition $facet, string $base, string $a, string $b): array
     {
@@ -118,7 +136,7 @@ final class RouteProbe
     }
 
     /**
-     * @return array{label: string, url: string, expected: int, status: int, ok: bool, note: string, body?: string, location?: string}
+     * @return array{label: string, url: string, expected: int, status: int, ok: bool, note: string, body: string, location: string}
      */
     private static function probe(string $label, string $url, int $expected): array
     {
@@ -134,6 +152,8 @@ final class RouteProbe
         }
 
         $status = (int) wp_remote_retrieve_response_code($response);
+        // A header sent twice comes as a list
+        $location = wp_remote_retrieve_header($response, 'location');
 
         return [
             'label' => $label,
@@ -143,7 +163,7 @@ final class RouteProbe
             'ok' => $status === $expected,
             'note' => '',
             'body' => (string) wp_remote_retrieve_body($response),
-            'location' => (string) wp_remote_retrieve_header($response, 'location'),
+            'location' => is_array($location) ? implode(', ', $location) : $location,
         ];
     }
 }

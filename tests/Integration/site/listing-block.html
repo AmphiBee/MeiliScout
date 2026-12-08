@@ -1,0 +1,28 @@
+<!-- wp:meiliscout/listing {"align":"wide","listingId":"demo1blk","queryId":4242,"query":{"perPage":6,"pages":0,"offset":0,"postType":"realisation","order":"desc","orderBy":"date","inherit":false},"postTypes":["realisation"],"perPage":6,"sorts":[{"key":"recent","label":"Les plus récents","orderby":"date","order":"DESC"},{"key":"prix","label":"Prix croissant","orderby":"meta_value_num","metaKey":"_price","order":"ASC"}]} -->
+<!-- wp:columns -->
+<div class="wp-block-columns"><!-- wp:column {"width":"28%"} -->
+<div class="wp-block-column" style="flex-basis:28%"><!-- wp:meiliscout/listing-part {"part":"search"} /-->
+<!-- wp:meiliscout/facet {"source":"taxonomy:project_type","label":"Type de projet","limit":4,"path":"type"} /-->
+<!-- wp:meiliscout/facet {"source":"meta:client_sector","label":"Secteur","key":"secteur"} /-->
+<!-- wp:meiliscout/facet {"source":"meta:_price","type":"range","label":"Prix","key":"prix"} /-->
+<!-- wp:meiliscout/listing-part {"part":"apply"} /--></div>
+<!-- /wp:column -->
+<!-- wp:column {"width":"72%"} -->
+<div class="wp-block-column" style="flex-basis:72%"><!-- wp:group {"layout":{"type":"flex","flexWrap":"wrap","justifyContent":"space-between","verticalAlignment":"center"}} -->
+<div class="wp-block-group"><!-- wp:meiliscout/listing-part {"part":"total"} /-->
+
+<!-- wp:meiliscout/listing-part {"part":"sort"} /--></div>
+<!-- /wp:group -->
+<!-- wp:meiliscout/listing-part {"part":"active"} /-->
+<!-- wp:post-template {"layout":{"type":"grid","columnCount":2}} -->
+<!-- wp:post-title {"isLink":true,"level":3} /-->
+<!-- wp:post-excerpt /-->
+<!-- /wp:post-template -->
+<!-- wp:query-pagination -->
+<!-- wp:query-pagination-previous /-->
+<!-- wp:query-pagination-numbers /-->
+<!-- wp:query-pagination-next /-->
+<!-- /wp:query-pagination --></div>
+<!-- /wp:column --></div>
+<!-- /wp:columns -->
+<!-- /wp:meiliscout/listing -->

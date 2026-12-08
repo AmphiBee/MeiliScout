@@ -97,7 +97,7 @@ final class ActivityLog
     /**
      * The entries, newest first.
      *
-     * @return list<array<string, mixed>>
+     * @return list<array{id: string, kind: string, status: string, task?: array{type: string, action: string, id: int, extra: array<string, mixed>}|null, ...<string, mixed>}>
      */
     public static function all(): array
     {
@@ -109,7 +109,7 @@ final class ActivityLog
     /**
      * An entry by id, or null.
      *
-     * @return array<string, mixed>|null
+     * @return array{id: string, kind: string, status: string, task?: array{type: string, action: string, id: int, extra: array<string, mixed>}|null, ...<string, mixed>}|null
      */
     public static function find(string $id): ?array
     {

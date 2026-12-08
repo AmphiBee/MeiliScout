@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Pollora\MeiliScout\Listings\Seo\Adapters;
 
 use Pollora\MeiliScout\Listings\Seo\SeoView;
+use Yoast\WP\SEO\Presentations\Indexable_Presentation;
 
 /**
  * Yoast SEO (checked on 28.6). Its rel filters only run when it made a link
@@ -62,6 +63,9 @@ final class YoastAdapter extends Adapter
         return $view instanceof SeoView ? $view->canonical ?? false : ($canonical);
     }
 
+    /**
+     * @param  Indexable_Presentation  $presentation
+     */
     public function presentation(object $presentation): object
     {
         $view = $this->view();

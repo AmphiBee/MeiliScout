@@ -25,7 +25,7 @@ class Application
     /**
      * List of service providers to be registered.
      *
-     * @var array<class-string>
+     * @var array<class-string<ServiceProvider>>
      */
     protected array $providers = [
         MeiliScoutServiceProvider::class,

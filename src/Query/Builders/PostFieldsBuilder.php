@@ -115,7 +115,9 @@ class PostFieldsBuilder implements QueryBuilderInterface
             }
 
             $pattern = (string) preg_replace('/\*+/', '%', $pattern);
-            [$group, $subgroup] = array_pad(explode('/', $pattern, 2), 2, null);
+            $parts = explode('/', $pattern, 2);
+            $group = $parts[0];
+            $subgroup = $parts[1] ?? null;
 
             $clauses[] = match (true) {
                 ! str_contains($pattern, '%') => 'post_mime_type = '.$this->quote($pattern),

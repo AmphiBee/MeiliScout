@@ -41,6 +41,9 @@ class TaxonomyIndexable implements Indexable
      */
     public const META_KEYS_SETTING = 'indexed_term_meta_keys';
 
+    /**
+     * @var string[]
+     */
     private array $metaKeys = [];
 
     /**
@@ -72,6 +75,9 @@ class TaxonomyIndexable implements Indexable
         return 'term_id';
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function getIndexSettings(): array
     {
         $metaAttributes = array_map(static fn (string $key): string => "metas.{$key}", self::selectedMetaKeys());
@@ -131,6 +137,9 @@ class TaxonomyIndexable implements Indexable
         return array_values(array_diff((array) Settings::get('indexed_taxonomies', []), self::indexableTaxonomies()));
     }
 
+    /**
+     * @return iterable<mixed>
+     */
     public function getItems(?int $offset = null, ?int $limit = null): iterable
     {
         $taxonomies = self::indexableTaxonomies();
@@ -182,6 +191,9 @@ class TaxonomyIndexable implements Indexable
         return $configured !== [] ? $configured : self::gatherMetaKeysFromTaxonomies($taxonomies);
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function formatForIndexing(mixed $item): array
     {
         if (! $item instanceof WP_Term) {
@@ -215,6 +227,9 @@ class TaxonomyIndexable implements Indexable
         return $filtered;
     }
 
+    /**
+     * @param  array<string, mixed>  $hit
+     */
     public function formatForSearch(array $hit): mixed
     {
         return new WP_Term((object) $hit);
@@ -306,7 +321,7 @@ class TaxonomyIndexable implements Indexable
     /**
      * Sets the meta keys to use for indexing.
      *
-     * @param  array  $metaKeys  Array of meta key names
+     * @param  string[]  $metaKeys  Array of meta key names
      */
     public function setMetaKeys(array $metaKeys): void
     {
@@ -316,7 +331,7 @@ class TaxonomyIndexable implements Indexable
     /**
      * Gets the current meta keys.
      *
-     * @return array Array of meta key names
+     * @return string[] Array of meta key names
      */
     public function getMetaKeys(): array
     {

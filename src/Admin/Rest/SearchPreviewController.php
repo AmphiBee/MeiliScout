@@ -324,7 +324,7 @@ final class SearchPreviewController extends Controller
     }
 
     /**
-     * @param  list<string>  $values
+     * @param  array<string>  $values
      */
     private function in(string $attribute, array $values): string
     {

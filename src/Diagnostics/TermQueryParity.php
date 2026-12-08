@@ -44,8 +44,8 @@ final class TermQueryParity
     public static function cases(): array
     {
         $d = self::siteData();
-        $case = static fn (string $label, ?array $args, string $mode = QueryParity::MODE_ORDER, array $keys = []): array => ['label' => $label, 'args' => $args, 'mode' => $mode, 'keys' => $keys];
-        $sorted = static fn (string $label, ?array $args, string ...$keys): array => $case($label, $args, QueryParity::MODE_SORTED, $keys);
+        $case = self::entry(...);
+        $sorted = static fn (string $label, ?array $args, string ...$keys): array => self::entry($label, $args, QueryParity::MODE_SORTED, array_values($keys));
         $fallback = static fn (string $label, ?array $args): array => $case($label, $args, QueryParity::MODE_FALLBACK);
         $when = static fn (bool $ok, array $args): ?array => $ok ? $args : null;
 
@@ -168,7 +168,7 @@ final class TermQueryParity
     /**
      * Runs the built-in cases, or the ones whose label contains $filter.
      *
-     * @return list<array<string, mixed>>
+     * @return list<array{outcome: string, ...<string, mixed>}>
      */
     public static function runCases(?string $filter = null): array
     {
@@ -192,7 +192,7 @@ final class TermQueryParity
      *
      * @param  array<string, mixed>  $args
      * @param  list<string>  $keys  For MODE_SORTED: the fields sorted on (name, count, meta:position...)
-     * @return array<string, mixed>
+     * @return array{outcome: string, notes: list<string>, ...<string, mixed>}
      */
     public static function compare(array $args, string $mode = QueryParity::MODE_ORDER, array $keys = []): array
     {
@@ -271,6 +271,16 @@ final class TermQueryParity
         }
 
         return ['outcome' => $notes === [] ? QueryParity::OK : QueryParity::DIFF, ...$base, 'notes' => $notes];
+    }
+
+    /**
+     * @param  array<string, mixed>|null  $args
+     * @param  list<string>  $keys
+     * @return array{label: string, args: array<string, mixed>|null, mode: string, keys: list<string>}
+     */
+    private static function entry(string $label, ?array $args, string $mode = QueryParity::MODE_ORDER, array $keys = []): array
+    {
+        return ['label' => $label, 'args' => $args, 'mode' => $mode, 'keys' => $keys];
     }
 
     /**

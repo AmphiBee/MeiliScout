@@ -64,6 +64,7 @@ final class Wpml
 
     /**
      * @param  array<string, mixed>  $document
+     * @param  \WP_Post|int|string  $post
      * @return array<string, mixed>
      */
     public static function document(array $document, mixed $post): array
@@ -97,7 +98,14 @@ final class Wpml
             ['get_term', [$sitepress, 'get_term_adjust_id'], 1, 1],
             ['terms_clauses', [$sitepress, 'terms_clauses'], 10, 3],
         ];
-        $removed = array_filter($filters, fn (array $filter) => remove_filter($filter[0], $filter[1], $filter[2]));
+        $removed = [];
+
+        foreach ($filters as [$hook, $method, $priority, $arguments]) {
+            // A method that cannot be called is not hooked
+            if (is_callable($method) && remove_filter($hook, $method, $priority)) {
+                $removed[] = [$hook, $method, $priority, $arguments];
+            }
+        }
 
         try {
             return $callback();
@@ -124,6 +132,7 @@ final class Wpml
      * WPML's WHERE, for Meilisearch.
      *
      * @param  array<string, mixed>  $params
+     * @return array<string, mixed>
      */
     public static function searchParams(array $params, object $query): array
     {
@@ -192,7 +201,9 @@ final class Wpml
     {
         global $sitepress;
 
-        return is_object($sitepress) ? array_values(array_filter(array_keys((array) $sitepress->get_translatable_documents()), is_string(...))) : [];
+        return is_object($sitepress) && is_callable([$sitepress, 'get_translatable_documents'])
+            ? array_values(array_filter(array_keys((array) $sitepress->get_translatable_documents()), is_string(...)))
+            : [];
     }
 
     /**

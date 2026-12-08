@@ -64,7 +64,7 @@ class IndexationServiceProvider extends ServiceProvider
     /**
      * Processes the actual indexation.
      *
-     * @param  array  $options  Indexation options
+     * @param  array{clear_indices: bool, index_posts?: bool, index_taxonomies?: bool}  $options  Indexation options
      */
     public function processIndexation(array $options): void
     {

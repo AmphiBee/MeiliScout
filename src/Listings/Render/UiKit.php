@@ -197,13 +197,13 @@ document.addEventListener( 'click', ( event ) => {
 
             $selection = $state->valuesOf($facet->key);
             $orSelection = $facet->logic === 'or' && $selection !== [];
-            $options = array_map(fn (array $value): array => ListingQuery::option(
+            $options = array_values(array_map(fn (array $value): array => ListingQuery::option(
                 ['value' => $value[0], 'label' => $value[1], 'depth' => $value[3]],
                 $total === 0 ? 0 : $value[2],
                 in_array($value[0], $selection, true),
                 // In an OR list with a selection, what a value adds
                 $orSelection && ! in_array($value[0], $selection, true) ? max(1, intdiv($value[2], 2)) : null,
-            ), $values[$facet->key]);
+            ), $values[$facet->key]));
             $facets[$facet->key] = ['options' => ListingQuery::withOverflow($options, $facet->limit), 'stats' => null];
         }
 

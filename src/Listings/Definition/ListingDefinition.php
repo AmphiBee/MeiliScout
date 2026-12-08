@@ -280,7 +280,7 @@ final class ListingDefinition
 
     /**
      * @param  array<string, mixed>  $args
-     * @param  list<string>  $indexedMetas
+     * @param  array<mixed>  $indexedMetas
      * @param  list<string>  $errors
      */
     private static function buildFacet(string $key, array $args, array $indexedMetas, array &$errors): ?FacetDefinition

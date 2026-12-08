@@ -73,7 +73,7 @@ final class Plan
                     'weight' => $tier['weight'],
                     'search' => [
                         ...$search,
-                        'filter' => '('.$search['filter'].') AND post_type IN ['.implode(', ', array_map(static fn (string $type): string => json_encode($type, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), $tier['types'])).']',
+                        'filter' => '('.$source->filter().') AND post_type IN ['.implode(', ', array_map(static fn (string $type): string => json_encode($type, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), $tier['types'])).']',
                         'attributesToSearchOn' => $tier['fields'],
                         'showRankingScore' => true,
                     ],

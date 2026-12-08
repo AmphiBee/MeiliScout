@@ -2,7 +2,7 @@
     "profile": "wp-plugin",
     "mode": "enforce",
     "ratchet": {
-        "phpstan_level": 5,
+        "phpstan_level": 8,
         "phpstan_baseline": 0,
         "coverage": 33.4,
         "type_coverage": 98.2
