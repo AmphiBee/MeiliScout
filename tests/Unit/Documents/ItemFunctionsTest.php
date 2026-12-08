@@ -18,6 +18,8 @@ use function Pollora\MeiliScout\Tests\Unit\Services\meiliError;
 
 use Pollora\MeiliScout\Tests\Unit\Services\PlainPosts;
 
+use function Pollora\MeiliScout\Tests\Unit\Services\restoreIndexingState;
+
 require_once dirname(__DIR__).'/Services/indexingDoubles.php';
 
 beforeEach(function () {
@@ -25,7 +27,7 @@ beforeEach(function () {
     (new DocumentsServiceProvider)->register();
 });
 
-afterEach(fn () => freshIndexingState());
+afterEach(fn () => restoreIndexingState());
 
 it('offers plugins a function writing their items at once', function () {
     (new \ReflectionProperty(ClientFactory::class, 'instance'))->setValue(null, fakeEngine($this, $calls));

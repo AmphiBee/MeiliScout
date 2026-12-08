@@ -9,7 +9,7 @@ use Pollora\MeiliScout\Services\OrphanDocuments;
 require_once __DIR__.'/indexingDoubles.php';
 
 beforeEach(fn () => freshIndexingState());
-afterEach(fn () => freshIndexingState());
+afterEach(fn () => restoreIndexingState());
 
 it('keeps the posts the database has with an indexed type and status', function () {
     update_option('meiliscout/indexed_post_types', ['post', 'page']);

@@ -9,6 +9,7 @@ use Pollora\MeiliScout\Providers\SingleIndexingServiceProvider;
 
 use function Pollora\MeiliScout\Tests\Unit\Services\aTerm;
 use function Pollora\MeiliScout\Tests\Unit\Services\freshIndexingState;
+use function Pollora\MeiliScout\Tests\Unit\Services\restoreIndexingState;
 
 require_once dirname(__DIR__).'/Services/indexingDoubles.php';
 
@@ -72,7 +73,7 @@ beforeEach(function () {
     update_option('meiliscout/indexed_taxonomies', ['category']);
 });
 
-afterEach(fn () => freshIndexingState());
+afterEach(fn () => restoreIndexingState());
 
 it('watches every content change, and the queue\'s cron event when asynchronous', function () {
     expect(registeredHooks(RealtimeIndexing::ASYNC))->toBe(['meiliscout_process_async_queue' => ['process@10'], ...CONTENT_HOOKS]);

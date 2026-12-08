@@ -14,6 +14,7 @@ use Pollora\MeiliScout\Query\QueryIntegration;
 use Pollora\MeiliScout\Query\Terms\TermSqlFilters;
 
 use function Pollora\MeiliScout\Tests\Unit\Services\freshIndexingState;
+use function Pollora\MeiliScout\Tests\Unit\Services\restoreIndexingState;
 
 require_once dirname(__DIR__).'/Services/indexingDoubles.php';
 
@@ -47,7 +48,7 @@ afterEach(function () {
     (new \ReflectionProperty(TermSqlFilters::class, 'watching'))->setValue(null, $this->watching);
     $_GET = $this->get;
     $GLOBALS['capabilities'] = $this->capabilities;
-    freshIndexingState();
+    restoreIndexingState();
 });
 
 it('holds the query services, and no client while Meilisearch is not configured', function () {

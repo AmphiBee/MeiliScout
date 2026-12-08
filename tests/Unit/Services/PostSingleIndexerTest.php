@@ -34,7 +34,7 @@ beforeEach(function () {
     update_option('meiliscout/indexed_post_types', ['post']);
 });
 
-afterEach(fn () => freshIndexingState());
+afterEach(fn () => restoreIndexingState());
 
 test('a published post of an indexed type is written to a new index with its settings', function () {
     $indexer = postIndexerOn(fakeEngine($this, $calls));

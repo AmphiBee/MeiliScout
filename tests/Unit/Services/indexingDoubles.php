@@ -23,22 +23,56 @@ use Pollora\MeiliScout\Services\SearchFallbacks;
 // The shape $wpdb->get_results() is asked for, as WordPress defines it
 defined('ARRAY_A') || define('ARRAY_A', 'ARRAY_A');
 
+const INDEXING_GLOBALS = ['wp_options', 'transients', 'cron', 'actions', 'posts', 'terms', 'site_posts', 'tax_terms', 'ancestors', 'revisions', 'doing_action', 'wpdb', 'wp_object_cache'];
+
+const INDEXING_ENV = ['MEILI_HOST', 'MEILI_KEY', 'MEILI_SEARCH_KEY', 'MEILI_INDEX_PREFIX', 'MEILISCOUT_ASYNC_INDEXING'];
+
 /**
  * A request that starts from nothing: no option, no connection, no static cache.
+ * What the process had is kept for restoreIndexingState().
  */
 function freshIndexingState(): void
 {
-    foreach (['wp_options', 'transients', 'cron', 'actions', 'posts', 'terms', 'site_posts', 'tax_terms', 'ancestors', 'revisions'] as $name) {
+    $GLOBALS['indexing_state_before'] = [
+        'globals' => array_intersect_key($GLOBALS, array_flip(INDEXING_GLOBALS)),
+        'env' => array_combine(INDEXING_ENV, array_map(getenv(...), INDEXING_ENV)),
+    ];
+
+    foreach (INDEXING_GLOBALS as $name) {
         $GLOBALS[$name] = [];
     }
 
     $GLOBALS['doing_action'] = null;
     unset($GLOBALS['wpdb'], $GLOBALS['wp_object_cache']);
+    array_map(putenv(...), INDEXING_ENV);
+    forgetIndexingStatics();
+}
 
-    foreach (['MEILI_HOST', 'MEILI_KEY', 'MEILI_SEARCH_KEY', 'MEILI_INDEX_PREFIX', 'MEILISCOUT_ASYNC_INDEXING'] as $variable) {
-        putenv($variable);
+/**
+ * Gives back the globals and the environment other test files may rely on.
+ */
+function restoreIndexingState(): void
+{
+    ['globals' => $globals, 'env' => $env] = $GLOBALS['indexing_state_before'];
+    unset($GLOBALS['indexing_state_before']);
+
+    foreach (INDEXING_GLOBALS as $name) {
+        unset($GLOBALS[$name]);
     }
 
+    foreach ($globals as $name => $value) {
+        $GLOBALS[$name] = $value;
+    }
+
+    foreach ($env as $name => $value) {
+        putenv($value === false ? $name : "{$name}={$value}");
+    }
+
+    forgetIndexingStatics();
+}
+
+function forgetIndexingStatics(): void
+{
     ClientFactory::reset();
     AbstractSingleIndexer::clearIndexCache();
     ActivityLog::reset();

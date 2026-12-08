@@ -47,7 +47,7 @@ afterEach(function () {
         rmdir($this->uploads);
     }
 
-    freshIndexingState();
+    restoreIndexingState();
 });
 
 it('is one instance for the request', function () {

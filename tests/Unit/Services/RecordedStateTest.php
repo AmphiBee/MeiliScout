@@ -17,7 +17,7 @@ function thisHour(): int
 }
 
 beforeEach(fn () => freshIndexingState());
-afterEach(fn () => freshIndexingState());
+afterEach(fn () => restoreIndexingState());
 
 it('flags the keys a document filter changed, added or removed', function () {
     MetaValueFlags::noteAltered(['kept' => '1', 'changed' => '1', 'removed' => '1'], ['kept' => '1', 'changed' => 1, 'added' => '2']);

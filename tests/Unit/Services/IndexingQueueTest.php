@@ -73,7 +73,7 @@ final class QueueWatchingTermIndexer extends TaxonomySingleIndexer
 }
 
 beforeEach(fn () => freshIndexingState());
-afterEach(fn () => freshIndexingState());
+afterEach(fn () => restoreIndexingState());
 
 it('keeps one task per item, the last one, and schedules one run in five minutes', function () {
     $queue = new AsyncIndexingQueue;

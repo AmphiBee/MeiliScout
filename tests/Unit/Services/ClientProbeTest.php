@@ -43,7 +43,7 @@ beforeEach(function () {
 
 afterEach(function () {
     (new \ReflectionProperty(ClientFactory::class, 'httpClient'))->setValue(null, $this->httpClient);
-    freshIndexingState();
+    restoreIndexingState();
 });
 
 it('probes the health of a host once and trusts a good answer for five minutes', function () {

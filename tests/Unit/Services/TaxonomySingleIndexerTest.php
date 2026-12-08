@@ -30,7 +30,7 @@ beforeEach(function () {
     update_option('meiliscout/indexed_taxonomies', ['category']);
 });
 
-afterEach(fn () => freshIndexingState());
+afterEach(fn () => restoreIndexingState());
 
 test('a term of an indexed taxonomy is written to the terms index', function () {
     $GLOBALS['terms'][3] = aTerm(3, name: 'News');

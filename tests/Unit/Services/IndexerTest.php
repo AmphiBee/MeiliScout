@@ -146,7 +146,7 @@ beforeEach(function () {
     update_option('meiliscout/indexed_taxonomies', ['category']);
 });
 
-afterEach(fn () => freshIndexingState());
+afterEach(fn () => restoreIndexingState());
 
 test('an update creates the missing indexes, sends their settings and the items in batches', function () {
     $GLOBALS['filters']['meiliscout/bulk_batch_size'] = 2;
@@ -428,7 +428,7 @@ test('a first chunk records the structure, cleans the statuses and asks for its 
         ->and(callsOf($calls, 'create'))->toBe([[POSTS_INDEX, ['primaryKey' => 'ID']]])
         ->and(callsOf($calls, 'deleteMany'))->toHaveCount(1)
         ->and(array_column($posts->batches, 'items'))->toBe([2, 1])
-        ->and($GLOBALS['runtime_flushes'] ?? 0)->toBeGreaterThanOrEqual(2)
+        ->and(wpCalls('wp_cache_flush_runtime'))->toHaveCount(2)
         ->and(get_option('meiliscout/last_indexing_structure'))->toBeArray()
         ->and(get_option('meiliscout/meta_value_flags_run'))->toBe([])
         ->and($seen->completed)->toBe(['completed'])

@@ -9,7 +9,7 @@ use Pollora\MeiliScout\Services\MetaKeyCatalog;
 require_once __DIR__.'/indexingDoubles.php';
 
 beforeEach(fn () => freshIndexingState());
-afterEach(fn () => freshIndexingState());
+afterEach(fn () => restoreIndexingState());
 
 it('counts the posts of each key by type, most used first, without WordPress\'s own keys', function () {
     $wpdb = fakeWpdb(results: [[

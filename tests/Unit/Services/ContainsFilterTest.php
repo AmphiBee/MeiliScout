@@ -19,7 +19,7 @@ beforeEach(function () {
     update_option('meiliscout/meili_key', 'admin-key');
 });
 
-afterEach(fn () => freshIndexingState());
+afterEach(fn () => restoreIndexingState());
 
 it('is off until the admin turned it on', function () {
     expect(ContainsFilter::enabled())->toBeFalse();

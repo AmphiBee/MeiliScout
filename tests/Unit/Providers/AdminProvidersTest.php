@@ -18,6 +18,8 @@ use function Pollora\MeiliScout\Tests\Unit\Services\freshIndexingState;
 
 use Pollora\MeiliScout\Tests\Unit\Services\PlainPosts;
 
+use function Pollora\MeiliScout\Tests\Unit\Services\restoreIndexingState;
+
 require_once dirname(__DIR__).'/Services/indexingDoubles.php';
 
 function configureMeilisearch(): void
@@ -55,7 +57,7 @@ beforeEach(function () {
 afterEach(function () {
     [$_GET, $_POST] = $this->request;
     $GLOBALS['capabilities'] = $this->capabilities;
-    freshIndexingState();
+    restoreIndexingState();
 });
 
 it('runs the indexation hooks only once Meilisearch is configured', function (string $provider, array $hooks) {
