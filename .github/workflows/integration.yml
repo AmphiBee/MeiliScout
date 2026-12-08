@@ -70,6 +70,17 @@ jobs:
           cat "$RUNNER_TEMP/server.log"
           exit 1
 
+      - name: Debug (temporary)
+        run: |
+          active="$(wp --path="$WP_PATH" option get active_plugins --format=json)"
+          wp --path="$WP_PATH" plugin activate wordpress-seo
+          wp --path="$WP_PATH" option pluck wpseo enable_schema || true
+          for u in /realisations-briques/page/2/ /realisations-briques/page/2/; do
+            curl -s "$SITE_URL$u" | grep -oE '<script type="application/ld\+json"[^>]*>|"@type":"[A-Za-z]+"|<link rel="canonical"[^>]*>' | tr '\n' ' '; echo
+          done
+          wp --path="$WP_PATH" option update active_plugins "$active" --format=json
+          grep -iE "meiliscout|yoast|Fatal" "$WP_PATH/wp-content/debug.log" | tail -15 || true
+
       - name: Integration tests
         run: env -u MEILI_HOST -u MEILI_KEY composer test:integration
         env:
