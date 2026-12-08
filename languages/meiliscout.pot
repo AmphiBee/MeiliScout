@@ -2,14 +2,14 @@
 # This file is distributed under the MIT.
 msgid ""
 msgstr ""
-"Project-Id-Version: MeiliScout 3.0.0\n"
+"Project-Id-Version: MeiliScout 3.2.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/meiliscout\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-07T16:29:12+01:00\n"
+"POT-Creation-Date: 2026-12-08T10:28:48+01:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: meiliscout\n"
@@ -770,7 +770,7 @@ msgstr ""
 
 #: src/Listings/Render/Renderer.php:372
 #: src/Suggest/Render/Field.php:43
-#: src/Suggest/Render/Field.php:189
+#: src/Suggest/Render/Field.php:204
 #: build/app.js:52
 #: build/listings/editor.js:3
 msgid "Search"
@@ -1116,69 +1116,75 @@ msgid "Delete the previous indexes"
 msgstr ""
 
 #. translators: 1: a source's key, 2: an index's base name
-#: src/Suggest/Diagnostics/SuggestChecks.php:186
+#: src/Suggest/Diagnostics/SuggestChecks.php:195
+#, php-format
+msgid "Source “%1$s”: no document of the index “%2$s” passes its filter."
+msgstr ""
+
+#. translators: 1: a source's key, 2: an index's base name
+#: src/Suggest/Diagnostics/SuggestChecks.php:197
 #, php-format
 msgid "Source “%1$s”: the index “%2$s” holds no document. Run an indexation."
 msgstr ""
 
 #. translators: 1: a source's key, 2: an index's base name
-#: src/Suggest/Diagnostics/SuggestChecks.php:190
+#: src/Suggest/Diagnostics/SuggestChecks.php:202
 #, php-format
 msgid "Source “%1$s”: browsers read every field of the index “%2$s” that its filter lets through."
 msgstr ""
 
-#: src/Suggest/Diagnostics/SuggestChecks.php:236
+#: src/Suggest/Diagnostics/SuggestChecks.php:249
 msgid "Meilisearch cannot be reached, or its indexes are not built yet."
 msgstr ""
 
 #. translators: 1: a source's key, 2: a post type
-#: src/Suggest/Diagnostics/SuggestChecks.php:252
+#: src/Suggest/Diagnostics/SuggestChecks.php:265
 #, php-format
 msgid "Source “%1$s”: no published “%2$s” in the index. Run an indexation."
 msgstr ""
 
 #. translators: 1: a source's key, 2: a taxonomy
-#: src/Suggest/Diagnostics/SuggestChecks.php:254
+#: src/Suggest/Diagnostics/SuggestChecks.php:267
 #, php-format
 msgid "Source “%1$s”: no term of “%2$s” in the index. Run an indexation."
 msgstr ""
 
-#: src/Suggest/Diagnostics/SuggestChecks.php:260
+#: src/Suggest/Diagnostics/SuggestChecks.php:273
 msgid "The posts index is in an older format: featured images are not suggested until a full indexation rebuilds it."
 msgstr ""
 
-#: src/Suggest/Diagnostics/SuggestChecks.php:264
+#: src/Suggest/Diagnostics/SuggestChecks.php:277
 msgid "Terms are suggested in every language: the taxonomies index has no language yet."
 msgstr ""
 
-#: src/Suggest/Diagnostics/SuggestChecks.php:278
+#: src/Suggest/Diagnostics/SuggestChecks.php:291
 msgid "WordPress runs the searches (transport “rest”): slower than Meilisearch directly, and no public URL is needed."
 msgstr ""
 
-#: src/Suggest/Diagnostics/SuggestChecks.php:285
+#: src/Suggest/Diagnostics/SuggestChecks.php:298
 msgid "No token can be signed: the admin key must be allowed to manage keys (Meilisearch › API keys), and Meilisearch must be reachable."
 msgstr ""
 
 #. translators: %s: the address the server uses
-#: src/Suggest/Diagnostics/SuggestChecks.php:296
+#: src/Suggest/Diagnostics/SuggestChecks.php:309
 #, php-format
 msgid "No public URL of Meilisearch is set: browsers will use the address the server uses (%s), which they may not reach. Set it below, or search through WordPress."
 msgstr ""
 
 #. translators: %s: a URL
-#: src/Suggest/Diagnostics/SuggestChecks.php:302
+#: src/Suggest/Diagnostics/SuggestChecks.php:315
 #, php-format
 msgid "The site is served over HTTPS but Meilisearch’s public URL is %s: browsers block it. Serve Meilisearch over HTTPS."
 msgstr ""
 
 #. translators: %s: Meilisearch's answer
-#: src/Suggest/Diagnostics/SuggestChecks.php:326
+#: src/Suggest/Diagnostics/SuggestChecks.php:339
 #, php-format
 msgid "Meilisearch refused a search with the field’s token: %s"
 msgstr ""
 
 #. translators: 1: a source's key, 2: a template's name
-#: src/Suggest/Diagnostics/SuggestChecks.php:347
+#: src/Suggest/Diagnostics/SuggestChecks.php:360
 #, php-format
 msgid "Source “%1$s” is drawn by a JavaScript template: the theme must register window.MeiliScout.suggestTemplates[“%2$s”] (suggestions show their title until it does)."
 msgstr ""
@@ -1198,7 +1204,7 @@ msgstr ""
 msgid "Suggestions"
 msgstr ""
 
-#: src/Suggest/Render/Field.php:151
+#: src/Suggest/Render/Field.php:184
 msgid "See all results"
 msgstr ""
 

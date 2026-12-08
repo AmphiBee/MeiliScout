@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Pollora\MeiliScout\Suggest\Diagnostics;
 
 use Meilisearch\Client;
+use Meilisearch\Contracts\DocumentsQuery;
 use Pollora\MeiliScout\Config\Config;
 use Pollora\MeiliScout\Config\Settings;
 use Pollora\MeiliScout\Listings\Diagnostics\ListingChecks;
@@ -88,7 +89,7 @@ final class SuggestChecks
 
         $report['transport'] = $definition->transport;
         $report['sources'] = self::sources($definition, $documents, $terms);
-        array_push($report['checks'], ...self::contentChecks($definition, $documents, $terms));
+        array_push($report['checks'], ...self::contentChecks($definition, $documents, $terms, array_column($report['sources'], 'documents', 'key')));
         array_push($report['checks'], ...self::engineChecks($definition));
         array_push($report['checks'], ...self::templateChecks($definition));
 
@@ -155,9 +156,10 @@ final class SuggestChecks
     }
 
     /**
-     * How many documents another plugin's index holds, null when Meilisearch cannot tell.
+     * How many documents another plugin's index holds, those a filter lets
+     * through when one is given; null when Meilisearch cannot tell.
      */
-    public static function indexDocuments(string $base): ?int
+    public static function indexDocuments(string $base, string $filter = ''): ?int
     {
         $client = ClientFactory::getClient();
 
@@ -166,7 +168,12 @@ final class SuggestChecks
         }
 
         try {
-            return (int) ($client->index(IndexNames::active($base))->stats()['numberOfDocuments'] ?? 0);
+            $index = $client->index(IndexNames::active($base));
+
+            // The documents route counts exactly: a search only estimates, and stops at maxTotalHits
+            return $filter === ''
+                ? (int) ($index->stats()['numberOfDocuments'] ?? 0)
+                : $index->getDocuments((new DocumentsQuery)->setFilter([$filter])->setLimit(1))->getTotal();
         } catch (\Throwable) {
             return null;
         }
@@ -175,15 +182,20 @@ final class SuggestChecks
     /**
      * An index source: its documents are there, and browsers read them whole.
      *
+     * @param  int|null  $read  How many documents the source reads, null when unknown
      * @return list<array{level: string, code: string, message: string}>
      */
-    private static function indexChecks(SuggestSource $source): array
+    private static function indexChecks(SuggestSource $source, ?int $read): array
     {
         $checks = [];
 
-        if (self::indexDocuments($source->indexBase()) === 0) {
-            /* translators: 1: a source's key, 2: an index's base name */
-            $checks[] = self::check(self::WARNING, 'empty_source', sprintf(__('Source “%1$s”: the index “%2$s” holds no document. Run an indexation.', 'meiliscout'), $source->key, $source->indexBase()));
+        if ($read === 0) {
+            $message = $source->filter() !== '' && (self::indexDocuments($source->indexBase()) ?? 0) > 0
+                /* translators: 1: a source's key, 2: an index's base name */
+                ? __('Source “%1$s”: no document of the index “%2$s” passes its filter.', 'meiliscout')
+                /* translators: 1: a source's key, 2: an index's base name */
+                : __('Source “%1$s”: the index “%2$s” holds no document. Run an indexation.', 'meiliscout');
+            $checks[] = self::check(self::WARNING, 'empty_source', sprintf($message, $source->key, $source->indexBase()));
         }
 
         /* translators: 1: a source's key, 2: an index's base name */
@@ -204,7 +216,7 @@ final class SuggestChecks
         foreach ($definition->sources as $source) {
             $counts = $source->isPosts() ? $documents : $terms;
             $read = $source->isIndex()
-                ? self::indexDocuments($source->indexBase())
+                ? self::indexDocuments($source->indexBase(), $source->filter())
                 : ($counts === null ? null : array_sum(array_map(fn (string $object): int => $counts[$object] ?? 0, $source->objects)));
             $rows[] = [
                 'key' => $source->key,
@@ -226,9 +238,10 @@ final class SuggestChecks
      *
      * @param  array<string, int>|null  $documents
      * @param  array<string, int>|null  $terms
+     * @param  array<string, int|null>  $read  Documents each source reads, by its key
      * @return list<array{level: string, code: string, message: string}>
      */
-    private static function contentChecks(SuggestDefinition $definition, ?array $documents, ?array $terms): array
+    private static function contentChecks(SuggestDefinition $definition, ?array $documents, ?array $terms, array $read): array
     {
         $checks = [];
 
@@ -238,7 +251,7 @@ final class SuggestChecks
 
         foreach ($definition->sources as $source) {
             if ($source->isIndex()) {
-                array_push($checks, ...self::indexChecks($source));
+                array_push($checks, ...self::indexChecks($source, $read[$source->key] ?? null));
 
                 continue;
             }
