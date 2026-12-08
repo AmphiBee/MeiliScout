@@ -25,7 +25,6 @@ final class TermQueryAdapter implements QueryInterface
     public function get(string $key, $default = null)
     {
         if ($key === 'meta_query') {
-            // @phpstan-ignore instanceof.alwaysTrue
             return $this->query->meta_query instanceof WP_Meta_Query ? $this->query->meta_query->queries : [];
         }
 

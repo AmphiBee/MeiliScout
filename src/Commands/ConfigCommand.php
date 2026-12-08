@@ -46,8 +46,6 @@ class ConfigCommand
             $document = Transfer::export($only, (bool) ($assocArgs['include-env'] ?? false));
         } catch (\LogicException $logicException) {
             WP_CLI::error($logicException->getMessage());
-
-            return;
         }
 
         $json = json_encode($document, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES).PHP_EOL;
@@ -111,8 +109,6 @@ class ConfigCommand
             $document = Transfer::parse((string) file_get_contents($file));
         } catch (ImportException $importException) {
             WP_CLI::error($importException->getMessage());
-
-            return;
         }
 
         $only = $this->list($assocArgs['only'] ?? null);

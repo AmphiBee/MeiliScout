@@ -40,7 +40,7 @@ final class QueryMonitor
      */
     public static function registerOutput(array $output, mixed $collectors = null): array
     {
-        $collector = class_exists('QM_Collectors') ? \QM_Collectors::get(self::ID) : null; // @phpstan-ignore class.notFound
+        $collector = class_exists('QM_Collectors') ? \QM_Collectors::get(self::ID) : null;
 
         if ($collector !== null && class_exists('QM_Output_Html')) {
             require_once __DIR__.'/Output.php';

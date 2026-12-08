@@ -203,8 +203,6 @@ class SeoRulesCommand
             $view = SeoRulesService::preview($args[0]);
         } catch (\InvalidArgumentException $invalidArgumentException) {
             WP_CLI::error($invalidArgumentException->getMessage());
-
-            return;
         }
 
         if (($assocArgs['format'] ?? 'table') === 'json') {

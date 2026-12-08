@@ -223,7 +223,7 @@ final class QuerySupport
 
             // A post type's query var: WordPress turned it into name or pagename
             foreach (get_post_types([], 'objects') as $type) {
-                $queryVar = is_object($type) ? ($type->query_var ?: null) : null; // @phpstan-ignore function.alreadyNarrowedType
+                $queryVar = is_object($type) ? ($type->query_var ?: null) : null;
 
                 if (is_string($queryVar)) {
                     $handled[] = $queryVar;
@@ -232,7 +232,7 @@ final class QuerySupport
 
             foreach (get_taxonomies([], 'objects') as $taxonomy) {
                 // Taxonomy objects, though a stand-in for WordPress may give names
-                $queryVar = is_object($taxonomy) ? ($taxonomy->query_var ?: null) : null; // @phpstan-ignore function.alreadyNarrowedType
+                $queryVar = is_object($taxonomy) ? ($taxonomy->query_var ?: null) : null;
 
                 if (is_string($queryVar)) {
                     $handled[] = $queryVar;

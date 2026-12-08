@@ -1,0 +1,13 @@
+<?php
+
+/**
+ * @property array<string, mixed> $meiliscout What MeiliScout did with the query
+ * @property mixed $facet_distribution
+ * @property mixed $facet_raw
+ */
+class WP_Query {}
+
+/**
+ * @property array<string, mixed> $meiliscout What MeiliScout did with the query
+ */
+class WP_Term_Query {}
