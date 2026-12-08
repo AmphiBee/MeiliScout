@@ -40,12 +40,13 @@ wp plugin install wp-seopress --version=10.3
 wp plugin install all-in-one-seo-pack --version=5.0.3
 wp plugin activate meiliscout advanced-custom-fields meta-box polylang
 
-wp eval-file "$site/listing-pages.php" --user=1
-wp eval-file "$site/settings.php"
-wp eval-file "$site/generate-content.php" --user=1
-wp eval-file "$site/query-fixtures.php" --user=1
-wp eval-file "$site/project-leads.php" --user=1
-wp eval-file "$site/languages-polylang.php" --user=1
+# --use-include: eval() would refuse the files' declare(strict_types=1)
+wp eval-file "$site/listing-pages.php" --user=1 --use-include
+wp eval-file "$site/settings.php" --use-include
+wp eval-file "$site/generate-content.php" --user=1 --use-include
+wp eval-file "$site/query-fixtures.php" --user=1 --use-include
+wp eval-file "$site/project-leads.php" --user=1 --use-include
+wp eval-file "$site/languages-polylang.php" --user=1 --use-include
 wp rewrite flush
 
 wp meiliscout index --clear
