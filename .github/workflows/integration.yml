@@ -72,14 +72,14 @@ jobs:
 
       - name: Debug (temporary)
         run: |
-          active="$(wp --path="$WP_PATH" option get active_plugins --format=json)"
-          wp --path="$WP_PATH" plugin activate wordpress-seo
-          wp --path="$WP_PATH" option pluck wpseo enable_schema || true
-          for u in /realisations-briques/page/2/ /realisations-briques/page/2/; do
-            curl -s "$SITE_URL$u" | grep -oE '<script type="application/ld\+json"[^>]*>|"@type":"[A-Za-z]+"|<link rel="canonical"[^>]*>' | tr '\n' ' '; echo
-          done
-          wp --path="$WP_PATH" option update active_plugins "$active" --format=json
-          grep -iE "meiliscout|yoast|Fatal" "$WP_PATH/wp-content/debug.log" | tail -15 || true
+          w() { wp --path="$WP_PATH" "$@"; }
+          active="$(w option get active_plugins --format=json)"; echo "before: $active"
+          w plugin activate wordpress-seo 2>&1; echo "exit $?"
+          echo "after: $(w option get active_plugins --format=json)"
+          w option get wpseo --format=json | jq -c '{enable_schema, environment_type, indexables_indexing_completed, version, first_activated_on}'
+          w option update active_plugins "$(echo "$active" | jq -c '. + ["wordpress-seo/wp-seo.php"]')" --format=json
+          curl -s "$SITE_URL/realisations-briques/page/2/" | grep -oE '<script type="application/ld\+json"[^>]*>|"@type":"[A-Za-z]+"|Yoast SEO[^-]{0,30}' | tr '\n' ' '; echo
+          w option update active_plugins "$active" --format=json
 
       - name: Integration tests
         run: env -u MEILI_HOST -u MEILI_KEY composer test:integration
