@@ -88,18 +88,24 @@ final class SeoRulesService
 
             $parts = [];
             foreach (RuleKey::parse($rule->key) as $facetKey => $value) {
+                if ($value === RuleKey::ANY) {
+                    $parts[] = $facetKey.'='.RuleKey::ANY;
+
+                    continue;
+                }
+
                 $facet = $definition->facet($facetKey);
-                $term = $value === RuleKey::ANY || ! $facet instanceof FacetDefinition ? null : get_term((int) $value, $facet->name);
+                $term = $facet instanceof FacetDefinition ? get_term((int) $value, $facet->name) : null;
                 $translated = $term instanceof \WP_Term ? $adapter->translateTerm($term, $language) : null;
 
-                if ($value !== RuleKey::ANY && ! $translated instanceof \WP_Term) {
+                if (! $translated instanceof \WP_Term) {
                     /* translators: %s: a term's id */
                     $report['skipped'][$locale] = sprintf(__('The term %s has no translation.', 'meiliscout'), $value);
 
                     continue 2;
                 }
 
-                $parts[] = $facetKey.'='.($value === RuleKey::ANY ? RuleKey::ANY : $translated->term_id);
+                $parts[] = $facetKey.'='.$translated->term_id;
             }
 
             $key = implode('|', $parts);

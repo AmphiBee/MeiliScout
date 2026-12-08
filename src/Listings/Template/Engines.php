@@ -24,7 +24,7 @@ final class Engines
         if (function_exists('app')) {
             try {
                 $app = app();
-                $factory = is_object($app) && method_exists($app, 'bound') && $app->bound('view') ? $app->make('view') : null;
+                $factory = is_object($app) && method_exists($app, 'bound') && method_exists($app, 'make') && $app->bound('view') ? $app->make('view') : null;
             } catch (\Throwable) {
                 $factory = null;
             }

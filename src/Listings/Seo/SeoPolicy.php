@@ -150,8 +150,6 @@ final class SeoPolicy
      * The view of a result: pure, the request's context given.
      *
      * @param  array<string, string>  $vars  The rule's variables: site, title (the listing's page), sep, and each selected facet's term
-     */
-    /**
      * @param  list<array{name: string, url: string}>  $crumbs
      */
     public static function evaluate(ListingResult $result, string $base, ?SeoRule $rule = null, array $vars = [], bool $blogPublic = true, array $crumbs = []): SeoView

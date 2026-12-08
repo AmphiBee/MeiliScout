@@ -115,7 +115,12 @@ final class Hits
 
         [$year, $month, $day] = [(int) $m[1], (int) $m[2], (int) $m[3]];
         [$hour, $minute, $second] = [(int) ($m[4] ?? 0), (int) ($m[5] ?? 0), (int) ($m[6] ?? 0)];
-        $weekday = (int) gmdate('w', gmmktime(0, 0, 0, $month, $day, $year));
+        $timestamp = gmmktime(0, 0, 0, $month, $day, $year);
+        if ($timestamp === false) {
+            return '';
+        }
+
+        $weekday = (int) gmdate('w', $timestamp);
         $hour12 = $hour % 12 === 0 ? 12 : $hour % 12;
         $meridiem = $hour < 12 ? 'am' : 'pm';
         $format = $names['format'];

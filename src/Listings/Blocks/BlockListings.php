@@ -91,7 +91,9 @@ final class BlockListings
         $asset = $root.'/build/listings/editor.asset.php';
         $asset = is_file($asset) ? require $asset : ['dependencies' => [], 'version' => false];
 
-        wp_register_script('meiliscout-listings-editor', plugins_url('build/listings/editor.js', $root.'/plugin.php'), $asset['dependencies'] ?? [], $asset['version'] ?? false, true);
+        $src = plugins_url('build/listings/editor.js', $root.'/plugin.php');
+
+        wp_register_script('meiliscout-listings-editor', $src !== '' ? $src : false, $asset['dependencies'] ?? [], $asset['version'] ?? false, true);
         wp_set_script_translations('meiliscout-listings-editor', 'meiliscout', $root.'/languages');
 
         foreach (self::BLOCKS as $block) {
@@ -313,6 +315,8 @@ final class BlockListings
 
     /**
      * Post Template, inside a listing block: the router region of its results.
+     *
+     * @param  array<string, mixed>  $block
      */
     public static function postTemplate(string $html, array $block, \WP_Block $instance): string
     {
@@ -332,6 +336,8 @@ final class BlockListings
     /**
      * The core pagination, inside a listing block: its links are the
      * listing's canonical URLs, loaded in place; a router region of its own.
+     *
+     * @param  array<string, mixed>  $block
      */
     public static function pagination(string $html, array $block, \WP_Block $instance): string
     {

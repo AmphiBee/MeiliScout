@@ -112,7 +112,7 @@ final class SeoRules
         // nosemgrep: pollora.sec-03.wpdb-unprepared-query -- the only value is bound by prepare() above, the table name is ours
         $rows = (array) $wpdb->get_results($sql.' ORDER BY listing, locale, specificity, rule_key', ARRAY_A);
 
-        return array_map(self::fromRow(...), $rows);
+        return array_values(array_map(self::fromRow(...), $rows));
     }
 
     public static function get(int $id): ?SeoRule

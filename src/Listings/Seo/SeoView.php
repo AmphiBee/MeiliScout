@@ -16,7 +16,7 @@ final class SeoView
 {
     /**
      * @param  string  $base  The listing's first page
-     * @param  'search'|'filters'|'sort'|'empty'|null  $reason  Why it is not indexable
+     * @param  'search'|'filters'|'sort'|'values'|'depth'|'empty'|'few'|null  $reason  Why it is not indexable
      * @param  string|null  $canonical  Its own URL when indexable, none otherwise
      * @param  list<array{question: string, answer: string}>  $faq
      * @param  list<array{name: string, url: string}>  $crumbs  The facets of the path, one crumb each, after the listing's page

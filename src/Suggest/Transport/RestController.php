@@ -94,7 +94,7 @@ final class RestController
                 $built = (new SearchQuery)
                     ->setIndexUid((string) $search['indexUid'])
                     ->setQuery($query)
-                    ->setLimit((int) $search['limit'])
+                    ->setLimit(max(0, (int) $search['limit']))
                     ->setAttributesToRetrieve($search['attributesToRetrieve'])
                     ->setAttributesToHighlight($search['attributesToHighlight'])
                     ->setHighlightPreTag(Plan::MARK_OPEN)

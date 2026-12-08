@@ -84,7 +84,7 @@ final class SuggestSource
             return (string) $this->index?->filter;
         }
 
-        $values = implode(', ', array_map(static fn (string $value): string => json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), $this->objects));
+        $values = implode(', ', array_map(static fn (string $value): string => json_encode($value, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), $this->objects));
 
         return ($this->isPosts() ? 'post_type' : 'taxonomy').' IN ['.$values.']';
     }
