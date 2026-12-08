@@ -4,7 +4,7 @@
 
 ### Indexing
 
-- `meiliscout/post/should_index` (`bool $index, WP_Post $post`) leaves posts of an indexed type and status out of the posts index: never written, removed when saved again once left out, and by the next full indexation. They are then out of the queries Meilisearch serves. See [docs/FILTERS.md](docs/FILTERS.md#meiliscoutpostshould_index).
+- `meiliscout/post/should_index` (`bool $index, WP_Post $post`) leaves posts of an indexed type and status out of the posts index: never written, removed when saved again once left out, and by the next full indexation (rebuilt or updated in place). They are then out of the queries Meilisearch serves. See [docs/FILTERS.md](docs/FILTERS.md#meiliscoutpostshould_index).
 
 ### Development
 

@@ -58,7 +58,7 @@ class PostSingleIndexer extends AbstractSingleIndexer
             return false;
         }
 
-        // If post should not be indexed (wrong type or status), remove it from index
+        // Not indexed (type, status, or left out by the site): removed from the index
         if (! $this->shouldIndex($postObject)) {
             if (! $this->shouldIndexPostType($postObject->post_type)) {
                 $this->logOperation('info', "Post type '{$postObject->post_type}' is not configured for indexing");
@@ -266,8 +266,8 @@ class PostSingleIndexer extends AbstractSingleIndexer
     /**
      * Checks if a post should be indexed based on plugin configuration.
      *
-     * This method verifies that the post type is configured for indexing
-     * and that the post status allows for indexing.
+     * This method verifies that the post type is configured for indexing,
+     * that the post status allows for indexing, and that the site keeps it (PostInclusion).
      *
      * @param  mixed  $item  The post to check (WP_Post object or post ID)
      * @return bool True if the post should be indexed, false otherwise
@@ -286,7 +286,7 @@ class PostSingleIndexer extends AbstractSingleIndexer
         }
 
         // Check if post status allows indexing
-        return $this->shouldIndexPostStatus($post->post_status) && $this->isIncluded($post);
+        return $this->shouldIndexPostStatus($post->post_status) && PostInclusion::allows($post);
     }
 
     /**
@@ -359,23 +359,6 @@ class PostSingleIndexer extends AbstractSingleIndexer
         $indexableStatuses = PostIndexable::indexableStatuses();
 
         return in_array($postStatus, $indexableStatuses, true);
-    }
-
-    /**
-     * Whether the site keeps a post of an indexed type and status in the index.
-     */
-    private function isIncluded(WP_Post $post): bool
-    {
-        /**
-         * Filters whether a post is indexed, once its type and status are: false
-         * leaves it out of the posts index, and of the queries Meilisearch serves.
-         * A post left out after being indexed is removed when it is saved again,
-         * and by the next full indexation.
-         *
-         * @param  bool  $index  Default true.
-         * @param  WP_Post  $post
-         */
-        return (bool) apply_filters('meiliscout/post/should_index', true, $post);
     }
 
     /**

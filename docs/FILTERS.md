@@ -64,12 +64,12 @@ add_filter('meiliscout/register_async_queue_processor', '__return_false');
 
 ### meiliscout/post/should_index
 
-Leaves posts of an indexed type and status out of the posts index: `false` and the post is never written; a post left out once indexed is removed the next time it is saved (or indexed again), and by the next full indexation.
+Leaves posts of an indexed type and status out of the posts index: `false` and the post is never written; a post left out once indexed is removed the next time it is saved (or indexed again), and by the next full indexation, rebuilt (`--clear`) or updated in place.
 
 ```php
-// Agencies' sub-pages: thousands of posts no search or listing reads
+// Child pages of the "store" type: thousands of posts no search or listing reads
 add_filter('meiliscout/post/should_index', function (bool $index, WP_Post $post): bool {
-    return $index && ! ($post->post_type === 'agency' && $post->post_parent !== 0);
+    return $index && ! ($post->post_type === 'store' && (int) $post->post_parent !== 0);
 }, 10, 2);
 ```
 

@@ -4,13 +4,16 @@ declare(strict_types=1);
 
 use Meilisearch\Contracts\TasksQuery;
 use Meilisearch\Exceptions\ApiException;
+use Pollora\MeiliScout\Indexables\PostIndexable;
 use Pollora\MeiliScout\Services\ClientFactory;
 use Pollora\MeiliScout\Services\IndexNames;
+use Pollora\MeiliScout\Services\OrphanDocuments;
 use Pollora\MeiliScout\Services\PostSingleIndexer;
 
 /*
  * meiliscout/post/should_index leaves some posts of an indexed type out of
- * the index: never written, removed when saved again once left out.
+ * the index: never written, removed when saved again once left out, and by
+ * a full indexation updating the index in place.
  */
 
 function shouldIndexItestLeaveOutChildren(bool $index, WP_Post $post): bool
@@ -83,5 +86,18 @@ test('a batch skips the posts left out', function () {
     shouldIndexItestWait();
 
     expect($stats)->toMatchArray(['indexed' => 1, 'skipped' => 1])
+        ->and(shouldIndexItestIndexed($this->child))->toBeFalse();
+})->group('integration');
+
+test('a full indexation in place removes the posts left out since they were indexed', function () {
+    (new PostSingleIndexer)->indexPosts([$this->parent, $this->child], null);
+    shouldIndexItestWait();
+    expect(shouldIndexItestIndexed($this->child))->toBeTrue();
+
+    add_filter('meiliscout/post/should_index', 'shouldIndexItestLeaveOutChildren', 10, 2);
+    (new OrphanDocuments(ClientFactory::getClient()))->delete(new PostIndexable, IndexNames::active('posts'));
+    shouldIndexItestWait();
+
+    expect(shouldIndexItestIndexed($this->parent))->toBeTrue()
         ->and(shouldIndexItestIndexed($this->child))->toBeFalse();
 })->group('integration');
