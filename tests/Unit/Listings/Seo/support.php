@@ -58,7 +58,7 @@ namespace Pollora\MeiliScout\Tests\SeoArea {
 
     // What the stand-ins and WordPress read: set by these tests, or left by others
     const GLOBALS_TOUCHED = [
-        'wp_options', 'wpdb', 'wp', 'wp_query', 'wp_locale', 'wp_rewrite', 'sitepress', 'actions', 'transients', 'listings_wordpress',
+        'wp_options', 'wpdb', 'wp', 'wp_query', 'wp_locale', 'wp_rewrite', 'sitepress', 'actions', 'transients',
         'tax_terms', 'terms', 'term_children', 'hierarchical', 'ancestors', 'posts', 'meta', 'users', 'capabilities', 'post_counts',
         'current_filter', 'current_user_id', 'doing_action', 'doing_ajax', 'is_admin', 'logged_in',
     ];
@@ -110,6 +110,9 @@ namespace Pollora\MeiliScout\Tests\SeoArea {
             }
         }
 
+        // Off, not "as found": the listings' own beforeEach switched it on before isolate() ran,
+        // and their afterEach, which switches it off, runs before this
+        $GLOBALS['listings_wordpress'] = false;
         ini_set('error_log', $GLOBALS['seo_area_error_log'] ?? '');
         unset($GLOBALS['seo_area_saved'], $GLOBALS['seo_area_error_log']);
     }
