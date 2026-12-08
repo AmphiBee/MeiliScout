@@ -1,10 +1,10 @@
 <?php
 
 /**
- * The SEO plugins as a site has them once set up: their titles, sitemap and
- * structured data on. The tests then activate them one at a time, through the
- * `active_plugins` option only, so their rewrite rules must already be there:
- * flush once with all of them active, then put the list back.
+ * The settings of Rank Math and SEOPress as on a site where they were set up:
+ * their titles, sitemap and structured data on. The tests activate the SEO
+ * plugins one at a time through the `active_plugins` option only, so no setup
+ * of theirs runs.
  */
 
 declare(strict_types=1);

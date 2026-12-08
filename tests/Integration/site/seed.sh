@@ -36,17 +36,12 @@ ln -s "$plugin" "$WP_PATH/wp-content/plugins/meiliscout"
 wp plugin install polylang --version=3.8.10
 wp plugin install advanced-custom-fields --version=6.8.10
 wp plugin install meta-box --version=5.15.2
-# The SEO plugins stay inactive: the tests activate them one at a time. Each is
-# activated once first, so that its activation has set it up.
+# The SEO plugins stay inactive: the tests activate them one at a time
 wp plugin install wordpress-seo --version=28.6
 wp plugin install seo-by-rank-math --version=1.0.280
 wp plugin install wp-seopress --version=10.3
 wp plugin install all-in-one-seo-pack --version=5.0.3
 wp plugin activate meiliscout advanced-custom-fields meta-box polylang
-for seo in wordpress-seo seo-by-rank-math wp-seopress all-in-one-seo-pack; do
-    wp plugin activate "$seo"
-    wp plugin deactivate "$seo"
-done
 
 # --use-include: eval() would refuse the files' declare(strict_types=1)
 wp eval-file "$site/listing-pages.php" --user=1 --use-include
@@ -58,10 +53,7 @@ wp eval-file "$site/languages-polylang.php" --user=1 --use-include
 # The listing block of a translated page is registered when the page is saved with its language
 wp eval-file "$site/translated-blocks.php" --user=1 --use-include
 wp eval-file "$site/seo-plugins.php" --use-include
-active="$(wp option get active_plugins --format=json)"
-wp plugin activate wordpress-seo seo-by-rank-math wp-seopress all-in-one-seo-pack
 wp rewrite flush
-wp option update active_plugins "$active" --format=json
 
 wp meiliscout index --clear
 for _ in $(seq 1 120); do
