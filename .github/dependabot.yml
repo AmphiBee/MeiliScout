@@ -11,7 +11,7 @@ updates:
       time: '06:00'
     ignore:
       # The harness is bumped by the maintainers, release by release.
-      - dependency-name: 'Pollora/harness/*'
+      - dependency-name: 'Pollora/harness*'
     commit-message:
       prefix: 'chore(ci)'
     groups:
