@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "9111901cee06376b8fbab1108006c41c",
+    "content-hash": "6e8f4840478a92ed89c951eb8ba8f11b",
     "packages": [
         {
             "name": "meilisearch/meilisearch-php",
@@ -4284,16 +4284,16 @@
         },
         {
             "name": "pollora/harness",
-            "version": "v0.1.46",
+            "version": "v0.1.49",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Pollora/harness.git",
-                "reference": "d9ba4e56290f40f18cb6ab4e8e0579c9b021a873"
+                "reference": "8906521b788b0f1e67d32a13abcd578f825cd2df"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Pollora/harness/zipball/d9ba4e56290f40f18cb6ab4e8e0579c9b021a873",
-                "reference": "d9ba4e56290f40f18cb6ab4e8e0579c9b021a873",
+                "url": "https://api.github.com/repos/Pollora/harness/zipball/8906521b788b0f1e67d32a13abcd578f825cd2df",
+                "reference": "8906521b788b0f1e67d32a13abcd578f825cd2df",
                 "shasum": ""
             },
             "require": {
@@ -4351,9 +4351,10 @@
             ],
             "support": {
                 "issues": "https://github.com/Pollora/harness/issues",
-                "source": "https://github.com/Pollora/harness/tree/v0.1.46"
+                "source": "https://github.com/Pollora/harness/tree/v0.1.49"
             },
-            "time": "2026-12-07T10:42:19+00:00"
+            "time": "2026-12-10T09:44:34+00:00",
+            "published-time": "2026-12-10T09:44:45+00:00"
         },
         {
             "name": "psr/clock",
@@ -6961,5 +6962,5 @@
     "platform-overrides": {
         "php": "8.3.0"
     },
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }
