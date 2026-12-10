@@ -131,3 +131,31 @@ it('shows why MySQL served a query, with nothing sent', function () {
         '<td class="qm-num"></td><td></td></tr>',
     )->not->toContain('<textarea');
 });
+
+/*
+ * The panel's data is a class of its own, found by the autoloader from its name.
+ * Declared in Collector.php, it existed only once that file had been loaded: in
+ * a process where Data is named first, it could not be found. The process
+ * below autoloads with the package's own PSR-4 mapping, Query Monitor's base
+ * class declared, and nothing else loaded.
+ */
+it('autoloads its data class by its name, before its collector is loaded', function () {
+    $root = dirname(__DIR__, 3);
+    $script = tempnam(sys_get_temp_dir(), 'meiliscout-autoload');
+    file_put_contents($script, '<?php
+        require '.var_export($root.'/vendor/composer/ClassLoader.php', true).';
+        $loader = new Composer\Autoload\ClassLoader();
+        foreach (json_decode(file_get_contents('.var_export($root.'/composer.json', true).'), true)["autoload"]["psr-4"] as $prefix => $directory) {
+            $loader->addPsr4($prefix, '.var_export($root.'/', true).'.$directory);
+        }
+        $loader->register();
+        class QM_Data {}
+        echo class_exists(Pollora\MeiliScout\Integrations\QueryMonitor\Data::class) ? "found" : "missing";
+        echo class_exists(Pollora\MeiliScout\Integrations\QueryMonitor\Collector::class, false) ? " with its collector" : "";
+    ');
+
+    $output = shell_exec(escapeshellarg(PHP_BINARY).' '.escapeshellarg($script).' 2>&1');
+    unlink($script);
+
+    expect($output)->toBe('found');
+});

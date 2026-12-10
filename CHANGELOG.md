@@ -4,6 +4,7 @@
 
 ### Fixes
 
+- The data class of the Query Monitor panel, `Pollora\MeiliScout\Integrations\QueryMonitor\Data`, has a file of its own: declared in `Collector.php`, it could not be autoloaded by its name before the collector was loaded.
 - Importing a configuration brings the search weights its export carries; they were left out without a word.
 
 ### Development
