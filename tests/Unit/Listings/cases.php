@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Pollora\MeiliScout\Tests\Unit\Listings;
 
+use Pollora\MeiliScout\Fields\FieldRegistry;
 use Pollora\MeiliScout\Listings\Definition\ListingDefinition;
 use Pollora\MeiliScout\Listings\State\ListingState;
 
@@ -41,6 +42,13 @@ function casesDefinition(): ListingDefinition
     return ListingDefinition::fromArray('cases', listingCases('definition.json'));
 }
 
-uses()->beforeEach(fn () => $GLOBALS['listings_wordpress'] = true)
-    ->afterEach(fn () => $GLOBALS['listings_wordpress'] = false)
-    ->in(__DIR__);
+// Options another test left (an old index schema) change the filters written here, and
+// the fields gathered here would be what the fields' tests read
+uses()->beforeEach(function () {
+    $GLOBALS['listings_wordpress'] = true;
+    $GLOBALS['wp_options'] = [];
+    FieldRegistry::flush(true);
+})->afterEach(function () {
+    $GLOBALS['listings_wordpress'] = false;
+    FieldRegistry::flush(true);
+})->in(__DIR__);

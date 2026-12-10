@@ -7,6 +7,8 @@ namespace Pollora\MeiliScout\Tests\Unit\Indexables\Post\QueryBuilder;
 use Pollora\MeiliScout\Query\MeiliQueryBuilder;
 use Pollora\MeiliScout\Query\UnsupportedQuery;
 
+require_once __DIR__.'/anyTypeFilter.php';
+
 beforeEach(function () {
     $GLOBALS['wp_options'] = [];
 });

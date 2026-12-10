@@ -15,6 +15,8 @@ if (getenv('MEILISCOUT_INTEGRATION') || preg_grep('/phpunit\.integration\.xml$/'
     return;
 }
 
+require_once __DIR__.'/Support/wordpress.php';
+
 /*
 |--------------------------------------------------------------------------
 | Test Case
@@ -89,6 +91,9 @@ if (! function_exists('apply_filters')) {
 
 uses()->beforeEach(function () {
     $GLOBALS['filters'] = [];
+    // What a test made a stand-in answer, and what was asked of it
+    $GLOBALS['wp_stubs'] = [];
+    $GLOBALS['wp_calls'] = [];
     // Meilisearch's answers are kept for the request: each test is one
     SearchMemo::reset();
     // So are the embedders that failed, and the embedders declared

@@ -259,6 +259,7 @@ namespace Pollora\MeiliScout\Tests\Unit\Query {
 
     afterEach(function () {
         ini_set('error_log', (string) $this->errorLog);
+        $GLOBALS['wp_options'] = [];
     });
 
     test('queries that do not ask for Meilisearch are left to WordPress', function () {

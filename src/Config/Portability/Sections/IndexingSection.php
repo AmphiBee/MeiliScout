@@ -29,7 +29,7 @@ final class IndexingSection implements Section
     /**
      * Fields whose change makes the index out of date.
      */
-    private const array STRUCTURE = ['post_types', 'taxonomies', 'meta_keys', 'term_meta_keys', 'index_private', 'searchable_attributes'];
+    private const array STRUCTURE = ['post_types', 'taxonomies', 'meta_keys', 'term_meta_keys', 'index_private', 'searchable_attributes', 'search_weights'];
 
     public function key(): string
     {
@@ -163,6 +163,16 @@ final class IndexingSection implements Section
             }
         }
 
+        if (array_key_exists('search_weights', $data)) {
+            $this->weights(
+                $data['search_weights'],
+                $incoming['post_types'] ?? $current['post_types'],
+                SearchableAttributes::availableFor($incoming['meta_keys'] ?? $current['meta_keys']),
+                $current['search_weights'],
+                $plan
+            );
+        }
+
         if (array_key_exists('realtime_indexing', $data)) {
             $mode = $data['realtime_indexing'];
             if (! is_string($mode) || ! in_array($mode, RealtimeIndexing::MODES, true)) {
@@ -276,6 +286,88 @@ final class IndexingSection implements Section
 
         $plan->data[$field] = $data[$field];
         $plan->row($field, $label, $current[$field], $data[$field]);
+    }
+
+    /**
+     * The weights as the admin would accept them once the types and meta keys are saved.
+     *
+     * @param  list<string>  $types
+     * @param  list<string>  $fields
+     * @param  array<string, array<string, float>>  $current
+     */
+    private function weights(mixed $given, array $types, array $fields, array $current, SectionPlan $plan): void
+    {
+        if (! $this->areWeights($given)) {
+            $plan->fail(__('“Search weights” must be numbers by field, by post type.', 'meiliscout'));
+
+            return;
+        }
+
+        $kept = [];
+        foreach ($given as $type => $weights) {
+            if (! in_array($type, $types, true)) {
+                $plan->warn(sprintf(
+                    /* translators: %s: a post type */
+                    __('“%s” is not indexed on this site: its weights are dropped.', 'meiliscout'),
+                    (string) $type
+                ));
+
+                continue;
+            }
+
+            $kept[$type] = array_intersect_key(SearchWeights::normalize($weights), array_flip($fields));
+
+            foreach (array_diff(array_keys($weights), $fields) as $dropped) {
+                $plan->warn(sprintf(
+                    /* translators: %s: a field of the documents */
+                    __('“%s” cannot be searched on this site (its custom field is not indexed): dropped.', 'meiliscout'),
+                    $dropped
+                ));
+            }
+        }
+
+        // Nothing of the file applies here: the site's weights stay
+        if ($given !== [] && $kept === []) {
+            return;
+        }
+
+        $plan->data['search_weights'] = $kept;
+        $plan->row('search_weights', __('Search weights', 'meiliscout'), $this->describeWeights($current), $this->describeWeights($kept), null, $current == $kept ? SectionPlan::UNCHANGED : SectionPlan::CHANGED);
+    }
+
+    /**
+     * @phpstan-assert-if-true array<string, array<string, int|float>> $value
+     */
+    private function areWeights(mixed $value): bool
+    {
+        if (! is_array($value) || ($value !== [] && array_is_list($value))) {
+            return false;
+        }
+
+        foreach ($value as $weights) {
+            if (! is_array($weights) || array_filter($weights, is_numeric(...)) !== $weights) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * One line per type: the preview shows lists, not maps of maps.
+     *
+     * @param  array<string, array<string, float>>  $weights
+     * @return list<string>
+     */
+    private function describeWeights(array $weights): array
+    {
+        $lines = [];
+
+        foreach ($weights as $type => $fields) {
+            $lines[] = $type.': '.implode(', ', array_map(static fn (string $field, float $weight): string => "{$field} {$weight}", array_keys($fields), $fields));
+        }
+
+        return $lines;
     }
 
     /**
