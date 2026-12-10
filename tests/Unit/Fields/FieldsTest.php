@@ -47,6 +47,9 @@ namespace Pollora\MeiliScout\Tests\Unit\Fields {
     use Pollora\MeiliScout\Services\MetaKeyCatalog;
 
     // What a test left in the registry must not reach the next one
+    // Another file's queries may have left the registry gathered
+    beforeEach(fn () => FieldRegistry::flush(true));
+
     afterEach(function () {
         FieldRegistry::flush(true);
         $GLOBALS['acf_groups'] = $GLOBALS['acf_fields'] = $GLOBALS['rwmb_fields'] = [];

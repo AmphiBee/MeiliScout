@@ -7,6 +7,8 @@ namespace Pollora\MeiliScout\Tests\Unit\Indexables\Post\QueryBuilder;
 use Pollora\MeiliScout\Query\MeiliQueryBuilder;
 use Pollora\MeiliScout\Query\UnsupportedQuery;
 
+require_once __DIR__.'/anyTypeFilter.php';
+
 beforeEach(function () {
     $GLOBALS['wp_options'] = [];
     update_option('meiliscout/indexed_meta_keys', ['price', 'color']);
@@ -91,14 +93,6 @@ test('an order WordPress gives and the index cannot sends the query to MySQL', f
     'a list order with another' => [['orderby' => ['post__in' => 'ASC', 'title' => 'ASC'], 'post__in' => [1]], 'unsupported_orderby:post__in'],
     'a meta key not indexed' => [['orderby' => 'meta_value', 'meta_key' => 'not_indexed'], 'unindexed_meta:not_indexed'],
 ]);
-
-// 'any' is every type get_post_types() lists, or left open when there is no WordPress to ask
-function anyTypeFilter(): string
-{
-    return function_exists('get_post_types')
-        ? "post_type IN ['".implode("', '", get_post_types(['exclude_from_search' => false]))."'] AND "
-        : '';
-}
 
 test('any post type is every searchable type; any status is the indexed ones', function () {
     $filter = (new MeiliQueryBuilder)->build(new MockWPQuery(['post_type' => 'any', 'post_status' => 'any']))['filter'] ?? '';
