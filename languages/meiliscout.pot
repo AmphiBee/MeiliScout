@@ -4392,3 +4392,13 @@ msgstr ""
 msgctxt "block keyword"
 msgid "suggestions"
 msgstr ""
+
+#: src/Config/Portability/Sections/IndexingSection.php:301
+msgid "“Search weights” must be numbers by field, by post type."
+msgstr ""
+
+#. translators: %s: a post type
+#: src/Config/Portability/Sections/IndexingSection.php:311
+#, php-format
+msgid "“%s” is not indexed on this site: its weights are dropped."
+msgstr ""

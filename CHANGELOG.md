@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+
+- Importing a configuration brings the search weights its export carries; they were left out without a word.
+
+### Development
+
+- Unit coverage raised from 34 % to 94 % of the lines; the tests no longer depend on the order they run in.
+
 ## [3.2.2](https://github.com/Pollora/MeiliScout/releases/tag/3.2.2) - 2026-12-08
 
 ### Fixes
