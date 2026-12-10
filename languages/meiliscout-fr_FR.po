@@ -4392,3 +4392,13 @@ msgstr "Source « %1$s » : les navigateurs lisent tous les champs de l’index 
 #, php-format
 msgid "Source “%1$s”: no document of the index “%2$s” passes its filter."
 msgstr "Source « %1$s » : aucun document de l’index « %2$s » ne passe son filtre."
+
+#: src/Config/Portability/Sections/IndexingSection.php:301
+msgid "“Search weights” must be numbers by field, by post type."
+msgstr "« Pondération de la recherche » doit donner un nombre par champ, par type de contenu."
+
+#. translators: %s: a post type
+#: src/Config/Portability/Sections/IndexingSection.php:311
+#, php-format
+msgid "“%s” is not indexed on this site: its weights are dropped."
+msgstr "« %s » n’est pas indexé sur ce site : sa pondération est retirée."
