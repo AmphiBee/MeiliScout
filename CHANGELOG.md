@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## [3.2.3](https://github.com/Pollora/MeiliScout/releases/tag/3.2.3) - 2026-12-10
 
 ### Fixes
 
@@ -8,7 +8,9 @@
 
 ### Development
 
-- Unit coverage raised from 34 % to 94 % of the lines; the tests no longer depend on the order they run in.
+- Unit coverage raised from 34 % to 94 % of the lines, with 92 % as the new floor; the tests no longer depend on the order they run in.
+- Carbon 3.15.2 in the development dependencies (CVE-2026-141398, CVE-2026-140253); the plugin does not ship it.
+- The GitHub actions of the workflows are pinned to a commit, and Dependabot keeps them up to date.
 
 ## [3.2.2](https://github.com/Pollora/MeiliScout/releases/tag/3.2.2) - 2026-12-08
 
