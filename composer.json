@@ -72,6 +72,6 @@
         "twig/twig": "^3.14",
         "illuminate/contracts": "^11.0 || ^12.0",
         "illuminate/view": "^11.0 || ^12.0",
-        "pollora/harness": "^0.1.51"
+        "pollora/harness": "^0.1.53"
     }
 }
