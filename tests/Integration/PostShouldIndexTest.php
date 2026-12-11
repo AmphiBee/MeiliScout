@@ -16,9 +16,12 @@ use Pollora\MeiliScout\Services\PostSingleIndexer;
  * a full indexation updating the index in place.
  */
 
+const SHOULD_INDEX_ITEST_CHILD = 'Should index child';
+
+// Only the child this test creates: the index is shared with the other tests
 function shouldIndexItestLeaveOutChildren(bool $index, WP_Post $post): bool
 {
-    return $index && $post->post_parent === 0;
+    return $index && $post->post_title !== SHOULD_INDEX_ITEST_CHILD;
 }
 
 function shouldIndexItestWait(): void
@@ -43,7 +46,7 @@ function shouldIndexItestIndexed(int $id): bool
 
 beforeEach(function () {
     $this->parent = wp_insert_post(['post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Should index parent']);
-    $this->child = wp_insert_post(['post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Should index child', 'post_parent' => $this->parent]);
+    $this->child = wp_insert_post(['post_type' => 'page', 'post_status' => 'publish', 'post_title' => SHOULD_INDEX_ITEST_CHILD, 'post_parent' => $this->parent]);
 });
 
 afterEach(function () {
