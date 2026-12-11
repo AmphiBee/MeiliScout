@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Development
+
+- The build tools pull patched versions of css-what, KaTeX, js-yaml, minimatch and smol-toml (npm advisories in the development dependencies; the plugin does not ship them).
+
 ## [3.2.3](https://github.com/Pollora/MeiliScout/releases/tag/3.2.3) - 2026-12-10
 
 ### Fixes
