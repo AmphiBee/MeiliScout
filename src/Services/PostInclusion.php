@@ -11,6 +11,8 @@ use WP_Post;
  */
 final class PostInclusion
 {
+    public const string HOOK = 'meiliscout/post/should_index';
+
     public static function allows(WP_Post $post): bool
     {
         /**
@@ -22,7 +24,7 @@ final class PostInclusion
          * @param  bool  $index  Default true.
          * @param  WP_Post  $post
          */
-        return (bool) apply_filters('meiliscout/post/should_index', true, $post);
+        return (bool) apply_filters(self::HOOK, true, $post);
     }
 
     /**
@@ -33,6 +35,11 @@ final class PostInclusion
      */
     public static function filter(array $ids): array
     {
+        // Every post is kept unless a site hooks the filter: no post is loaded for nothing
+        if (! has_filter(self::HOOK)) {
+            return $ids;
+        }
+
         _prime_post_caches($ids, false, false);
 
         return array_values(array_filter($ids, static function (int $id): bool {

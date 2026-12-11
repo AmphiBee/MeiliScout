@@ -461,6 +461,16 @@ if (! function_exists('get_user_by')) {
     }
 }
 
+if (! function_exists('has_filter')) {
+    function has_filter($hook, $callback = false)
+    {
+        $GLOBALS['wp_calls']['has_filter'][] = func_get_args();
+
+        // As apply_filters(): a hook is filtered when a test set its value
+        return array_key_exists($hook, $GLOBALS['filters'] ?? []);
+    }
+}
+
 if (! function_exists('is_admin')) {
     function is_admin()
     {
