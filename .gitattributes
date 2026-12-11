@@ -14,6 +14,7 @@
 /.eslintrc.json     export-ignore
 /.stylelintrc.json  export-ignore
 /webpack.config.js  export-ignore
+/vitest.config.mjs  export-ignore
 /docs/images       export-ignore
 # Pollora harness (QA-06): development files stay out of the archive Composer downloads
 /.claude export-ignore
