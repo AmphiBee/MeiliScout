@@ -2,6 +2,7 @@
  * The cases tests/Unit/Listings/PlanCasesTest.php runs too: the client counts
  * the facets with the searches the server sends.
  */
+import { describe, expect, test } from 'vitest';
 import { counts, read, results, withOverflow } from '../plan';
 import fixture from '../../../tests/fixtures/listings/plan-cases.json';
 

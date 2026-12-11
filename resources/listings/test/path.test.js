@@ -2,6 +2,7 @@
  * The cases tests/Unit/Listings/PathCasesTest.php runs too: facets in the
  * path read and written as the server does, and the links of their values.
  */
+import { describe, expect, test } from 'vitest';
 import { linkTarget, parseUrl, url } from '../codec';
 import fixture from '../../../tests/fixtures/listings/path-cases.json';
 import urlFixture from '../../../tests/fixtures/listings/url-cases.json';

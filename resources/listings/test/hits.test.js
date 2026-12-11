@@ -2,6 +2,7 @@
  * The cases tests/Unit/Listings/CardCasesTest.php runs too: the client makes
  * the cards the server makes.
  */
+import { describe, expect, test } from 'vitest';
 import { formatDate, hitFromDocument, pageItems, pageLinks } from '../hits';
 import fixture from '../../../tests/fixtures/listings/card-cases.json';
 

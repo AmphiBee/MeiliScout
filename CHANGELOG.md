@@ -5,6 +5,7 @@
 ### Development
 
 - The build tools pull patched versions of css-what, KaTeX, js-yaml, minimatch and smol-toml (npm advisories in the development dependencies; the plugin does not ship them).
+- The JavaScript unit tests run again: `npm run test:js` uses Vitest 5, as `@wordpress/scripts` 37 expects, in jsdom like before.
 
 ## [3.2.3](https://github.com/Pollora/MeiliScout/releases/tag/3.2.3) - 2026-12-10
 

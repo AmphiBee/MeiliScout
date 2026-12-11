@@ -2,6 +2,7 @@
  * The cases tests/Unit/Listings/UrlCasesTest.php runs too: the client writes
  * the URLs UrlCodec writes.
  */
+import { describe, expect, test } from 'vitest';
 import { parse, queryString, url, sanitizeTitle, round } from '../codec';
 import fixture from '../../../tests/fixtures/listings/url-cases.json';
 

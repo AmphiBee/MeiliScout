@@ -1,3 +1,4 @@
+import { describe, expect, test } from 'vitest';
 import {
 	MARK_CLOSE,
 	MARK_OPEN,
