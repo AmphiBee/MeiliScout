@@ -122,6 +122,7 @@ From schema 4, documents hold every value of a key: a list when a post has sever
 | `meta_value`, `meta_value_num`, the meta key, a named `meta_query` clause | ✅ | Indexed keys only |
 | `rand`, `RAND(seed)`, `post__in`, `post_name__in`, `post_parent__in` | ✅ | Put in order in PHP over every result, up to 1000 (`meiliscout/php_order_limit`); beyond, MySQL |
 | `none` | ✅ | No order, as in WordPress |
+| `distance`, with `meiliscout_geo` | ✅ | Nearest first: [posts with a place](GEO.md) |
 | A search with an explicit `orderby` | ✅ | The order is followed strictly (`sort` comes first in the ranking rules) and every word must match, as with MySQL's `LIKE` |
 
 ### Paging and shape
@@ -132,6 +133,10 @@ From schema 4, documents hold every value of a key: a list when a post has sever
 | `no_found_rows` | ✅ | No total, as in WordPress |
 | `fields` `ids`, `id=>parent` | ✅ | Never read the database |
 | `ignore_sticky_posts`, `cache_results`, `update_post_*_cache`, `suppress_filters` | ✅ | Handled by WordPress after the query, as for MySQL |
+
+### Places
+
+`meiliscout_geo` keeps the posts within a distance of a point or inside a box, and gives their distance: [posts with a place](GEO.md). MySQL cannot: when Meilisearch does not answer, a geo query returns no post rather than every post.
 
 ### Anything else
 
@@ -180,6 +185,7 @@ Every fallback has a reason, recorded on the query (`$query->meiliscout['reason'
 | `wpml_display_as_translated` | WPML shows a queried post type in its original language when untranslated (a subquery per post) | Translate everything, or turn the option off |
 | `unsupported_orderby:<field>` | An order the index cannot give, or `rand`/`post__in` over more than 1000 results | |
 | `unsupported_date_column:<column>` | Parts of a GMT column, another table | |
+| `geo_not_indexed` | A `meiliscout_geo` query, and no full indexation since `meiliscout_register_geo()`: the index has no places yet. Returns no post meanwhile | Run a full indexation |
 | `schema_too_old` | The indexes predate the fields the query needs | Run a full indexation |
 | `undisplayed_attribute:<field>` | An indexable (a plugin's, through `meiliscout/indexables`) narrowed `displayedAttributes`, and the query reads this field back (`fields => 'id=>parent'`, an order put in PHP) | The plugin: keep the field displayed |
 | `engine_error` | Meilisearch answered with an error | Indexation › Log, PHP error log |

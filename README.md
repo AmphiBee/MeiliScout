@@ -128,6 +128,7 @@ Turn the module on in *MeiliScout › Settings › Listings*. Build your first l
 | [Suggestions reference](docs/AUTOSUGGEST.md) | Every option, the templates, the key and token, the transports |
 | [Listings reference](docs/LISTINGS.md) | Every option: facets, transports, URLs, SEO, languages, markup, UI kit |
 | [WP_Query](docs/WP_QUERY.md) · [Terms](docs/TERM_QUERY.md) | What is translated, what falls back to MySQL and why |
+| [Posts with a place](docs/GEO.md) | Within a distance, inside a map's area, nearest first, with each post's distance |
 | [Filters](docs/FILTERS.md) | The hooks, from what is indexed to the search parameters sent |
 | [Changelog](CHANGELOG.md) | The changes by version |
 

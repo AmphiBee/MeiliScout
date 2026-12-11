@@ -183,7 +183,7 @@ add_filter('meiliscout/index_settings', fn (array $settings, string $base) => $b
 How a `WP_Query` is translated, and when it runs on MySQL instead: [WP_QUERY.md](WP_QUERY.md).
 
 ### meiliscout/skip_query_integration
-Keeps a query the settings cover on MySQL (`use_meilisearch` wins either way).
+Keeps a query the settings cover on MySQL (`use_meilisearch` wins either way). A geo query (`meiliscout_geo`) kept on MySQL returns no post ([GEO.md](GEO.md)).
 
 ```php
 add_filter('meiliscout/skip_query_integration', fn ($skip, WP_Query $query) => $skip || $query->get('post_type') === 'event', 10, 2);

@@ -6,6 +6,8 @@ namespace Pollora\MeiliScout\Query;
 
 use Meilisearch\Client;
 use Meilisearch\Search\SearchResult;
+use Pollora\MeiliScout\Geo\GeoArea;
+use Pollora\MeiliScout\Geo\GeoDistances;
 use Pollora\MeiliScout\Indexables\PostIndexable;
 use Pollora\MeiliScout\Query\Builders\FieldsBuilder;
 use Pollora\MeiliScout\Query\Builders\PaginationBuilder;
@@ -152,6 +154,13 @@ class QueryIntegration
         }
 
         $posts = $this->posts($hits, $query, FieldsBuilder::hydrateFromDocuments($adapter));
+
+        $area = GeoArea::of($adapter);
+        if ($area instanceof GeoArea) {
+            $query->meiliscout['distances'] = GeoDistances::ofHits($hits, $area);
+            $posts = GeoDistances::attach($posts, $query->meiliscout['distances']);
+        }
+
         $this->setFoundPosts($query, $adapter, $posts, $total);
 
         $query->facet_distribution = $results->getFacetDistribution();

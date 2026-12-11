@@ -6,6 +6,7 @@ namespace Pollora\MeiliScout\Query\Builders;
 
 use Pollora\MeiliScout\Config\Settings;
 use Pollora\MeiliScout\Contracts\QueryInterface;
+use Pollora\MeiliScout\Geo\GeoArea;
 use Pollora\MeiliScout\Query\PhpOrder;
 use Pollora\MeiliScout\Query\QueryVars;
 use Pollora\MeiliScout\Query\UnsupportedQuery;
@@ -115,6 +116,11 @@ class OrderBuilder implements QueryBuilderInterface
             }
         } else {
             $fields = array_fill_keys(explode(' ', urldecode((string) $orderby)), $order);
+
+            // Nearest first, whatever `order` (DESC by default): ['distance' => 'DESC'] for the farthest
+            if (isset($fields[GeoArea::ORDERBY])) {
+                $fields[GeoArea::ORDERBY] = GeoArea::NEAREST_FIRST;
+            }
         }
 
         $sort = [];
@@ -144,6 +150,12 @@ class OrderBuilder implements QueryBuilderInterface
     {
         if (isset(self::FIELDS[$field])) {
             return $this->v3Attribute(self::FIELDS[$field]);
+        }
+
+        // From the point of meiliscout_geo
+        $area = $field === GeoArea::ORDERBY ? GeoArea::of($query) : null;
+        if ($area instanceof GeoArea) {
+            return $area->sortAttribute();
         }
 
         if (in_array($field, self::PHP_ORDERS, true) || preg_match('/^RAND\(\d+\)$/i', $field)) {

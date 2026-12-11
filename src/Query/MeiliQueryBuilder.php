@@ -7,6 +7,7 @@ namespace Pollora\MeiliScout\Query;
 use Pollora\MeiliScout\Contracts\QueryInterface;
 use Pollora\MeiliScout\Query\Builders\DateQueryBuilder;
 use Pollora\MeiliScout\Query\Builders\FieldsBuilder;
+use Pollora\MeiliScout\Query\Builders\GeoBuilder;
 use Pollora\MeiliScout\Query\Builders\HybridSearchBuilder;
 use Pollora\MeiliScout\Query\Builders\MetaQueryBuilder;
 use Pollora\MeiliScout\Query\Builders\OrderBuilder;
@@ -48,6 +49,7 @@ class MeiliQueryBuilder
             new DateQueryBuilder,
             new OrderBuilder,
             new FieldsBuilder,
+            new GeoBuilder,
         ];
     }
 

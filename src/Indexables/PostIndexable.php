@@ -20,6 +20,8 @@ use function is_wp_error;
 use Pollora\MeiliScout\Config\SearchableAttributes;
 use Pollora\MeiliScout\Config\Settings;
 use Pollora\MeiliScout\Contracts\Indexable;
+use Pollora\MeiliScout\Geo\GeoPoint;
+use Pollora\MeiliScout\Geo\GeoSources;
 use Pollora\MeiliScout\Services\IndexNames;
 use Pollora\MeiliScout\Services\IndexSettings;
 use Pollora\MeiliScout\Services\MetaValueFlags;
@@ -157,9 +159,12 @@ class PostIndexable implements Indexable
          */
         $filterableAttributes = (array) apply_filters('meiliscout/post/filterable_attributes', $filterableAttributes);
 
+        // The posts of a type with a place (meiliscout_register_geo()): filtered and sorted by distance
+        $geo = GeoSources::any() ? [GeoSources::FIELD] : [];
+
         return [
             'searchableAttributes' => SearchableAttributes::forIndex(),
-            'filterableAttributes' => array_values(array_unique($filterableAttributes)),
+            'filterableAttributes' => array_values(array_unique([...$filterableAttributes, ...$geo])),
             'sortableAttributes' => array_values(array_unique([
                 'post_title',
                 'post_date',
@@ -173,6 +178,7 @@ class PostIndexable implements Indexable
                 'comment_count',
                 'post_title_sort',
                 ...array_map(fn ($key): string => "metas.{$key}", $filterableMetaKeys),
+                ...$geo,
             ])),
             'displayedAttributes' => apply_filters(
                 'meiliscout/post/displayed_attributes',
@@ -401,6 +407,11 @@ class PostIndexable implements Indexable
         $document['terms'] = $this->getFlattenedTerms($item);
         $document['taxonomies'] = $this->groupedByTaxonomy($document['terms']);
         $document['metas'] = $this->getMetaData($item);
+
+        $place = GeoSources::forPostType($item->post_type)?->pointOf($item->ID);
+        if ($place instanceof GeoPoint) {
+            $document[GeoSources::FIELD] = $place->toArray();
+        }
 
         $filtered = apply_filters('meiliscout/post/document', $document, $item);
         MetaValueFlags::noteAltered($document['metas'], is_array($filtered) ? (array) ($filtered['metas'] ?? []) : []);

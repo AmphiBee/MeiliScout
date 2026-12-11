@@ -7,6 +7,7 @@ namespace Pollora\MeiliScout\Query;
 use function apply_filters;
 
 use Pollora\MeiliScout\Config\Settings;
+use Pollora\MeiliScout\Geo\GeoArea;
 use WP_Query;
 
 /**
@@ -71,6 +72,11 @@ final class AutoIntegration
          */
         if (apply_filters('meiliscout/skip_query_integration', false, $query)) {
             return false;
+        }
+
+        // MySQL knows no distance: a geo query is Meilisearch's, or returns no post (UnservedGeoQuery)
+        if (GeoArea::askedBy($query->query_vars)) {
+            return true;
         }
 
         /**

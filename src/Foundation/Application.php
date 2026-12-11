@@ -7,6 +7,7 @@ namespace Pollora\MeiliScout\Foundation;
 use Pollora\MeiliScout\Documents\DocumentsServiceProvider;
 use Pollora\MeiliScout\Embedders\EmbeddersServiceProvider;
 use Pollora\MeiliScout\Fields\FieldsServiceProvider;
+use Pollora\MeiliScout\Geo\GeoServiceProvider;
 use Pollora\MeiliScout\Listings\ListingsServiceProvider;
 use Pollora\MeiliScout\Providers\Admin\AdminServiceProvider;
 use Pollora\MeiliScout\Providers\Admin\IndexationServiceProvider;
@@ -40,6 +41,8 @@ class Application
         FieldsServiceProvider::class,
         EmbeddersServiceProvider::class,
         DocumentsServiceProvider::class,
+        // After QueryServiceProvider: answers the geo queries Meilisearch left
+        GeoServiceProvider::class,
     ];
 
     /**
