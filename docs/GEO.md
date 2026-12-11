@@ -52,7 +52,7 @@ new WP_Query([
 
 - **Only posts with a place** come back, from every post type the query asks for.
 - **`'orderby' => 'distance'`** puts the nearest first, whatever `order` says (WordPress's default is `DESC`); `['distance' => 'DESC']` the farthest. Without `lat` and `lng` the query returns no post (`invalid_arg:meiliscout_geo`). It combines with other orders: `'distance title'`, `['distance' => 'ASC', 'date' => 'DESC']`.
-- **Each post has its distance** from the point, in metres: `$post->distance`, and by post id in `$query->meiliscout['distances']` (for `'fields' => 'ids'` too). The post is a copy: WordPress's cached post never keeps the distance of a query.
+- **Each post has its distance** from the point, in metres: `$post->distance`, and by post id in `$query->meiliscout['distances']` (for `'fields' => 'ids'` too). The post is a copy: WordPress's cached post never keeps the distance of a query. Meilisearch gives a hit's distance only with its place, so `_geo` is among the fields the index returns, browsers included once listings or suggest fields are on: a site that narrows `meiliscout/post/displayed_attributes` itself keeps `_geo` in its list.
 - **A geo query asks for Meilisearch** on its own: no `use_meilisearch` needed.
 - **An argument that is not an area** (a radius without a point, bounds with the south above the north, a latitude beyond 90, an order by distance without a point) returns **no post**, with `$query->meiliscout['geo_unserved'] = 'invalid_arg:meiliscout_geo'`: MySQL would ignore it and return every post.
 
