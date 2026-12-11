@@ -1,3 +1,4 @@
+import { expect, test } from 'vitest';
 import { MAX_RECENT, add, clear, load } from '../recent';
 
 const memoryStorage = () => {
