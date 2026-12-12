@@ -58,7 +58,7 @@ class PostSingleIndexer extends AbstractSingleIndexer
             return false;
         }
 
-        // If post should not be indexed (wrong type or status), remove it from index
+        // Not indexed (type, status, or left out by the site): removed from the index
         if (! $this->shouldIndex($postObject)) {
             if (! $this->shouldIndexPostType($postObject->post_type)) {
                 $this->logOperation('info', "Post type '{$postObject->post_type}' is not configured for indexing");
@@ -66,10 +66,8 @@ class PostSingleIndexer extends AbstractSingleIndexer
                 return true; // Not an error
             }
 
-            if (! $this->shouldIndexPostStatus($postObject->post_status)) {
-                // Remove from index if it exists there
-                return $this->removePost($postObject->ID);
-            }
+            // A status that is not indexed, or a post the site leaves out: removed if it was indexed
+            return $this->removePost($postObject->ID);
         }
 
         return $this->indexItem($postObject);
@@ -268,8 +266,8 @@ class PostSingleIndexer extends AbstractSingleIndexer
     /**
      * Checks if a post should be indexed based on plugin configuration.
      *
-     * This method verifies that the post type is configured for indexing
-     * and that the post status allows for indexing.
+     * This method verifies that the post type is configured for indexing,
+     * that the post status allows for indexing, and that the site keeps it (PostInclusion).
      *
      * @param  mixed  $item  The post to check (WP_Post object or post ID)
      * @return bool True if the post should be indexed, false otherwise
@@ -288,7 +286,7 @@ class PostSingleIndexer extends AbstractSingleIndexer
         }
 
         // Check if post status allows indexing
-        return $this->shouldIndexPostStatus($post->post_status);
+        return $this->shouldIndexPostStatus($post->post_status) && PostInclusion::allows($post);
     }
 
     /**

@@ -12,7 +12,8 @@ use Pollora\MeiliScout\Indexables\PostIndexable;
 use Pollora\MeiliScout\Indexables\TaxonomyIndexable;
 
 /**
- * Deletes the documents whose post or term is gone.
+ * Deletes the documents whose post or term is gone, or that the site now
+ * leaves out of the index (meiliscout/post/should_index).
  *
  * A full indexation without --clear only adds documents: a post deleted
  * without WordPress knowing (a database import or restore, a direct SQL
@@ -72,7 +73,8 @@ final class OrphanDocuments
 
     /**
      * Which of these ids the database has as something the indexable indexes:
-     * posts of an indexed type with an indexable status, terms of an indexed taxonomy.
+     * posts of an indexed type with an indexable status that the site keeps
+     * (PostInclusion), terms of an indexed taxonomy.
      *
      * @param  list<int>  $ids
      * @return list<int>
@@ -93,7 +95,7 @@ final class OrphanDocuments
 
             $sql = "SELECT ID FROM {$wpdb->posts} WHERE ID IN ({$in($ids, '%d')}) AND post_type IN ({$in($types, '%s')}) AND post_status IN ({$in($statuses, '%s')})";
 
-            return array_values(array_map(intval(...), $wpdb->get_col($wpdb->prepare($sql, ...$ids, ...$types, ...$statuses))));
+            return PostInclusion::filter(array_values(array_map(intval(...), $wpdb->get_col($wpdb->prepare($sql, ...$ids, ...$types, ...$statuses)))));
         }
 
         $taxonomies = array_values((array) Settings::get('indexed_taxonomies', []));
