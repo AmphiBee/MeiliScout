@@ -7,6 +7,7 @@ namespace Pollora\MeiliScout\Providers;
 use Pollora\MeiliScout\Config\Settings;
 use Pollora\MeiliScout\Foundation\Container;
 use Pollora\MeiliScout\Foundation\ServiceProvider;
+use Pollora\MeiliScout\Geo\UnservedGeoQuery;
 use Pollora\MeiliScout\Integrations\Polylang;
 use Pollora\MeiliScout\Integrations\QueryMonitor\QueryMonitor;
 use Pollora\MeiliScout\Integrations\Wpml;
@@ -48,6 +49,10 @@ class QueryServiceProvider extends ServiceProvider
 
         // get_terms(), from the taxonomies index
         new TermQueryIntegration;
+
+        // Posts with a place: meiliscout_register_geo(), and no post for the geo queries QueryIntegration left
+        require_once __DIR__.'/../Geo/functions.php';
+        new UnservedGeoQuery;
 
         // The REST API's searches, for the indexed post types and taxonomies
         add_action('rest_api_init', static function (): void {

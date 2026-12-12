@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Posts with a place
+
+- `meiliscout_register_geo($postType, $source)` declares where the posts of a type keep their place: one meta key holding both coordinates (ACF's Google Map, Meta Box's map), or `['lat' => key, 'lng' => key]`. Their documents get `_geo`, which the posts index filters and sorts on, from the next full indexation. See [docs/GEO.md](docs/GEO.md).
+- The `meiliscout_geo` query var keeps the posts within a radius of a point (`lat`, `lng`, `radius` in metres) and/or inside a box (`bounds`: a map's visible area); `'orderby' => 'distance'` puts the nearest first. Each post comes with its distance (`$post->distance`, `$query->meiliscout['distances']`). A geo query asks for Meilisearch on its own.
+- A geo query Meilisearch does not answer (down, `geo_not_indexed`, `use_meilisearch => false`, an argument that is no area) returns no post, never every post; `$query->meiliscout['geo_unserved']` says why.
+
 ### Development
 
 - The build tools pull patched versions of css-what, KaTeX, js-yaml, minimatch and smol-toml (npm advisories in the development dependencies; the plugin does not ship them).

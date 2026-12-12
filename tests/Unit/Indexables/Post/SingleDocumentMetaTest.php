@@ -52,6 +52,7 @@ namespace {
 namespace Pollora\MeiliScout\Tests\Unit\Indexables\Post {
 
     use Pollora\MeiliScout\Config\SearchableAttributes;
+    use Pollora\MeiliScout\Geo\GeoSources;
     use Pollora\MeiliScout\Indexables\PostIndexable;
     use Pollora\MeiliScout\Services\MetaValueFlags;
 
@@ -117,6 +118,24 @@ namespace Pollora\MeiliScout\Tests\Unit\Indexables\Post {
             ->and(MetaValueFlags::of('color'))->toBe(['multiple' => true, 'non_numeric' => true])
             ->and(MetaValueFlags::of('note'))->toBe(['non_numeric' => true, 'empty' => true])
             ->and(MetaValueFlags::of('size'))->toBe(['numeric' => true]);
+    });
+
+    test('the document of a post type with a place has it in _geo, which the index filters and sorts on', function () {
+        GeoSources::reset();
+        expect((new PostIndexable)->getIndexSettings()['filterableAttributes'])->not->toContain('_geo');
+
+        GeoSources::declare('agency', 'location');
+        $GLOBALS['meta']['location'] = [['address' => 'Aubagne', 'lat' => '43.2927', 'lng' => '5.5701']];
+        $settings = (new PostIndexable)->getIndexSettings();
+
+        expect((new PostIndexable)->formatForIndexing(new \WP_Post(3, 'agency', 'Aubagne'))['_geo'])->toBe(['lat' => 43.2927, 'lng' => 5.5701])
+            ->and((new PostIndexable)->formatForIndexing(new \WP_Post(4, 'post', 'News')))->not->toHaveKey('_geo')
+            ->and($settings['filterableAttributes'])->toContain('_geo')
+            ->and($settings['sortableAttributes'])->toContain('_geo');
+
+        $GLOBALS['meta']['location'] = [''];
+        expect((new PostIndexable)->formatForIndexing(new \WP_Post(5, 'agency', 'Not placed yet')))->not->toHaveKey('_geo');
+        GeoSources::reset();
     });
 
     test('a document never carries a password, nor the text it protects', function () {

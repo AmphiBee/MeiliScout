@@ -40,7 +40,7 @@ final class IndexSettings
     /**
      * The settings queries depend on: an indexable (a plugin's, through meiliscout/indexables) may narrow them.
      */
-    private const array RECORDED = ['displayedAttributes', 'searchableAttributes', 'pagination'];
+    private const array RECORDED = ['displayedAttributes', 'searchableAttributes', 'sortableAttributes', 'pagination'];
 
     /**
      * The most results a search can reach: posts_per_page -1 stops there, and so does paging.
@@ -138,6 +138,16 @@ final class IndexSettings
     public static function searchable(string $indexName): ?array
     {
         return self::recorded($indexName, 'searchableAttributes');
+    }
+
+    /**
+     * The attributes the index sorts on, as last pushed, or null when unknown.
+     *
+     * @return list<string>|null
+     */
+    public static function sortable(string $indexName): ?array
+    {
+        return self::recorded($indexName, 'sortableAttributes');
     }
 
     /**

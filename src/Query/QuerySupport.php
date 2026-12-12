@@ -63,7 +63,7 @@ final class QuerySupport
      */
     private const array HANDLED = [
         // MeiliScout's own
-        'use_meilisearch', 'meilisearch_facets', 'meiliscout_hybrid',
+        'use_meilisearch', 'meilisearch_facets', 'meiliscout_hybrid', 'meiliscout_geo',
         // Type and status: checked below
         'post_type', 'post_status',
         // Search, and what WP_Query::parse_search() stores

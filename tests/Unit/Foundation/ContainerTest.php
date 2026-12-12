@@ -8,6 +8,7 @@ use Meilisearch\Client;
 use Pollora\MeiliScout\Foundation\Application;
 use Pollora\MeiliScout\Foundation\Container;
 use Pollora\MeiliScout\Foundation\ServiceNotFoundException;
+use Pollora\MeiliScout\Geo\UnservedGeoQuery;
 use Pollora\MeiliScout\Providers\QueryServiceProvider;
 use Pollora\MeiliScout\Query\MeiliQueryBuilder;
 use Pollora\MeiliScout\Query\QueryIntegration;
@@ -124,9 +125,15 @@ it('plugs the queries in, with or without a container', function (bool $withCont
     (new QueryServiceProvider($container))->register();
 
     $filters = array_column(wpCalls('add_filter'), 0);
+    $postsAnsweredBy = array_map(
+        static fn (array $call): string => is_array($call[1]) && is_object($call[1][0]) ? $call[1][0]::class : '',
+        array_values(array_filter(wpCalls('add_filter'), static fn (array $call): bool => $call[0] === 'posts_pre_query'))
+    );
 
     expect($filters)->toContain('terms_pre_query', 'qm/collectors', 'qm/outputter/html')
-        ->and(in_array('posts_pre_query', $filters, true))->toBe(! $withContainer)
+        ->and(in_array(QueryIntegration::class, $postsAnsweredBy, true))->toBe(! $withContainer)
+        ->and($postsAnsweredBy)->toContain(UnservedGeoQuery::class)
+        ->and(function_exists('meiliscout_register_geo'))->toBeTrue()
         ->and(array_keys($GLOBALS['actions']))->toContain('rest_api_init', 'wp', 'plugins_loaded');
 })->with([
     'with a container, which holds the integration already' => [true],

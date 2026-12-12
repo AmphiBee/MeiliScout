@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Pollora\MeiliScout\Listings;
 
 use Meilisearch\Client;
+use Pollora\MeiliScout\Geo\GeoSources;
 use Pollora\MeiliScout\Indexables\PostIndexable;
 use Pollora\MeiliScout\Indexables\TaxonomyIndexable;
 use Pollora\MeiliScout\Listings\Definition\DefinitionRegistry;
@@ -24,6 +25,8 @@ use Pollora\MeiliScout\Suggest\Definition\SuggestRegistry;
  * - The fields a card is made of, the ones MeiliScout's queries read back
  *   (post_parent, post_name: FieldsBuilder, PhpOrder), the terms, and the
  *   meta keys some listing declares public (public_metas).
+ * - `_geo` once a post type has a place (meiliscout_register_geo()):
+ *   Meilisearch returns a hit's distance only with its place.
  * - `card`, the field MeiliFacets projects; its own narrower list is
  *   intersected with this one, since it starts from MeiliScout's settings.
  * - meiliscout/post/displayed_attributes keeps the last word: this list is
@@ -151,7 +154,7 @@ final class PublicFields
      */
     public static function allowlist(): array
     {
-        $fields = self::FIELDS;
+        $fields = GeoSources::any() ? [...self::FIELDS, GeoSources::FIELD] : self::FIELDS;
 
         foreach (DefinitionRegistry::ids() as $id) {
             try {
